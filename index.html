@@ -322,7 +322,7 @@ const CRAFT=[
   {id:'p:box',n:'보관 상자',need:{wood:15,stone:5},make:1,desc:'물건을 넣어 두는 나무 상자. 누르면 열려요. 몇 개든 놓을 수 있어요.'},
   {id:'p:fence',n:'나무 울타리',need:{wood:2},make:2,desc:'농장에 세워요. 도끼로 치워요.'},
   {id:'p:path',n:'돌길',need:{stone:1},make:2,desc:'풀밭에 깔아요. 곡괭이로 걷어요.'},
-  {id:'p:scarecrow',n:'허수아비',need:{wood:5,hay:3},make:1,desc:'둘레 8칸 작물을 까마귀에게서 지켜요.'},
+  {id:'p:scarecrow',n:'허수아비',need:{wood:5,hay:3},make:1,desc:'반경 8칸 작물을 까마귀에게서 지켜요.'},
   {id:'p:lamp',n:'가로등',need:{wood:3,copper:1},make:1,desc:'밤에 농장을 밝혀요.'},
   {id:'p:pot',n:'꽃 화분',need:{stone:3,flower:1},make:1,desc:'마당 장식이에요.'},
   {id:'p:bench',n:'나무 벤치',need:{wood:8},make:1,desc:'마당 장식이에요.'},
@@ -630,7 +630,7 @@ function solid(x,y){
 let S=null;
 function newGame(charId,name){
   S={v:2,char:charId,name,day:1,time:360,money:500,energy:MAXE,can:CAN_MAX,
-    inv:{'seed:potato':12,'seed:lettuce':6,'p:tsign':3},gotTsign:1,sel:'t:hoe',map:'house',px:0,py:0,dir:'down',ship:{},rain:false,
+    inv:{'seed:potato':12,'seed:lettuce':6,'p:tsign':3},gotTsign:1,mig1:1,sel:'t:hoe',map:'house',px:0,py:0,dir:'down',ship:{},rain:false,
     farm:genFarm(),town:{obj:{}},house:{lvl:1,furn:[{id:'bed',x:6,y:2}],wall:0,floor:0,walls:[0],floors:[0]},
     zones:{},coop:false,animals:[],feed:0,rel:{},mineMax:0,mineFloor:1,warned:0,stats:{harvest:0,fish:0,ore:0,cook:0,plant:0,ship:0},quest:0,tools:{hoe:0,can:0,axe:0,pick:0,rod:0},sound:true};
   NPCS.forEach(n=>S.rel[n.id]={pt:0,talked:false,gifted:false,known:{},got:false});
@@ -652,7 +652,7 @@ function load(){
     if(!S.req)genReq();
     ['plant','ship'].forEach(k=>{if(S.stats[k]==null)S.stats[k]=0;});
     if(S.map==='mine'){S.map='town';S.px=15*T+8;S.py=3*T+13;}
-    for(let x=0;x<=2;x++){const i=7*32+x;S.farm.g[i]=1;delete S.farm.obj[i];delete S.farm.crop[i];} // 숲 가는 길 (예전 저장)
+    if(!S.mig1){S.mig1=1;for(let x=0;x<=2;x++){const i=7*32+x;S.farm.g[i]=1;delete S.farm.obj[i];delete S.farm.crop[i];}} // 숲 가는 길 (예전 저장, 한 번만)
     wildFix();
     if(!S.market)newMarket();
     if(!S.gotTsign){S.gotTsign=1;S.inv['p:tsign']=(S.inv['p:tsign']||0)+3;setTimeout(()=>toast('🪧 선물: 밭 팻말 3개를 가방에 넣어 드렸어요! 들고 밭 옆 풀밭을 보고 누르면 꽂혀요.'),2500);}
@@ -1645,7 +1645,7 @@ function plan(qx,qy){
   const npc=npcAt(x,y);
   if(npc){ if(giftable(sel)&&!S.rel[npc.id].gifted) return {l:'선물하기',f:()=>gift(npc,sel),hot:1}; return {l:'말 걸기',f:()=>talk(npc),hot:1}; }
   const pt=petAt(x,y);
-  if(pt) return {l:pt.pet?pt.name+' 보기':'쓰다듬기',hot:!pt.pet,f:()=>{if(!pt.pet){pt.pet=true;pt.love=Math.min(1000,pt.love+20);burst(Math.floor(pt.x/T),Math.floor((pt.y-8)/T),'#ef5a7a',5,true);sfx('pick');toast(pt.name+(pt.type==='dog'?'가 꼬리를 흔들어요!':'가 골골송을 불러요.'));}else toast(pt.name+' · 마음 '+'♥'.repeat(Math.max(1,Math.round(pt.love/200))));}};
+  if(pt) return {l:pt.pet?pt.name+' 보기':'쓰다듬기',hot:!pt.pet,f:()=>{if(!pt.pet){pt.pet=true;pt.love=Math.min(1000,pt.love+20);burst(Math.floor(pt.x/T),Math.floor((pt.y-8)/T),'#ef5a7a',5,true);sfx('pick');toast(iga(pt.name)+(pt.type==='dog'?' 꼬리를 흔들어요!':' 골골송을 불러요.'));}else toast(pt.name+' · 마음 '+'♥'.repeat(Math.max(1,Math.round(pt.love/200))));}};
   const an=animalAt(x,y);
   if(an) return {l:an.pet?ANIM[an.type].n+' 보기':'쓰다듬기',f:()=>petAnimal(an),hot:!an.pet};
   const st=structAt(x,y);
@@ -1708,10 +1708,11 @@ function plan(qx,qy){
   if(sel==='t:rod'&&g===2) return {l:'낚시하기',f:()=>startFish(x,y)};
   if(sel.startsWith('seed:')&&g===3&&!cr&&!o) return {l:'심기',f:()=>plant(i,x,y,sel.slice(5))};
   if(it&&it.place&&MAPID==='farm'){
+    if(!o&&!cr&&placeBlocked(x,y)&&!WALK_PLACE[sel]&&sel!=='p:path') return {l:'여긴 길목이에요',f:()=>toast('출입구나 집 문 앞에는 놓을 수 없어요. 한두 칸 옆에 놓아 주세요.')};
     if(sel==='p:path'&&g===0&&!o&&!cr) return {l:'돌길 깔기',f:()=>{M.g[i]=10;add(sel,-1);refreshBar();}};
     if(sel!=='p:path'&&(g===0||g===1||g===10||(g===3&&sel.startsWith('p:sprk')))&&!o&&!cr) return {l:'놓기',f:()=>{const no={k:'place',id:sel};M.obj[i]=no;add(sel,-1);burst(x,y,'#ffe8a0',5);refreshBar();if(SIGNS[sel])editSign(no);}};
   }
-  if(it&&it.furn&&M.house&&canPlaceFurn(it.furn,x,y)) return {l:'가구 놓기',f:()=>{S.house.furn.push({id:it.furn,x,y});if(FURN[it.furn].flat)S.house.furn.sort((a,b)=>(FURN[b.id].flat?1:0)-(FURN[a.id].flat?1:0));add(sel,-1);refreshBar();toast(FURN[it.furn].n+'를 놓았어요. 도구를 들고 누르면 다시 치워요.');}};
+  if(it&&it.furn&&M.house&&canPlaceFurn(it.furn,x,y)) return {l:'가구 놓기',f:()=>{S.house.furn.push({id:it.furn,x,y});if(FURN[it.furn].flat)S.house.furn.sort((a,b)=>(FURN[b.id].flat?1:0)-(FURN[a.id].flat?1:0));add(sel,-1);refreshBar();toast(eul(FURN[it.furn].n)+' 놓았어요. 도구를 들고 누르면 다시 치워요.');}};
   if(it&&it.warp) return {l:'귀환서 펼치기',f:()=>askWarp(sel)};
   if(it&&it.eat) return {l:'먹기',f:()=>eat(sel)};
   return null;
@@ -1770,7 +1771,7 @@ function furnPickup(f){
   if(FURN[f.id].box&&!boxEmpty(f)){toast('수납장 안에 든 걸 다 꺼내야 옮길 수 있어요.');return;}
   S.house.furn.splice(S.house.furn.indexOf(f),1);add('f:'+f.id,1);
   const isBed=f.id==='bed'||FURN[f.id].sleep,bedLeft=S.house.furn.some(g=>g.id==='bed'||FURN[g.id].sleep);
-  toast(FURN[f.id].n+'를 가방에 넣었어요.'+(isBed&&!bedLeft?' 잠을 자려면 침대를 다시 놓아 주세요! (가방에서 들고 바닥을 보고 누르기)':' 가방에서 들고 다른 곳을 보고 누르면 옮겨져요.'));refreshBar();
+  toast(eul(FURN[f.id].n)+' 가방에 넣었어요.'+(isBed&&!bedLeft?' 잠을 자려면 침대를 다시 놓아 주세요! (가방에서 들고 바닥을 보고 누르기)':' 가방에서 들고 다른 곳을 보고 누르면 옮겨져요.'));refreshBar();
 }
 function furnMenu(f){
   const d=FURN[f.id],isBed=f.id==='bed'||d.sleep,extra=[];
@@ -1779,7 +1780,7 @@ function furnMenu(f){
     <div class="acts" style="flex-wrap:wrap;gap:6px">${extra.map((e,i)=>`<button class="btn plain" id="fx${i}">${e[0]}</button>`).join('')}<button class="btn plain" id="fFlip">↔ 좌우 뒤집기</button><button class="btn plain" id="fBag">🎒 가방에 넣기</button><button class="btn" id="mNo">닫기</button></div>`);
   lastSheet='';
   extra.forEach((e,i)=>$('fx'+i).onclick=()=>{closeModal();e[1]();});
-  $('fFlip').onclick=()=>{f.flip=!f.flip;closeModal();sfx('pick');toast(d.n+'를 뒤집었어요.');};
+  $('fFlip').onclick=()=>{f.flip=!f.flip;closeModal();sfx('pick');toast(eul(d.n)+' 뒤집었어요.');};
   $('fBag').onclick=()=>{closeModal();furnPickup(f);};
   $('mNo').onclick=closeModal;
 }
@@ -1823,7 +1824,7 @@ function watchTV(){
   const se=seasonOf(S.day),ts=seasonOf(S.day+1);
   if(S.rainNext==null)S.rainNext=ts!==3&&Math.random()<.22;
   const tmr=ts===3?'눈이 펑펑 내리겠어요 ☃️':S.rainNext?'비가 오겠어요 ☔ (물 안 줘도 돼요!)':'맑겠어요 ☀️';
-  const tips=['오늘의 꿀팁: 허수아비 하나가 둘레 8칸 작물을 지켜 줘요.','오늘의 꿀팁: 동물을 매일 쓰다듬으면 가끔 산물을 두 개 줘요.','오늘의 꿀팁: 광산은 다섯 층마다 승강기가 있어요.','오늘의 꿀팁: 요리를 먹으면 기운이 많이 차요.','오늘의 꿀팁: 마을 사람마다 좋아하는 선물이 달라요.'];
+  const tips=['오늘의 꿀팁: 허수아비 하나가 반경 8칸 작물을 지켜 줘요.','오늘의 꿀팁: 동물을 매일 쓰다듬으면 가끔 산물을 두 개 줘요.','오늘의 꿀팁: 광산은 다섯 층마다 승강기가 있어요.','오늘의 꿀팁: 요리를 먹으면 기운이 많이 차요.','오늘의 꿀팁: 마을 사람마다 좋아하는 선물이 달라요.'];
   modal(`<h2>햇살 방송</h2><p>일기예보: ${SEASON[se]} ${domOf(S.day)}일. 하늘이 ${S.rain?'흐리고 비가 와요':'맑아요'}. ${se===3?'눈이 소복이 쌓였네요.':''}</p><p><b>내일은 ${tmr}</b></p><p>${tips[S.day%tips.length]}</p><div class="acts"><button class="btn" id="mOk">끄기</button></div>`);
   $('mOk').onclick=closeModal;
 }
@@ -1842,7 +1843,7 @@ function breakRock(i,x,y,o){
 }
 function petAnimal(a){
   if(a.pet){toast(a.name+' ('+ANIM[a.type].n+') · 마음 '+'♥'.repeat(Math.max(1,Math.round(a.love/200)))+(a.fedToday===false?' · 어제 굶었어요':''));return;}
-  a.pet=true;a.love=Math.min(1000,a.love+15);burst(Math.floor(a.x/T),Math.floor((a.y-8)/T),'#ef5a7a',4,true);toast(a.name+'가 좋아해요.');
+  a.pet=true;a.love=Math.min(1000,a.love+15);burst(Math.floor(a.x/T),Math.floor((a.y-8)/T),'#ef5a7a',4,true);toast(iga(a.name)+' 좋아해요.');
 }
 
 /* =================== 낚시 =================== */
@@ -2086,7 +2087,7 @@ function endDay(passed){
     for(const k in S.ship){const n=S.ship[k],p=priceOf(k)*n;total+=p;lines.push([k,n,p]);}
     const vb=lines.length>=10?20:lines.length>=5?10:0,vbAmt=Math.round(total*vb/100);total+=vbAmt;
     S.money+=total;S.ship={};
-    soldLog(lines);
+    soldLog(lines,vb);
     let lost=0;if(passed){lost=Math.min(1000,Math.floor(S.money*.1));S.money-=lost;}
     const os=seasonOf(S.day);S.day++;const ns=seasonOf(S.day);
     const F=S.farm;let withered=0,eaten=0;
@@ -2124,11 +2125,14 @@ function endDay(passed){
     spawnForage();MINE=null;
     S.time=360;S.energy=passed?Math.round(MAXE/2):MAXE;S.warned=0;
     const bed=S.house.furn.find(f=>f.id==='bed'||FURN[f.id].sleep);
+    // 일어날 자리: 침대 아래 → 안 되면 가장 가까운 빈 바닥 (가구 속에 갇히지 않게)
     goMap('house',bed?bed.x:2,bed?Math.min(bed.y+2,houseDims().H-2):3,'down');
+    {let [sx,sy]=ptile();if(solid(sx,sy)){const seen=new Set([sy*M.W+sx]),q=[[sx,sy]];for(let h=0;h<q.length;h++){const [cx,cy]=q[h];if(!solid(cx,cy)&&cy<M.H-1){S.px=cx*T+8;S.py=cy*T+13;break;}
+      for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){const nx=cx+dx,ny=cy+dy,k=ny*M.W+nx;if(inMap(nx,ny)&&!seen.has(k)){seen.add(k);q.push([nx,ny]);}}}}}
     save();refreshBar();morningSleep();
     const after=()=>{dayBanner();const ft=festToday();if(ft)setTimeout(()=>banner('오늘은 '+ft.n+'! 마을 광장 (오전 9시~밤 10시)'),2600);
       const notes=[];if(os!==ns)notes.push(['flower',SEASON[ns]+'이 왔어요!'+(withered?' 지난 계절 작물 '+withered+'포기가 시들었어요.':'')]);
-      if(eaten)notes.push(['crow','까마귀가 밤새 작물 '+eaten+'포기를 물어 갔어요! 허수아비를 세우면 둘레 8칸을 지켜요.']);
+      if(eaten)notes.push(['crow','까마귀가 밤새 작물 '+eaten+'포기를 물어 갔어요! 허수아비를 세우면 반경 8칸을 지켜요.']);
       const pk=Object.keys(prod);if(pk.length)notes.push([pk[0],'축사에 '+pk.map(k=>IT[k].n+' '+prod[k]+'개').join(', ')+'가 있어요. 주워 오세요!']);
       else if(S.animals.length&&!(S.feed>0))notes.push(['hay','여물통이 비었어요. 건초를 넣어 주세요.']);
       {const nf=FEST[seasonOf(S.day+1)];if(nf&&domOf(S.day+1)===nf.d)notes.push(['p:lantern','내일은 '+nf.n+'! 마을 광장에서 열려요.']);}
@@ -2231,9 +2235,20 @@ function tourism(){
 }
 /* ---- 판 물건 기록 · 되사기 ---- */
 const SOLD_DAYS=7;
-function soldLog(lines){
+/* ---- 축사 지을 자리: 놓아 둔 물건은 가방으로 돌려준다 ---- */
+function coopCells(){const a=[];for(const r of [PEN,COOP])for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)a.push(y*32+x);return a;}
+function coopAreaCrops(){return coopCells().some(i=>S.farm.crop[i]);}
+function coopClearArea(){
+  let back=0;
+  coopCells().forEach(i=>{const o=S.farm.obj[i];if(!o)return;
+    if(o.k==='place'&&!o.fixed){add(o.id,1);back++;if(o.box)for(const k in o.box)if(o.box[k]>0)add(k,o.box[k]);if(o.in)add(o.in,1);delete S.farm.obj[i];}
+    else if(o.k==='pick'){add(o.item,1);back++;delete S.farm.obj[i];}});
+  if(back)setTimeout(()=>toast('축사 자리에 있던 물건 '+back+'개를 가방에 돌려 드렸어요.'),900);
+}
+function soldLog(lines,vb){
   S.sold=S.sold||[];
-  lines.forEach(([k,n])=>{const e=S.sold.find(e=>e.k===k&&e.d===S.day);if(e)e.n+=n;else S.sold.push({k,n,p:IT[k].sell,d:S.day});});
+  // 되살 때는 실제로 받은 값(특가·골고루 보너스 포함) 그대로 — 되팔기로 돈 불리기를 막는다
+  lines.forEach(([k,n,p])=>{const unit=Math.ceil(p/n*(1+(vb||0)/100));const e=S.sold.find(e=>e.k===k&&e.d===S.day&&e.p===unit);if(e)e.n+=n;else S.sold.push({k,n,p:unit,d:S.day});});
   S.sold=S.sold.filter(e=>e.n>0&&S.day+1-e.d<=SOLD_DAYS).slice(-60);
 }
 const soldWhen=d=>{const a=S.day-d;return a<=0?'오늘':a===1?'어제':a+'일 전';};
@@ -2261,8 +2276,8 @@ function openStore(tab){
   sheet({title:'봉순네 만물상',sub:`"어서 와요! ${SEASON[se]}에는 이 씨앗들이 잘 자라요." · 가진 돈 ${won(S.money)}`,tabs,tab:'buy',onTab:openStore,
     rows:list.map(id=>{const c=CROPS[id];return {ico:'seed:'+id,t:c.n+' 씨앗',s:`${won(c.seed)} · 물 주며 ${c.d}일 · 팔면 ${won(c.sell)}`+(c.s.length>1?' · '+c.s.map(s=>SEASON[s]).join('·'):''),
       btns:[['1개',()=>buy(c.seed,()=>add('seed:'+id,1),openStore),S.money<c.seed],['5개',()=>buy(c.seed*5,()=>add('seed:'+id,5),openStore),S.money<c.seed*5]]};})
-      .concat([{ico:'egg',t:'달걀',s:'요리 재료 · '+won(90),btns:[['1개',()=>buy(90,()=>add('egg',1),openStore),S.money<90]]},
-        {ico:'milk',t:'우유',s:'요리 재료 · '+won(200),btns:[['1개',()=>buy(200,()=>add('milk',1),openStore),S.money<200]]},
+      .concat([{ico:'egg',t:'달걀',s:'요리 재료 · '+won(150),btns:[['1개',()=>buy(150,()=>add('egg',1),openStore),S.money<150]]},
+        {ico:'milk',t:'우유',s:'요리 재료 · '+won(350),btns:[['1개',()=>buy(350,()=>add('milk',1),openStore),S.money<350]]},
         {ico:'scroll:town',t:'마을 귀환서',s:'펼치면 어디서든 마을 광장으로 슝 · '+won(120)+' · 가진 것 '+(S.inv['scroll:town']||0)+'장',btns:[['1장',()=>buy(120,()=>add('scroll:town',1),openStore),S.money<120],['5장',()=>buy(550,()=>add('scroll:town',5),openStore),S.money<550]]},
         {ico:'scroll:home',t:'집 귀환서',s:'펼치면 어디서든 우리 집 앞으로 슝 · '+won(120)+' · 가진 것 '+(S.inv['scroll:home']||0)+'장',btns:[['1장',()=>buy(120,()=>add('scroll:home',1),openStore),S.money<120],['5장',()=>buy(550,()=>add('scroll:home',5),openStore),S.money<550]]}]),
     foot:'<p class="sub">다음 계절 씨앗은 계절이 바뀌면 들어와요.</p>'});
@@ -2316,7 +2331,7 @@ function openCarp(tab){
     else rows.push({ico:'b:house',t:'집 늘리기',s:'가장 큰 집이에요.'});
     const cn={wood:40,stone:20};
     rows.push(S.coop?{ico:'b:coop',t:'축사',s:'다 지었어요. 은비네 목장에서 동물을 사 오세요.'}:{ico:'b:coop',t:'축사 짓기',s:`${won(2500)} · ${needText(cn)} · 닭, 양, 소를 8마리까지 키워요`,
-      btns:[['짓기',()=>{if(payNeed(2500,cn)){S.coop=true;S.feed=5;for(let x=PEN.x;x<PEN.x+PEN.w;x++)for(let y=PEN.y;y<PEN.y+PEN.h;y++){const i=y*32+x;if(x===PEN.x||x===PEN.x+PEN.w-1||y===PEN.y||y===PEN.y+PEN.h-1){if(x===8&&y===PEN.y){delete S.farm.obj[i];continue;}if(S.farm.g[i]!==4)S.farm.obj[i]={k:'place',id:'p:fence',fixed:true};}else delete S.farm.obj[i];}
+      btns:[['짓기',()=>{if(coopAreaCrops()){toast('축사 자리(농장 왼쪽 아래)에 심은 작물이 있어요. 먼저 거두거나 치워 주세요.');return;}if(payNeed(2500,cn)){coopClearArea();S.coop=true;S.feed=5;for(let x=PEN.x;x<PEN.x+PEN.w;x++)for(let y=PEN.y;y<PEN.y+PEN.h;y++){const i=y*32+x;if(x===PEN.x||x===PEN.x+PEN.w-1||y===PEN.y||y===PEN.y+PEN.h-1){if(x===8&&y===PEN.y){delete S.farm.obj[i];continue;}if(S.farm.g[i]!==4)S.farm.obj[i]={k:'place',id:'p:fence',fixed:true};}else delete S.farm.obj[i];}
         if(MAPID==='farm')M=buildMap('farm');toast('축사를 지었어요! 여물통에 건초 5개를 덤으로 넣어 뒀어요.');openCarp(tab);}},S.money<2500||!needOk(cn)]]});
   }
   if(tab==='land') rows=Object.entries(ZONES).map(([id,z])=>S.zones[id]?{ico:'b:zone',t:z.n,s:'내 땅이에요.'}:{ico:'b:zone',t:z.n+' 사기',s:`${won(z.price)} · ${z.w}×${z.h}칸 · 덤불을 걷어 농장이 넓어져요`,
@@ -2419,11 +2434,13 @@ function openMenu(){
     <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m10">📷 사진 모드</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'효과음 켜기':'효과음 끄기'}</button><button class="btn plain" id="m11">${S.music===false?'🎵 배경음 켜기':'🎵 배경음 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
     <label class="field">위쪽 창 바탕 진하기 <span id="hudV">${S.hudA==null?100:S.hudA}%</span><input type="range" id="hudR" min="0" max="100" step="10" value="${S.hudA==null?100:S.hudA}" style="padding:0;accent-color:#6cbf4a"></label>
     <p class="sub">진행은 이 기기 브라우저에 저장돼요. 잠잘 때와 화면을 떠날 때, 그리고 20초마다 저장해요.</p>
+    <p class="sub" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">게임 버전: ${buildText()} <button class="btn plain" id="mVer" style="padding:4px 10px;font-size:13px">🔄 업데이트 확인</button></p>
     <div class="acts"><button class="btn warn" id="mReset">처음부터</button><button class="btn" id="mClose">계속하기</button></div>`);
   lastSheet='';
   $('m8').onclick=()=>{S.zoom=((S.zoom==null?1:S.zoom)+1)%3;resize();save();$('m8').textContent='화면: '+ZNAME[S.zoom];};
   $('hudR').oninput=e=>{S.hudA=+e.target.value;$('hudV').textContent=S.hudA+'%';applyHud();};$('hudR').onchange=save;
   $('m6').onclick=openSaveCode;$('m7').onclick=()=>{S.sound=S.sound===false;save();$('m7').textContent=S.sound?'효과음 끄기':'효과음 켜기';if(S.sound)sfx('pick');};
+  $('mVer').onclick=manualVerCheck;
   $('m11').onclick=()=>{S.music=S.music===false;save();audio();$('m11').textContent=S.music?'🎵 배경음 끄기':'🎵 배경음 켜기';const sg=SONGS[bgmPick()||''];toast(S.music?'배경음을 켰어요'+(sg?' · 지금 곡: '+sg.n:''):'배경음을 껐어요');};$('m0').onclick=openQuests;$('m1').onclick=openPeople;$('m9').onclick=()=>openDex();$('m10').onclick=photoMode;$('m2').onclick=openBag;$('m3').onclick=openCraft;$('m4').onclick=()=>openChars(false);$('m5').onclick=openHelp;$('mClose').onclick=closeModal;
   $('mReset').onclick=()=>{if(nowMs-resetArm<4000){try{localStorage.removeItem(KEY);}catch(e){}S=null;M=null;closeModal();openChars(true);return;}resetArm=nowMs;$('mReset').textContent='한 번 더 누르면 지워져요';};
 }
@@ -2453,6 +2470,7 @@ document.addEventListener('pointerdown',e=>{
 },true);
 /* ---- 진짜 시계로 밤 10시 30분이 넘으면 15분마다 자라고 한다 ---- */
 const batchim=s=>{const c=(s||'').charCodeAt((s||'').length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;};
+const eul=s=>s+(batchim(s)?'을':'를'),iga=s=>s+(batchim(s)?'이':'가');
 let bedNagAt=0;
 const BED_NAG=['내일 해라!','밭은 도망 안 간다. 이제 자라!','감자도 자는 시간이야. 내일 하자!','눈 나빠진다~ 내일 또 하자!','서울 아파트는 내일 사도 된다. 얼른 자!',
   '닭들도 다 잔다. 너만 안 잔다!','폰 내려놓고 이불 덮어라~','내일 아침에 못 일어난다?!','딸기도 밤엔 쉬어야 달아진대. 너도 자!','김사장도 자는 시간이다. 얼른 자라!'];
@@ -2478,16 +2496,25 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130135150';let verShown=false;
+const BUILD='20261130135503';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
     if(!v||v===BUILD||verShown)return;
     const show=()=>{if(busy()){setTimeout(show,3000);return;}verShown=true;save();
       modal(`<h2>✨ 새 버전이 나왔어요!</h2><p>더 좋아진 소현밭으로 바꿀게요. 진행은 그대로 저장돼 있어요.</p><div class="acts"><button class="btn plain" id="mNo">나중에</button><button class="btn" id="mYes">지금 새로고침</button></div>`);
-      lastSheet='';$('mNo').onclick=closeModal;$('mYes').onclick=()=>{save();location.reload();};};
+      lastSheet='';$('mNo').onclick=closeModal;$('mYes').onclick=hardReload;};
     show();}).catch(()=>{});
 }
+// 홈 화면 앱은 그냥 새로고침하면 옛 화면을 다시 꺼내 올 수 있어서, 주소에 시각을 붙여 새로 받아 온다
+function hardReload(){save();try{location.replace(location.pathname+'?v='+Date.now());}catch(e){location.reload();}}
+function manualVerCheck(){
+  if(BUILD.startsWith('__')||!location.protocol.startsWith('http')){toast('여기서는 업데이트 확인을 못 해요.');return;}
+  toast('최신 버전을 확인하는 중…');
+  fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{v=(v||'').trim();
+    if(v&&v!==BUILD){toast('새 버전이 있어요! 바꾸는 중…');setTimeout(hardReload,600);}else toast('지금이 최신 버전이에요 ✨');}).catch(()=>toast('인터넷 연결을 확인해 주세요.'));
+}
+const buildText=()=>BUILD.startsWith('__')?'미리보기':BUILD.slice(4,6)+'월 '+BUILD.slice(6,8)+'일 '+BUILD.slice(8,10)+':'+BUILD.slice(10,12);
 setTimeout(checkVer,4000);setInterval(checkVer,5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});
 $('menuBtn').onclick=()=>{if(S)openMenu();};
@@ -2655,7 +2682,11 @@ ab.addEventListener('pointerdown',e=>{e.preventDefault();clearInterval(holdT);ho
 ab.addEventListener('click',e=>e.preventDefault());
 
 /* =================== 움직임·시간 =================== */
-function blocked(px,py){const xs=[px-5,px+5],ys=[py-5,py-1];for(const a of xs)for(const c of ys)if(solid(Math.floor(a/T),Math.floor(c/T)))return true;return false;}
+function blocked(px,py){const cx=Math.floor(S.px/T),cy=Math.floor((S.py-3)/T);// 지금 서 있는 칸에 무언가 있어도 빠져나갈 수는 있게
+  const xs=[px-5,px+5],ys=[py-5,py-1];for(const a of xs)for(const c of ys){const tx=Math.floor(a/T),ty=Math.floor(c/T);if(tx===cx&&ty===cy&&inMap(tx,ty)&&!SOLIDG[M.g[I(tx,ty)]])continue;if(solid(tx,ty))return true;}return false;}
+// 드나드는 길목(출입구·도착 칸·집 문 앞)에는 물건을 못 놓는다
+const ARRIVE={farm:[[5,6],[5,7],[1,7],[30,7]]};
+const placeBlocked=(x,y)=>M.warps.some(w=>Math.abs(w.x-x)+Math.abs(w.y-y)<2)||(ARRIVE[MAPID]||[]).some(([a,b])=>a===x&&b===y);
 let moving=false,animT=0,clockAcc=0,last=0,saveAcc=0,fadeAcc=0;
 function update(dt){
   for(let k=parts.length-1;k>=0;k--){const p=parts[k];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;if(p.life<=0)parts.splice(k,1);}
