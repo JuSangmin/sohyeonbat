@@ -1533,9 +1533,10 @@ function drawPet(c,type,x,y,dir,ph,noShadow){
   }
   c.restore();
 }
-function petAt(tx,ty){const p=S.pet;if(!p||MAPID!=='farm')return null;return Math.floor(p.x/T)===tx&&Math.floor((p.y-2)/T)===ty?p:null;}
+const petHere=()=>!!(S&&S.pet&&M&&M.out&&!M.mine);
+function petAt(tx,ty){const p=S.pet;if(!p||!petHere())return null;return Math.floor(p.x/T)===tx&&Math.floor((p.y-2)/T)===ty?p:null;}
 function petUpdate(dt){
-  const p=S.pet;if(!p||MAPID!=='farm')return;
+  const p=S.pet;if(!p||!petHere())return;
   const bx=S.px+(S.dir==='left'?13:S.dir==='right'?-13:8),by=S.py+(S.dir==='up'?10:S.dir==='down'?-4:2);
   const dx=bx-p.x,dy=by-p.y,L=Math.hypot(dx,dy);
   if(L>3){const sp=Math.min(95,30+L*2.4)*dt;p.x+=dx/L*Math.min(sp,L);p.y+=dy/L*Math.min(sp,L);p.mv=true;p.an=(p.an||0)+dt;if(Math.abs(dx)>.5)p.dir=dx<0?'left':'right';}
@@ -1987,6 +1988,32 @@ const hearts=id=>Math.min(10,Math.floor(S.rel[id].pt/100));
 function heartsHTML(n){return '<span class="hearts">'+'♥'.repeat(n)+'<span class="off">'+'♥'.repeat(10-n)+'</span></span>';}
 const portraitCache={};
 function npcPortrait(n){return portraitCache[n.id]||(portraitCache[n.id]=portrait(c=>drawChar(c,n.look,10,25,'down',null,true)));}
+/* ---- 하트 이벤트: 하트 4개 · 8개가 되면 그 사람만의 이야기 ---- */
+const HEV={
+  bongsun:{4:{l:['…사실 이 가게, 돌아가신 남편이랑 같이 열었어요.','처음엔 씨앗 열 봉지도 안 팔렸는데, 그이가 "언젠가 이 마을이 꽃밭이 될 거야" 했지요.','요즘 당신 밭을 보면 그 말이 생각나요. 고마워요.'],g:['seed:strawberry',10]},
+    8:{l:['이거, 우리 가게 첫 손님한테 주려고 아껴 둔 거예요.','첫 손님은 아니지만… 제일 소중한 손님이니까.','받아 줘요. 오래오래 이 마을에 있어 줘요.'],g:['f:clock',1]}},
+  eunbi:{4:{l:['있잖아, 나 원래 서울에서 회사 다녔어.','매일 지하철에서 울다가, 할머니 목장을 물려받으러 내려왔지.','너도 서울에서 왔다며? 우리 좀 닮았다. 헤헤.'],g:['milk',5]},
+    8:{l:['누렁이가 새끼를 낳았어! 제일 먼저 너한테 말해 주고 싶었어.','이름은… 네 이름 따서 지을까? 농담이야!','이거 받아. 우리 목장 특제 치즈야.'],g:['cheese',3]}},
+  dolsoe:{4:{l:['…어릴 때 꿈이 뭐였는지 아냐? 목수 아니고 가수였다.','노래 한 소절 해 볼까. …아니다, 망치질이 더 낫다.','다음에 집 늘릴 때 내가 특별히 신경 써 주마.'],g:['wood',60]},
+    8:{l:['네 집 문패를 몰래 하나 깎아 뒀다.','부끄러우니까 집에 가서 혼자 봐라.','…친구, 고맙다. 여기 와 줘서.'],g:['p:sign',1]}},
+  bada:{4:{l:['허허, 내가 젊었을 땐 저 바다 건너 큰 배를 탔지.','폭풍우 치는 밤에도 낚싯대는 놓지 않았어.','자네한테 내 낚시 비법을 하나 알려 주지. 찌가 흔들리면… 기다려. 그게 다야. 허허.'],g:['salmon',2]},
+    8:{l:['이 낚싯줄은 내 첫 월급으로 산 거라네.','이제 자네가 쓰게. 늙은이보다 자네 손이 더 어울려.','무지개송어 잡으면 꼭 보여 주게!'],g:['rainbow',1]}},
+  daon:{4:{l:['비밀 하나 알려 줄까? 나 사실 귀신 무서워.','그래서 밤에 화장실 갈 때 노래 불러.','너도 무서운 거 있어? …없어? 거짓말!'],g:['shell',5]},
+    8:{l:['이거 내 보물 상자에서 제일 반짝이는 거야.','너 줄게! 대신 나랑 평생 친구 해야 돼.','약속! 새끼손가락 걸어!'],g:['amethyst',1]}},
+  haram:{4:{l:['광산에서 아빠를 잃었어. …아, 다친 건 아니고 길을 잃으셨었어.','사흘 만에 감자 캐 먹으면서 나오셨지. 그 뒤로 내가 광부가 됐어.','길 잃는 사람 없게 하려고. 웃기지?'],g:['iron',10]},
+    8:{l:['너랑 같이 맨 아래층까지 가 보고 싶어.','무서운 거 아니야. 그냥… 혼자보단 둘이 좋잖아.','이건 우리 집안 대대로 내려온 행운의 돌이야.'],g:['gold',5]}},
+  seoa:{4:{l:['저 사실 그림 그리는 게 꿈이에요.','엄마는 공부나 하래요. 그래서 몰래 농장 그림만 그려요.','언니 오빠 농장이 제일 예쁘게 나와요. 헤헤.'],g:['flower',5]},
+    8:{l:['짜잔! 언니 오빠 농장을 그린 그림이에요!','미술 대회에 냈는데 상 받았어요!!','이건 원본이에요. 집에 걸어 주세요!'],g:['f:frame2',1]}}
+};
+function heartEvent(n){
+  const r=S.rel[n.id],h=hearts(n.id),ev=HEV[n.id];if(!ev)return false;r.ev=r.ev||{};
+  const lv=[4,8].find(k=>h>=k&&!r.ev[k]);if(!lv)return false;
+  r.ev[lv]=S.day;r.talked=true;const e=ev[lv],[k,q]=e.g;add(k,q);refreshBar();sfx('yay');
+  modal('<div class="dlg"><img src="'+npcPortrait(n)+'" alt=""><div class="t"><b>💕 '+n.n+'의 이야기</b><span class="sub">하트 '+lv+'개 이벤트</span>'+heartsHTML(h)+'</div></div>'+
+    e.l.map(t=>'<div class="say" style="margin-bottom:6px">'+esc(t)+'</div>').join('')+
+    '<p class="sub">🎁 '+n.n+'에게서 '+IT[k].n+' '+q+'개를 받았어요.</p><div class="acts"><button class="btn" id="mOk">고마워!</button></div>');
+  lastSheet='';$('mOk').onclick=closeModal;save();return true;
+}
 function dialog(n,text,extra){sfx('talk');
   modal(`<div class="dlg"><img src="${npcPortrait(n)}" alt=""><div class="t"><b>${n.n}</b><span class="sub">${n.role}</span>${heartsHTML(hearts(n.id))}</div></div>
     <div class="say">${esc(text)}</div>${extra||''}<div class="acts"><button class="btn" id="mOk">대화 끝내기</button></div>`);
@@ -2013,6 +2040,7 @@ function bonk(n){
 }
 function talk(n){
   const r=S.rel[n.id];let add2='';
+  if(!r.mad&&npcOut()&&heartEvent(n))return;
   if(r.mad){
     dialog(n,['흥! 아까 때린 거 안 잊었어.','…말 걸지 마. 머리 아직 아파.','사과하려면 선물이라도 가져오던가!'][rnd(3)],
       `<p class="sub">화가 났어요. 선물을 주면 풀리고, 내일이 되면 잊어버려요.</p><div class="acts" style="margin-top:6px"><button class="btn plain" id="mBonk">🔨 한 대 더 콩!</button></div>`);
@@ -2269,7 +2297,7 @@ function goMap(id,tx,ty,dir){
   const f=$('fade');f.classList.add('on');setTimeout(()=>{if(!sleeping)f.classList.remove('on');},120);
   if(id==='town') npcInit();
   if(WILD[id]){S.seen=S.seen||{};if(!S.seen[id]){S.seen[id]=1;setTimeout(()=>toast('새 구역 발견! '+WILD[id].n+' — '+WILD_TIP[id]),400);}}
-  if(id==='farm'&&S.pet){S.pet.x=S.px+(S.dir==='left'?14:-14);S.pet.y=S.py;}
+  if(S.pet&&M.out&&!M.mine){S.pet.x=S.px+(S.dir==='left'?14:-14);S.pet.y=S.py;}
   refreshBar();
 }
 
@@ -2419,6 +2447,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:21,d:'11월 30일',t:'하트 이벤트 · 반려동물 산책',items:['💕 마을 사람과 하트 4개 · 8개가 되면 말 걸 때 그 사람만의 이야기 + 선물 (7명 × 2편)','🐶 반려동물이 마을 · 숲 · 꽃동산 · 폭포까지 따라다녀요']},
   {v:20,d:'11월 30일',t:'옷 꾸미기',items:['👗 집에 원목 옷장을 놓고 누르면 옷 꾸미기 (메뉴에서도)','모자 9종 (리본 · 마녀 모자 · 반짝 티아라…), 교복 · 평상복, 옷 · 바지 · 머리 색, 머리 길이','동물 캐릭터는 리본 · 목도리 · 방울과 장식 색']},
   {v:19,d:'11월 30일',t:'행동 버튼 투명도',items:['오른쪽 아래 행동 버튼도 "위쪽 창 바탕 진하기"를 따라요']},
   {v:18,d:'11월 30일',t:'마을 발전 기금',items:['🏘️ 마을 게시판 → 마을 발전 기금: 꽃길 · 벤치 · 가로등 · 회전목마 · 내 동상(150,000원)','지을 때마다 마을 사람 모두 호감 +40, 구경 손님 입장료 +10%']},
@@ -2741,7 +2770,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130142705';let verShown=false;
+const BUILD='20261130143036';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -3029,7 +3058,7 @@ function render(){
   }
   M.st.forEach(s=>L.push([(s.y+s.h)*T-(s.k==='kitchen'?8:0),()=>drawStruct(c,s,night,lights)]));
   if(M.house)S.house.furn.forEach(f=>{const d=FURN[f.id];L.push([d.flat||d.wall?-1:(f.y+d.h)*T,()=>{if(f.flip){c.save();c.translate((f.x*2+d.w)*T/2,0);c.scale(-1,1);c.translate(-(f.x*2+d.w)*T/2,0);}drawFurn(c,f.id,f.x*T,f.y*T,night);if(f.flip)c.restore();}]);if(f.id==='lamp'||f.id==='fire'||f.id==='moodlamp'||f.id==='chandelier')lights.push(['lamp',f.x*T+8,f.y*T-6]);if(f.id==='garland')lights.push(['lamp',f.x*T+16,f.y*T]);});
-  if(MAPID==='farm'&&S.pet){const p=S.pet;L.push([p.y,()=>drawPet(c,p.type,p.x,p.y,p.dir||'right',p.mv?(p.an||0)*12:null)]);}
+  if(petHere()){const p=S.pet;L.push([p.y,()=>drawPet(c,p.type,p.x,p.y,p.dir||'right',p.mv?(p.an||0)*12:null)]);}
   if(MAPID==='farm')S.animals.forEach(a=>L.push([a.y,()=>drawAnimal(c,a.type,a.x,a.y,a.dir||'right',a.mv?(a.an||0)*8:null)]));
   const showNpc=MAPID==='town'&&npcOut();
   if(showNpc)NPCS.forEach(n=>{const s=NST[n.id];L.push([s.y,()=>drawChar(c,n.look,s.x,s.y,s.dir,s.mv?s.anim*10:null)]);});
