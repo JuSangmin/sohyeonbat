@@ -45,10 +45,11 @@ input{font:inherit}
 #topL .panel{padding:6px 11px;font-size:15px;border-radius:12px}
 #clock,#topL .panel{background:rgba(255,246,226,var(--hudA,1));border-color:rgba(138,90,50,var(--hudA,1));box-shadow:0 3px 0 rgba(94,60,34,var(--hudA,1)),0 6px 14px rgba(60,30,10,calc(.18*var(--hudA,1)))}
 body.hudclear #clock,body.hudclear #topL .panel{text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}
-body.hudclear #topL #todoTag{font-size:13px;padding:5px 10px;margin-top:4px;display:block;white-space:nowrap;background:#eef8e4}
-body.hudclear #topL #todoTag{background:rgba(238,248,228,var(--hudA,1))}
-#topL #questTag{background:rgba(255,251,234,var(--hudA,1))}
-#topL #questTag{font-size:13px;padding:5px 10px;max-width:min(calc(100vw - 196px),240px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fffbea}
+#topL #todoTag{font-size:13px;padding:5px 10px;margin-top:4px;display:block;white-space:nowrap;background:rgba(238,248,228,var(--hudA,1))}
+#topL #questTag{font-size:13px;padding:5px 10px;max-width:min(calc(100vw - 196px),240px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(255,251,234,var(--hudA,1))}
+/* 아래 안내문·가운데 알림도 위쪽 창 진하기를 따른다 */
+#toast,#banner{background:rgba(255,246,226,var(--hudA,1))!important;border-color:rgba(138,90,50,var(--hudA,1))!important;box-shadow:0 3px 0 rgba(94,60,34,var(--hudA,1)),0 6px 14px rgba(60,30,10,calc(.18*var(--hudA,1)))!important}
+body.hudclear #toast,body.hudclear #banner{text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}
 #loc{color:#fffaf0;font-size:15px;text-shadow:0 1px 0 #5e3c22,0 0 6px rgba(0,0,0,.55);pointer-events:none}
 #clock{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:max(10px, calc(env(safe-area-inset-right,0px) + 8px));
   padding:7px 12px 9px;min-width:138px;display:flex;flex-direction:column;gap:2px;text-align:right;font-size:15px;pointer-events:none}
@@ -2330,6 +2331,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:12,d:'11월 30일',t:'투명도',items:['아래 안내문·가운데 알림·할 일 꼬리표도 "위쪽 창 바탕 진하기"를 따라요']},
   {v:11,d:'11월 30일',t:'실내 화분 텃밭',items:['🪴 집 안에 놓는 화분 (목공소 → 가구, 1,500원)','씨앗을 심으면 계절 상관없이, 물 없이도 매일 자라요 — 겨울에도 딸기!']},
   {v:10,d:'11월 30일',t:'업적 · 칭호',items:['🏆 업적 20개 — 달성하면 보상 돈','🎖️ 얻은 칭호를 골라 이름 앞에 달기 (메뉴 → 🏆 업적)']},
   {v:9,d:'11월 30일',t:'오늘 할 일 · 업데이트 기록',items:['✅ 매일 아침 "오늘 할 일" 4~5개 — 다 하면 300원 + 기운 30','📜 메뉴에서 업데이트 기록 보기','🔧 점검 수정 8가지: 되팔기 돈불리기 막기, 축사 지을 때 물건 돌려주기, 길목에 물건 못 놓기, 가구 속에서 깨어나지 않기 등','🔄 메뉴에 게임 버전 · 업데이트 확인 버튼']},
@@ -2608,7 +2610,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130140320';let verShown=false;
+const BUILD='20261130140404';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
