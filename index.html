@@ -1382,6 +1382,83 @@ function sfx(k){
     else if(k==='boom'){noise(.5,180,.25);tone(90,40,.4,'sine',.1);}
   }catch(e){}
 }
+/* =================== 배경음: 지역마다 곡을 그 자리에서 만들어 튼다 =================== */
+// 곡 = 빠르기·조·화음 진행·악기. 멜로디는 씨앗값으로 한 번 지어 두고 A A B A 로 되풀이한다
+const SCALES={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],dor:[0,2,3,5,7,9,10]};
+const SONGS={
+  farm:{n:'햇살 밭',bpm:100,key:60,sc:'maj',prog:[0,5,3,4],lead:'triangle',dens:.6,seed:11},
+  snow:{n:'눈 오는 밭',bpm:76,key:64,sc:'maj',prog:[0,5,3,4],lead:'sine',dens:.4,seed:61,bell:1},
+  town:{n:'햇살 마을',bpm:116,key:65,sc:'maj',prog:[0,3,4,0],lead:'square',dens:.7,seed:23,hat:1},
+  house:{n:'우리 집',bpm:72,key:67,sc:'maj',prog:[0,4,5,3],lead:'sine',dens:.45,seed:5,bell:1,up:12},
+  mine:{n:'반짝 광산',bpm:66,key:57,sc:'min',prog:[0,5,3,4],lead:'sine',dens:.3,seed:7,drip:1},
+  forest:{n:'도토리 숲',bpm:84,key:62,sc:'dor',prog:[0,3,0,4],lead:'sine',dens:.5,seed:3},
+  meadow:{n:'꽃동산',bpm:92,key:67,sc:'maj',prog:[0,3,5,4],lead:'triangle',dens:.55,seed:19,arp:1},
+  falls:{n:'무지개 폭포',bpm:80,key:64,sc:'maj',prog:[0,4,5,3],lead:'sine',dens:.4,seed:29,arp:1},
+  night:{n:'밤 자장가',bpm:60,key:60,sc:'maj',prog:[0,5,3,4],lead:'sine',dens:.35,seed:41,bell:1},
+  fest:{n:'축제',bpm:128,key:62,sc:'maj',prog:[0,4,5,3],lead:'square',dens:.8,seed:53,hat:1}
+};
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function songBuild(sg){
+  if(sg.seq)return sg.seq;
+  const sc=SCALES[sg.sc],deg=d=>sg.key+12*Math.floor(d/7)+sc[((d%7)+7)%7];
+  const part=seed=>{const r=rng(seed),out=[];let cur=sg.prog[0]+7;
+    for(let b=0;b<4;b++){const ch=sg.prog[b];for(let s=0;s<8;s++){
+      if(s%4===0||r()<sg.dens*.55){const tones=[ch,ch+2,ch+4].map(x=>x+7);
+        cur=s%4===0?tones[Math.floor(r()*3)]:cur+[-2,-1,1,2,1,-1][Math.floor(r()*6)];
+        cur=Math.max(5,Math.min(14,cur));out.push(deg(cur)+(sg.up||0));}else out.push(null);}}
+    return out;};
+  const A=part(sg.seed),B=part(sg.seed+101);
+  sg.seq={mel:A.concat(A.map((v,i)=>i>=24&&i%8===0&&v!=null?v+(i===24?0:2):v),B,A),deg,prog:sg.prog};
+  return sg.seq;
+}
+let bgm={id:null,step:0,next:0,gain:null,want:null,fadeT:0};
+function bgmNote(f,t,dur,type,vol){const a=actx;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(bgm.gain);o.start(t);o.stop(t+dur+.05);}
+function bgmHat(t,vol){const a=actx,n=Math.floor(a.sampleRate*.04),bf=a.createBuffer(1,n,a.sampleRate),d=bf.getChannelData(0);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*(1-k/n);
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=bf;f.type='highpass';f.frequency.value=6000;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(bgm.gain);s.start(t);}
+function bgmPick(){
+  if(!S||sleeping||S.music===false||document.hidden)return null;
+  if(MAPID==='house')return S.time>=21*60?'night':'house';
+  if(MAPID==='mine')return 'mine';
+  if(MAPID==='town'&&festToday()&&S.time>=9*60&&S.time<22*60)return 'fest';
+  if(M&&M.out&&S.time>=20*60)return 'night';
+  if(WILD[MAPID])return MAPID;
+  if(MAPID==='town')return 'town';
+  return seasonOf(S.day)===3?'snow':'farm';
+}
+function bgmTick(){
+  try{
+    const want=bgmPick();
+    if(!actx){return;}
+    if(!bgm.gain){bgm.gain=actx.createGain();bgm.gain.gain.value=0;bgm.gain.connect(actx.destination);}
+    const now=actx.currentTime,VOL=.55;
+    if(want!==bgm.id){
+      const wall=performance.now();
+      if(bgm.id&&!bgm.fadeT){bgm.gain.gain.cancelScheduledValues(now);bgm.gain.gain.setValueAtTime(bgm.gain.gain.value,now);bgm.gain.gain.linearRampToValueAtTime(0,now+.6);bgm.fadeT=wall+650;return;}
+      if(bgm.fadeT&&wall<bgm.fadeT)return;
+      bgm.id=want;bgm.fadeT=0;bgm.step=0;bgm.next=now+.1;
+      if(want){bgm.gain.gain.cancelScheduledValues(now);bgm.gain.gain.setValueAtTime(0,now);bgm.gain.gain.linearRampToValueAtTime(VOL,now+1.2);}
+    }
+    if(!bgm.id)return;
+    const sg=SONGS[bgm.id],sq=songBuild(sg),st=60/sg.bpm/2;
+    if(bgm.next<now-.5)bgm.next=now+.05; // 밀린 음은 버린다
+    while(bgm.next<now+.6){
+      const i=bgm.step%sq.mel.length,t=bgm.next,bar=Math.floor(i/8)%4,ch=sq.prog[bar],inBar=i%8;
+      const m=sq.mel[i];
+      if(m!=null){let len=1;while(len<4&&sq.mel[(i+len)%sq.mel.length]==null)len++;
+        bgmNote(mf(m),t,st*(sg.bell?3:len*1.1),sg.bell?'sine':sg.lead,sg.lead==='square'?.035:.07);
+        if(sg.bell)bgmNote(mf(m+12),t,st*1.5,'sine',.018);}
+      else if(sg.arp){const tones=[ch,ch+2,ch+4];bgmNote(mf(sq.deg(tones[inBar%3]+7)+12),t,st*1.2,'sine',.022);}
+      if(inBar===0){bgmNote(mf(sq.deg(ch)-12),t,st*3.6,'triangle',.07);[ch,ch+2,ch+4].forEach(d=>bgmNote(mf(sq.deg(d)),t,st*7.5,'sine',.014));}
+      if(inBar===4)bgmNote(mf(sq.deg(ch+4)-12),t,st*3.2,'triangle',.05);
+      if(sg.hat&&inBar%2===1)bgmHat(t,.05);
+      if(sg.drip&&Math.random()<.06)bgmNote(mf(84+Math.floor(Math.random()*8)),t,.25,'sine',.03);
+      bgm.next+=st;bgm.step++;
+    }
+  }catch(e){}
+}
+setInterval(bgmTick,150);
+document.addEventListener('pointerdown',()=>{if(S&&S.music!==false)audio();},{passive:true});
 const NEWS=['오늘 서울 집값 0.3% 올랐습니다 ^^ 고객님 상추값은 그대로죠?','강남 아파트 주차장 한 칸이 고객님 농장보다 비쌉니다. 참고만 하세요 ^^',
   '오늘의 부동산 꿀팁: 돈을 많이 벌면 집을 살 수 있습니다.','집값이 잠깐 내렸다가 다시 올랐습니다. 제 심장도요.','소현밭 옆 땅 시세 문의가 들어왔습니다. 잡초 포함입니다.',
   '서울 원룸 월세가 또 올랐대요. 고객님 잘 내려가셨어요 ^^','요즘 유행: "시골에서 농사지어 서울 집 사기". 원조는 고객님입니다.','어제 출하하신 감자, 서울 마트에서 3배 가격에 팔리고 있습니다 ^^',
@@ -2339,14 +2416,15 @@ let resetArm=0;
 function openMenu(){
   const ch=CHARS.find(c=>c.id===S.char),st=S.stats;
   modal(`<div class="dlg"><img src="${charImg(ch)}" alt=""><div class="t"><b>${esc(S.name)}</b><span class="sub">${S.apt?'서울 아파트 보유자(반지상) · ':''}${ch.d} · ${yearOf(S.day)}년차 ${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일</span><span class="sub">가진 돈 ${won(S.money)} · 광산 ${S.mineMax}층 · 동물 ${S.animals.length}마리</span><span class="sub">🏡 예쁨 점수 ${decorScore()}점 · 🔥 오늘의 특가 ${S.market?S.market.items.map(k=>IT[k].n).join('·'):'-'}</span><span class="sub">거둔 작물 ${st.harvest} · 낚은 물고기 ${st.fish} · 캔 광석 ${st.ore} · 만든 요리 ${st.cook}</span></div></div>
-    <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m10">📷 사진 모드</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'소리 켜기':'소리 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
+    <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m10">📷 사진 모드</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'효과음 켜기':'효과음 끄기'}</button><button class="btn plain" id="m11">${S.music===false?'🎵 배경음 켜기':'🎵 배경음 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
     <label class="field">위쪽 창 바탕 진하기 <span id="hudV">${S.hudA==null?100:S.hudA}%</span><input type="range" id="hudR" min="0" max="100" step="10" value="${S.hudA==null?100:S.hudA}" style="padding:0;accent-color:#6cbf4a"></label>
     <p class="sub">진행은 이 기기 브라우저에 저장돼요. 잠잘 때와 화면을 떠날 때, 그리고 20초마다 저장해요.</p>
     <div class="acts"><button class="btn warn" id="mReset">처음부터</button><button class="btn" id="mClose">계속하기</button></div>`);
   lastSheet='';
   $('m8').onclick=()=>{S.zoom=((S.zoom==null?1:S.zoom)+1)%3;resize();save();$('m8').textContent='화면: '+ZNAME[S.zoom];};
   $('hudR').oninput=e=>{S.hudA=+e.target.value;$('hudV').textContent=S.hudA+'%';applyHud();};$('hudR').onchange=save;
-  $('m6').onclick=openSaveCode;$('m7').onclick=()=>{S.sound=S.sound===false;save();$('m7').textContent=S.sound?'소리 끄기':'소리 켜기';if(S.sound)sfx('pick');};$('m0').onclick=openQuests;$('m1').onclick=openPeople;$('m9').onclick=()=>openDex();$('m10').onclick=photoMode;$('m2').onclick=openBag;$('m3').onclick=openCraft;$('m4').onclick=()=>openChars(false);$('m5').onclick=openHelp;$('mClose').onclick=closeModal;
+  $('m6').onclick=openSaveCode;$('m7').onclick=()=>{S.sound=S.sound===false;save();$('m7').textContent=S.sound?'효과음 끄기':'효과음 켜기';if(S.sound)sfx('pick');};
+  $('m11').onclick=()=>{S.music=S.music===false;save();audio();$('m11').textContent=S.music?'🎵 배경음 끄기':'🎵 배경음 켜기';const sg=SONGS[bgmPick()||''];toast(S.music?'배경음을 켰어요'+(sg?' · 지금 곡: '+sg.n:''):'배경음을 껐어요');};$('m0').onclick=openQuests;$('m1').onclick=openPeople;$('m9').onclick=()=>openDex();$('m10').onclick=photoMode;$('m2').onclick=openBag;$('m3').onclick=openCraft;$('m4').onclick=()=>openChars(false);$('m5').onclick=openHelp;$('mClose').onclick=closeModal;
   $('mReset').onclick=()=>{if(nowMs-resetArm<4000){try{localStorage.removeItem(KEY);}catch(e){}S=null;M=null;closeModal();openChars(true);return;}resetArm=nowMs;$('mReset').textContent='한 번 더 누르면 지워져요';};
 }
 let swallowUntil=0;
@@ -2400,7 +2478,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130134636';let verShown=false;
+const BUILD='20261130135150';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
