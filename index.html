@@ -1124,13 +1124,31 @@ function genReq(){
   const fishNow=Object.keys(FISHES).filter(f=>WATERS.pond.concat(WATERS.river).some(w=>w[0]===f&&w[2].includes(se)));
   const pool=CIDS.filter(id=>CROPS[id].s.includes(se)).concat(FORAGE[se],['egg','milk','copper','iron','wood','stone'],fishNow);
   const item=pool[rnd(pool.length)],n=item==='wood'||item==='stone'?10+rnd(16):IT[item].sell>=150?1+rnd(2):2+rnd(4);
-  S.req={npc:NPCS[rnd(NPCS.length)].id,item,n,reward:Math.round(IT[item].sell*n*2.2+150),done:false};
+  const days=reqDays(item);
+  S.req={npc:NPCS[rnd(NPCS.length)].id,item,n,reward:Math.round(IT[item].sell*n*2.2+150+(days-1)*120),done:false,due:S.day+days-1,days};
+}
+// 부탁 기한: 바로 구할 수 있는 건 하루, 채집·낚시·철은 이틀, 키워야 하는 작물은 사흘
+function reqDays(item){
+  if(['egg','milk','wood','stone','copper'].includes(item))return 1;
+  if(CROPS[item])return 3;
+  return 2;
+}
+function reqLeft(q){const d=(q.due!=null?q.due:S.day)-S.day;return d<=0?'오늘까지':d===1?'내일까지':d+'일 남음';}
+function reqNext(){
+  const q=S.req;
+  if(!q||q.done||q.due==null||S.day>q.due){
+    const missed=q&&!q.done&&q.due!=null;
+    genReq();
+    return missed?NPC[q.npc].n+'의 부탁은 기한이 지났어요':'';
+  }
+  return '';
 }
 function openBoard(){
   const q=S.req,n=NPC[q.npc],ok=has(q.item,q.n);
   modal(`<h2>마을 게시판</h2><div class="dlg"><img src="${npcPortrait(n)}" alt=""><div class="t"><b>${n.n}의 부탁</b><span class="sub">${n.role}</span>${heartsHTML(hearts(n.id))}</div></div>
     <div class="row"><img src="${icon(q.item)}" alt=""><div class="t"><b>${IT[q.item].n} ${q.n}개</b><span>가진 것 ${S.inv[q.item]||0}개 · 사례금 ${won(q.reward)} + 하트</span></div></div>
-    <p class="sub">${q.done?'오늘 부탁은 들어줬어요. 내일 새 부탁이 올라와요.':'"'+IT[q.item].n+' '+q.n+'개만 구해 줄 수 있을까? 사례는 넉넉히 할게!"'}</p>
+    ${q.done?'':`<p style="margin:6px 0;font-weight:700;color:${(q.due||S.day)<=S.day?'#d0452a':'#2f7a3a'}">⏳ 기한: ${reqLeft(q)}${q.days>1?' (총 '+q.days+'일짜리 부탁)':''}</p>`}
+    <p class="sub">${q.done?'부탁은 들어줬어요. 내일 새 부탁이 올라와요.':'"'+IT[q.item].n+' '+q.n+'개만 구해 줄 수 있을까? '+(q.days>1?'급하진 않으니 천천히 해 줘. ':'')+'사례는 넉넉히 할게!"'}</p>
     <div class="acts"><button class="btn plain" id="mNo">닫기</button>${q.done?'':`<button class="btn" id="mYes" ${ok?'':'disabled'}>건네주기</button>`}</div>`);
   lastSheet='';$('mNo').onclick=closeModal;
   if(!q.done)$('mYes').onclick=()=>{if(!has(q.item,q.n))return;add(q.item,-q.n);S.money+=q.reward;S.rel[q.npc].pt=Math.min(1000,S.rel[q.npc].pt+60);q.done=true;S.stats.req=(S.stats.req||0)+1;sfx('coin');refreshBar();closeModal();toast(n.n+': "고마워! 정말 큰 도움이 됐어." 사례금 '+won(q.reward));};
@@ -1581,7 +1599,7 @@ function endDay(passed){
         for(let q=0;q<n;q++){const i=freePen();if(i>=0){F.obj[i]={k:'pick',item:it};prod[it]=(prod[it]||0)+1;}}}
     });
     NPCS.forEach(n=>{const r=S.rel[n.id];r.talked=false;r.gifted=false;});
-    genReq();
+    const reqMiss=reqNext();if(reqMiss)setTimeout(()=>toast(reqMiss),2600);
     let petGift=null;
     if(S.pet){S.pet.love=Math.max(0,Math.min(1000,S.pet.love+(S.pet.pet?10:-5)));S.pet.pet=false;
       if(S.pet.love>=150&&Math.random()<.35){const it=FORAGE[ns][rnd(FORAGE[ns].length)];for(let t=0;t<20;t++){const x=6+rnd(6),y=6+rnd(3),i=y*32+x;if(F.g[i]===0&&!F.obj[i]){F.obj[i]={k:'pick',item:it};petGift=it;break;}}}}
