@@ -393,6 +393,7 @@ const FURN={
   pinkbed:{n:'분홍 공주 침대',w:2,h:2,price:1800,sleep:true},fridge:{n:'민트 냉장고',w:1,h:1,price:1200},wardrobe:{n:'원목 옷장',w:2,h:1,price:1500},
   beanbag:{n:'말랑 빈백',w:1,h:1,price:400},cattower:{n:'캣타워',w:1,h:1,price:900},cactus:{n:'선인장 화분',w:1,h:1,price:220},
   storage:{n:'수납장',w:1,h:1,price:600,box:true},
+  planter:{n:'실내 화분 텃밭',w:1,h:1,price:1500,planter:true},
   moodlamp:{n:'무드등',w:1,h:1,price:450},bigrug:{n:'네모 러그',w:3,h:2,price:600,flat:true},dresser:{n:'화장대',w:1,h:1,price:800},
   // 벽에 거는 것 — 집 안 위쪽 벽을 보고 놓는다
   frame:{n:'꽃 그림 액자',w:1,h:1,price:400,wall:true},frame2:{n:'풍경화',w:2,h:1,price:700,wall:true},wclock:{n:'벽시계',w:1,h:1,price:350,wall:true},
@@ -1208,6 +1209,10 @@ function drawFurn(c,id,X,Y,night){
   else if(id==='clock'){E(c,X+8,Y+15,5,1.4,'rgba(40,20,0,.15)');RR(c,X+2.6,Y-15,10.8,30,3,'#9a6438',true);C(c,X+8,Y-9,4,'#fffaf0','#c8a46a');LN(c,X+8,Y-9,X+8,Y-11.6,'#3a2a1a',.6);LN(c,X+8,Y-9,X+9.8,Y-8.4,'#3a2a1a',.6);const sw=Math.sin(nowMs/450)*2;LN(c,X+8,Y-3,X+8+sw,Y+7,'#e0b85a',.6);C(c,X+8+sw,Y+7.6,1.6,'#ffd23a',true);}
   else if(id==='desk'){E(c,X+16,Y+15,14,1.4,'rgba(40,20,0,.15)');RR(c,X+1,Y,30,4,1.4,'#c8925a',true);RR(c,X+2,Y+4,8,11,1.4,'#b07a48',true);RR(c,X+28,Y+4,2,11,.8,'#7a4e2c');RR(c,X+3,Y+6,6,3,.8,'#dcaa74');RR(c,X+14,Y-6,8,6.4,1,'#fffaf2','#c8b8a0');RR(c,X+23,Y-3,5,3,.6,'#6a94dc');C(c,X+6,Y-2,1.6,'#ffd84a',true);}
   else if(id==='cushion'){E(c,X+8,Y+9,6.6,5,'#f6a8b8','#d87a8e');E(c,X+8,Y+9,3.6,2.6,'#ffd0da');}
+  else if(id==='planter'){const f=S&&S.house.furn.find(q=>q.id==='planter'&&q.x*T===X&&q.y*T===Y);E(c,X+8,Y+15,6.4,1.4,'rgba(40,20,0,.15)');
+    if(f&&f.crop){c.save();c.translate(X+8,Y+3);c.scale(.8,.8);c.translate(-(X+8),-(Y+3));drawCrop(c,f.crop,X,Y-6);c.restore();}
+    c.beginPath();c.moveTo(X+2,Y+7);c.lineTo(X+14,Y+7);c.lineTo(X+12.4,Y+15);c.lineTo(X+3.6,Y+15);c.closePath();fl(c,'#d8925a');out(c,'#d8925a',true);RR(c,X+1.2,Y+6,13.6,2.6,1,'#b8703a',true);E(c,X+8,Y+6.6,5.6,.9,'#6a4026');
+    if(f&&f.crop&&!f.crop.dead&&f.crop.g>=CROPS[f.crop.id].d){const b=Math.sin(nowMs/250)*.8;C(c,X+14,Y-9+b,2.4,'#ffd23a',true);txt(c,'!',X+14,Y-8.8+b,3.6,'#8a4a0a');}}
   else if(id==='storage'){E(c,X+8,Y+15,7,1.4,'rgba(40,20,0,.15)');RR(c,X+.8,Y-6,14.4,21,2,'#f4ead8','#b8a07a');for(let k=0;k<3;k++){RR(c,X+2.2,Y-4.4+k*6.4,11.6,5.4,1,'#e8dcc4','#c8b08a');RR(c,X+6.2,Y-2.4+k*6.4,3.6,1.3,.6,'#a8744a');}C(c,X+4,Y-8,1.6,'#5aae40',true);RR(c,X+2.6,Y-7.4,3,1.6,.4,'#e88a5a');}
   else if(id==='pinkbed'){RR(c,X,Y-9,32,15,6,'#f6a8c4','#d27a9a');for(let k=0;k<4;k++)C(c,X+5+k*7.4,Y-6,1.4,'#fff0f6');RR(c,X+.5,Y+2,31,29,4,'#f0a0bc','#c87494');RR(c,X+2.2,Y+3,27.6,26.4,3.4,'#fffaf6');
     RR(c,X+4,Y+4.4,11,6,3,'#ffffff','#e0c8d0');RR(c,X+17,Y+4.4,11,6,3,'#ffffff','#e0c8d0');RR(c,X+2.2,Y+12.4,27.6,17,3.4,'#fbd2e2',true);for(let k=0;k<6;k++)C(c,X+5+k*4.6,Y+29,1.6,'#ffffff');[[10,20],[22,22],[16,26]].forEach(([a,b2])=>{c.save();c.translate(X+a,Y+b2);heart(c,0,0,1.5,'#f27aa0');c.restore();});}
@@ -1676,10 +1681,16 @@ function plan(qx,qy){
   const f=furnAt(x,y);
   if(f&&!(it&&it.furn&&FURN[f.id].flat)){
     const isBed=f.id==='bed'||FURN[f.id].sleep;
+    if(FURN[f.id].planter&&f.crop&&f.crop.g>=CROPS[f.crop.id].d&&sel!=='t:axe'){const pc=f.crop;return {l:'화분에서 거두기',hot:1,f:()=>{const c=CROPS[pc.id];add(pc.id,1);S.stats.harvest++;delete f.crop;sfx('pick');burst(x,y,c.c,6);toast('화분에서 '+eul(c.n)+' 거뒀어요!');refreshBar();}};}
     if(it&&it.tool&&(!isBed||sel==='t:axe')) return {l:isBed?'침대 옮기기':'가구 손보기',f:()=>furnMenu(f),hot:isBed};
     if(isBed) return {l:S.time<18*60?'침대 (저녁 6시~)':'잠자기',f:askSleep};
     if(f.id==='tv') return {l:'TV 보기',f:watchTV};
     if(FURN[f.id].box) return {l:'수납장 열기',f:()=>openBox(f,'수납장'),hot:1};
+    if(FURN[f.id].planter){const pc=f.crop;
+      if(pc&&pc.g>=CROPS[pc.id].d) return {l:'화분에서 거두기',hot:1,f:()=>{const c=CROPS[pc.id];add(pc.id,1);S.stats.harvest++;delete f.crop;sfx('pick');burst(x,y,c.c,6);toast('화분에서 '+eul(c.n)+' 거뒀어요!');refreshBar();}};
+      if(pc) return {l:'자라는 중',f:()=>toast(CROPS[pc.id].n+' · '+(CROPS[pc.id].d-pc.g)+'일 뒤에 거둘 수 있어요. 물은 안 줘도 돼요.')};
+      if(sel.startsWith('seed:')) return {l:'화분에 심기',hot:1,f:()=>{f.crop={id:sel.slice(5),g:0};add(sel,-1);sfx('plant');toast('화분에 심었어요! 계절 상관없이 매일 한 칸씩 자라요.');refreshBar();}};
+      return {l:'빈 화분',f:()=>toast('씨앗을 들고 누르면 심어요. 실내라서 계절 상관없이 자라요.')};}
   }
   const i=I(x,y), g=M.g[i], o=M.obj[i], cr=M.crop[i];
   if(o&&o.k==='place'&&o.id==='p:jar'){const jp=jarPlan(o,x,y,sel);if(jp)return jp;}
@@ -1773,6 +1784,7 @@ const WARPS={town:{map:'town',x:12,y:9,dir:'down',where:'마을 광장',here:['t
 /* ---- 가구 손보기: 좌우 뒤집기 · 가방에 넣기 ---- */
 function furnPickup(f){
   if(FURN[f.id].box&&!boxEmpty(f)){toast('수납장 안에 든 걸 다 꺼내야 옮길 수 있어요.');return;}
+  if(f.crop){toast('화분에 자라는 게 있어요. 다 거둔 뒤에 옮겨 주세요.');return;}
   S.house.furn.splice(S.house.furn.indexOf(f),1);add('f:'+f.id,1);
   const isBed=f.id==='bed'||FURN[f.id].sleep,bedLeft=S.house.furn.some(g=>g.id==='bed'||FURN[g.id].sleep);
   toast(eul(FURN[f.id].n)+' 가방에 넣었어요.'+(isBed&&!bedLeft?' 잠을 자려면 침대를 다시 놓아 주세요! (가방에서 들고 바닥을 보고 누르기)':' 가방에서 들고 다른 곳을 보고 누르면 옮겨져요.'));refreshBar();
@@ -2122,6 +2134,7 @@ function endDay(passed){
         for(let q=0;q<n;q++){const i=freePen();if(i>=0){F.obj[i]={k:'pick',item:it};prod[it]=(prod[it]||0)+1;}}}
     });
     NPCS.forEach(n=>{const r=S.rel[n.id];r.talked=false;r.gifted=false;r.mad=false;});
+    S.house.furn.forEach(f=>{if(f.crop&&f.crop.g<CROPS[f.crop.id].d)f.crop.g++;});
     const reqMiss=reqNext();if(reqMiss)setTimeout(()=>toast(reqMiss),2600);
     let petGift=null;
     if(S.pet){S.pet.love=Math.max(0,Math.min(1000,S.pet.love+(S.pet.pet?10:-5)));S.pet.pet=false;
@@ -2317,6 +2330,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:11,d:'11월 30일',t:'실내 화분 텃밭',items:['🪴 집 안에 놓는 화분 (목공소 → 가구, 1,500원)','씨앗을 심으면 계절 상관없이, 물 없이도 매일 자라요 — 겨울에도 딸기!']},
   {v:10,d:'11월 30일',t:'업적 · 칭호',items:['🏆 업적 20개 — 달성하면 보상 돈','🎖️ 얻은 칭호를 골라 이름 앞에 달기 (메뉴 → 🏆 업적)']},
   {v:9,d:'11월 30일',t:'오늘 할 일 · 업데이트 기록',items:['✅ 매일 아침 "오늘 할 일" 4~5개 — 다 하면 300원 + 기운 30','📜 메뉴에서 업데이트 기록 보기','🔧 점검 수정 8가지: 되팔기 돈불리기 막기, 축사 지을 때 물건 돌려주기, 길목에 물건 못 놓기, 가구 속에서 깨어나지 않기 등','🔄 메뉴에 게임 버전 · 업데이트 확인 버튼']},
   {v:8,d:'11월 30일',t:'배경음',items:['🎵 지역마다 배경음 10곡 (농장·마을·집·광산·숲·꽃동산·폭포·밤·축제·겨울)','메뉴에서 배경음 / 효과음 따로 켜고 끄기','✨ 새 버전이 나오면 알려 주기']},
@@ -2594,7 +2608,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130140114';let verShown=false;
+const BUILD='20261130140320';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
