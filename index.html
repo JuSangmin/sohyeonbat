@@ -657,7 +657,7 @@ function load(){
     if(S.map==='mine'){S.map='town';S.px=15*T+8;S.py=3*T+13;}
     if(!S.mig1){S.mig1=1;for(let x=0;x<=2;x++){const i=7*32+x;S.farm.g[i]=1;delete S.farm.obj[i];delete S.farm.crop[i];}} // 숲 가는 길 (예전 저장, 한 번만)
     wildFix();
-    if(!S.market)newMarket();
+    if(!S.market||!S.market.items||S.market.items.some(k=>!IT[k]))newMarket();
     if(S.logSeen!==CHANGELOG[0].v){const w=setInterval(()=>{if(S&&!busy()){clearInterval(w);openLog();}},1500);}
     if(!S.gotTsign){S.gotTsign=1;S.inv['p:tsign']=(S.inv['p:tsign']||0)+3;setTimeout(()=>toast('🪧 선물: 밭 팻말 3개를 가방에 넣어 드렸어요! 들고 밭 옆 풀밭을 보고 누르면 꽂혀요.'),2500);}
     if(!S.dex){S.dex={};Object.keys(S.inv).forEach(k=>dexMark(k,true));Object.keys(S.ship||{}).forEach(k=>dexMark(k,true));}
@@ -2272,15 +2272,52 @@ function todoHud(){
   const el=$('todoTag');if(!el||!S)return;
   const L=todoState(),n=L.filter(x=>x.ok).length;
   el.hidden=false;el.textContent=S.todo.done?'✅ 오늘 할 일 끝! 🎉':'✅ 오늘 할 일 '+n+'/'+L.length;
-  if(!S.todo.done&&L.length&&n===L.length){S.todo.done=true;S.money+=TODO_REWARD;S.energy=Math.min(MAXE,S.energy+30);sfx('yay');banner('오늘 할 일 완료! 보너스 '+won(TODO_REWARD)+' · 기운 +30');refreshBar();save();}
+  if(!S.todo.done&&L.length&&n===L.length){S.todo.done=true;S.todoCnt=(S.todoCnt||0)+1;S.money+=TODO_REWARD;S.energy=Math.min(MAXE,S.energy+30);sfx('yay');banner('오늘 할 일 완료! 보너스 '+won(TODO_REWARD)+' · 기운 +30');refreshBar();save();}
 }
 function openTodo(){
   const L=todoState();
   sheet({title:'✅ 오늘 할 일',sub:`${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일 · 다 하면 보너스 ${won(TODO_REWARD)} + 기운 30`+(S.todo.done?' · <b>오늘 보너스 받음 🎉</b>':''),
     rows:L.map(x=>({t:(x.ok?'✔ ':'☐ ')+x.t,s:x.ok?'다 했어요!':(x.b>1?x.a+'/'+x.b:'아직이에요')}))});
 }
+/* ---- 업적 · 칭호 ---- */
+const ACH=[
+  ['harv1','첫 수확','작물 1개 거두기',()=>S.stats.harvest>=1,100,'새내기 농부'],
+  ['harv100','감자 장인','작물 100개 거두기',()=>S.stats.harvest>=100,800,'감자 장인'],
+  ['harv500','농사왕','작물 500개 거두기',()=>S.stats.harvest>=500,3000,'농사왕'],
+  ['fish10','낚시 입문','물고기 10마리 낚기',()=>S.stats.fish>=10,300,'낚시 새내기'],
+  ['fish100','강태공','물고기 100마리 낚기',()=>S.stats.fish>=100,2000,'강태공'],
+  ['rainbow','무지개를 낚다','무지개송어 낚기',()=>!!(S.dex&&S.dex.rainbow),800,'무지개 낚시꾼'],
+  ['mine10','광부','광산 10층 가기',()=>S.mineMax>=10,600,'광부'],
+  ['mine20','깊은 곳으로','광산 20층 가기',()=>S.mineMax>=20,2000,'두더지'],
+  ['cook20','요리사','요리 20번 하기',()=>S.stats.cook>=20,800,'요리사'],
+  ['anim4','동물 친구','동물 4마리 키우기',()=>S.animals.length>=4,600,'목장 주인'],
+  ['heart8','인기쟁이','누군가와 하트 8개',()=>NPCS.some(n=>hearts(n.id)>=8),1000,'인기쟁이'],
+  ['heartall','마을의 단짝','모든 마을 사람과 하트 5개',()=>NPCS.every(n=>hearts(n.id)>=5),3000,'마을의 단짝'],
+  ['deco200','꾸미기 장인','예쁨 점수 200점',()=>decorScore()>=200,1000,'꾸미기 장인'],
+  ['deco600','인테리어 고수','예쁨 점수 600점',()=>decorScore()>=600,3000,'인테리어 고수'],
+  ['explore','탐험가','숲·꽃동산·폭포 모두 가 보기',()=>S.seen&&S.seen.forest&&S.seen.meadow&&S.seen.falls,500,'탐험가'],
+  ['dex30','수집가','도감 30칸 채우기',()=>Object.keys(S.dex||{}).length>=30,1500,'수집가'],
+  ['todo10','성실왕','오늘 할 일 10번 끝내기',()=>(S.todoCnt||0)>=10,1500,'성실왕'],
+  ['rich','부자 농부','가진 돈 50,000원',()=>S.money>=50000,0,'부자 농부'],
+  ['bonk10','장난꾸러기','뿅망치로 10번 콩!',()=>(S.stats.bonk||0)>=10,0,'동네 말썽꾼'],
+  ['apt','서울 시민','서울 아파트 사기',()=>!!S.apt,5000,'서울 시민 (반지상)']
+];
+let achAcc=0;
+function achTick(dt){
+  achAcc+=dt;if(achAcc<3)return;achAcc=0;if(!S||busy())return;
+  S.ach=S.ach||{};
+  for(const [id,n,d,ok,rw,title] of ACH){if(S.ach[id])continue;let g=false;try{g=ok();}catch(e){}
+    if(g){S.ach[id]=S.day;if(rw)S.money+=rw;sfx('yay');banner('🏆 업적: '+n+(rw?' · 보상 '+won(rw):''));toast('칭호 "'+title+'"을(를) 얻었어요! 메뉴 → 🏆 업적에서 칭호를 고를 수 있어요.');refreshBar();save();break;}}
+}
+function openAch(){
+  S.ach=S.ach||{};const got=ACH.filter(a=>S.ach[a[0]]).length;
+  sheet({title:'🏆 업적',sub:`${got}/${ACH.length}개 달성 · 칭호를 고르면 메뉴에 이름과 함께 보여요.`+(S.title?' · 지금 칭호: <b>'+esc(S.title)+'</b>':''),
+    rows:ACH.map(([id,n,d,ok,rw,title])=>S.ach[id]?{t:'🏆 '+n,s:d+' · 칭호 "'+title+'"',btns:[[S.title===title?'쓰는 중':'칭호 달기',()=>{S.title=title;save();openAch();},S.title===title,'plain']]}
+      :{t:'<span style="color:#a89a88">🔒 '+n+'</span>',s:d+(rw?' · 보상 '+won(rw):'')})});
+}
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:10,d:'11월 30일',t:'업적 · 칭호',items:['🏆 업적 20개 — 달성하면 보상 돈','🎖️ 얻은 칭호를 골라 이름 앞에 달기 (메뉴 → 🏆 업적)']},
   {v:9,d:'11월 30일',t:'오늘 할 일 · 업데이트 기록',items:['✅ 매일 아침 "오늘 할 일" 4~5개 — 다 하면 300원 + 기운 30','📜 메뉴에서 업데이트 기록 보기','🔧 점검 수정 8가지: 되팔기 돈불리기 막기, 축사 지을 때 물건 돌려주기, 길목에 물건 못 놓기, 가구 속에서 깨어나지 않기 등','🔄 메뉴에 게임 버전 · 업데이트 확인 버튼']},
   {v:8,d:'11월 30일',t:'배경음',items:['🎵 지역마다 배경음 10곡 (농장·마을·집·광산·숲·꽃동산·폭포·밤·축제·겨울)','메뉴에서 배경음 / 효과음 따로 켜고 끄기','✨ 새 버전이 나오면 알려 주기']},
   {v:7,d:'11월 30일',t:'편의 기능',items:['📦 보관 상자 · 수납장','↔ 가구 좌우 뒤집기 (도구 들고 가구 누르기)','📷 사진 모드','🏠 집 귀환서','🛏️ 침대 옮기기 (도끼)','📺 TV 일기예보가 내일 날씨를 알려 줘요']},
@@ -2491,8 +2528,8 @@ function applyHud(){const a=(S&&S.hudA!=null?S.hudA:100)/100;document.documentEl
 let resetArm=0;
 function openMenu(){
   const ch=CHARS.find(c=>c.id===S.char),st=S.stats;
-  modal(`<div class="dlg"><img src="${charImg(ch)}" alt=""><div class="t"><b>${esc(S.name)}</b><span class="sub">${S.apt?'서울 아파트 보유자(반지상) · ':''}${ch.d} · ${yearOf(S.day)}년차 ${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일</span><span class="sub">가진 돈 ${won(S.money)} · 광산 ${S.mineMax}층 · 동물 ${S.animals.length}마리</span><span class="sub">🏡 예쁨 점수 ${decorScore()}점 · 🔥 오늘의 특가 ${S.market?S.market.items.map(k=>IT[k].n).join('·'):'-'}</span><span class="sub">거둔 작물 ${st.harvest} · 낚은 물고기 ${st.fish} · 캔 광석 ${st.ore} · 만든 요리 ${st.cook}</span></div></div>
-    <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m10">📷 사진 모드</button><button class="btn plain" id="m12">✅ 오늘 할 일</button><button class="btn plain" id="m13">📜 업데이트 기록</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'효과음 켜기':'효과음 끄기'}</button><button class="btn plain" id="m11">${S.music===false?'🎵 배경음 켜기':'🎵 배경음 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
+  modal(`<div class="dlg"><img src="${charImg(ch)}" alt=""><div class="t"><b>${S.title?'<span style="color:#c8820a;font-size:13px">['+esc(S.title)+']</span> ':''}${esc(S.name)}</b><span class="sub">${S.apt?'서울 아파트 보유자(반지상) · ':''}${ch.d} · ${yearOf(S.day)}년차 ${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일</span><span class="sub">가진 돈 ${won(S.money)} · 광산 ${S.mineMax}층 · 동물 ${S.animals.length}마리</span><span class="sub">🏡 예쁨 점수 ${decorScore()}점 · 🔥 오늘의 특가 ${S.market?S.market.items.map(k=>IT[k].n).join('·'):'-'}</span><span class="sub">거둔 작물 ${st.harvest} · 낚은 물고기 ${st.fish} · 캔 광석 ${st.ore} · 만든 요리 ${st.cook}</span></div></div>
+    <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m10">📷 사진 모드</button><button class="btn plain" id="m12">✅ 오늘 할 일</button><button class="btn plain" id="m14">🏆 업적</button><button class="btn plain" id="m13">📜 업데이트 기록</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'효과음 켜기':'효과음 끄기'}</button><button class="btn plain" id="m11">${S.music===false?'🎵 배경음 켜기':'🎵 배경음 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
     <label class="field">위쪽 창 바탕 진하기 <span id="hudV">${S.hudA==null?100:S.hudA}%</span><input type="range" id="hudR" min="0" max="100" step="10" value="${S.hudA==null?100:S.hudA}" style="padding:0;accent-color:#6cbf4a"></label>
     <p class="sub">진행은 이 기기 브라우저에 저장돼요. 잠잘 때와 화면을 떠날 때, 그리고 20초마다 저장해요.</p>
     <p class="sub" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">게임 버전: ${buildText()} <button class="btn plain" id="mVer" style="padding:4px 10px;font-size:13px">🔄 업데이트 확인</button></p>
@@ -2502,7 +2539,7 @@ function openMenu(){
   $('hudR').oninput=e=>{S.hudA=+e.target.value;$('hudV').textContent=S.hudA+'%';applyHud();};$('hudR').onchange=save;
   $('m6').onclick=openSaveCode;$('m7').onclick=()=>{S.sound=S.sound===false;save();$('m7').textContent=S.sound?'효과음 끄기':'효과음 켜기';if(S.sound)sfx('pick');};
   $('mVer').onclick=manualVerCheck;
-  $('m11').onclick=()=>{S.music=S.music===false;save();audio();$('m11').textContent=S.music?'🎵 배경음 끄기':'🎵 배경음 켜기';const sg=SONGS[bgmPick()||''];toast(S.music?'배경음을 켰어요'+(sg?' · 지금 곡: '+sg.n:''):'배경음을 껐어요');};$('m0').onclick=openQuests;$('m1').onclick=openPeople;$('m9').onclick=()=>openDex();$('m10').onclick=photoMode;$('m12').onclick=openTodo;$('m13').onclick=()=>openLog();$('m2').onclick=openBag;$('m3').onclick=openCraft;$('m4').onclick=()=>openChars(false);$('m5').onclick=openHelp;$('mClose').onclick=closeModal;
+  $('m11').onclick=()=>{S.music=S.music===false;save();audio();$('m11').textContent=S.music?'🎵 배경음 끄기':'🎵 배경음 켜기';const sg=SONGS[bgmPick()||''];toast(S.music?'배경음을 켰어요'+(sg?' · 지금 곡: '+sg.n:''):'배경음을 껐어요');};$('m0').onclick=openQuests;$('m1').onclick=openPeople;$('m9').onclick=()=>openDex();$('m10').onclick=photoMode;$('m12').onclick=openTodo;$('m14').onclick=openAch;$('m13').onclick=()=>openLog();$('m2').onclick=openBag;$('m3').onclick=openCraft;$('m4').onclick=()=>openChars(false);$('m5').onclick=openHelp;$('mClose').onclick=closeModal;
   $('mReset').onclick=()=>{if(nowMs-resetArm<4000){try{localStorage.removeItem(KEY);}catch(e){}S=null;M=null;closeModal();openChars(true);return;}resetArm=nowMs;$('mReset').textContent='한 번 더 누르면 지워져요';};
 }
 let swallowUntil=0;
@@ -2557,7 +2594,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130135813';let verShown=false;
+const BUILD='20261130140114';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -2758,7 +2795,7 @@ function update(dt){
   if(swingT>0)swingT=Math.max(0,swingT-dt);
   animUpdate(dt);npcUpdate(dt);petUpdate(dt);fireworks(dt);
   if(busy()){moving=false;return;}
-  clock(dt);questTick(dt);
+  clock(dt);questTick(dt);achTick(dt);
   if(busy())return;
   if(fish){fishUpdate(dt);moving=false;return;}
   let vx=0,vy=0;
