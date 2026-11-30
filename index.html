@@ -181,7 +181,11 @@ body.hudclear #toast,body.hudclear #banner{text-shadow:0 0 3px #fff,0 0 3px #fff
 #loc{background:rgba(60,35,15,.38);padding:2px 9px;border-radius:10px}
 ul.help{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45}
 @media (prefers-reduced-motion: reduce){ #fade,#banner,#toast{transition:none} }
-body.photo #topL,body.photo #clock,body.photo #joy,body.photo #abtn,body.photo #barWrap,body.photo #toast,body.photo #tip,body.photo #banner{display:none!important}
+#kim{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-140%);width:min(420px,calc(100% - 20px));z-index:7;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:18px;background:rgba(255,246,226,var(--hudA,1));border:2px solid rgba(138,90,50,var(--hudA,1));box-shadow:0 3px 0 rgba(94,60,34,var(--hudA,1));transition:transform .4s cubic-bezier(.2,1.2,.4,1);font-size:15px;line-height:1.35;cursor:pointer}
+#kim.on{transform:translate(-50%,0)}
+#kim .cav{flex:none}
+body.hudclear #kim{text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}
+body.photo #kim,body.photo #topL,body.photo #clock,body.photo #joy,body.photo #abtn,body.photo #barWrap,body.photo #toast,body.photo #tip,body.photo #banner{display:none!important}
 #photoHint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);background:rgba(40,24,10,.72);color:#fff;padding:8px 14px;border-radius:14px;font-size:14px;z-index:8;transition:opacity .6s;pointer-events:none;white-space:nowrap}
 </style>
 
@@ -227,7 +231,7 @@ const seasonOf=d=>Math.floor((d-1)/28)%4, domOf=d=>(d-1)%28+1, yearOf=d=>Math.fl
 const rnd=n=>Math.floor(Math.random()*n);
 function shade(hex,k){const n=parseInt(hex.slice(1,7),16);const r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return'#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('');}
 const SHC=new Map();
-function dk(col,k){k=k==null?-.42:k;const key=col+'|'+k;let v=SHC.get(key);if(!v){v=col[0]==='#'?shade(col,k):col;SHC.set(key,v);}return v;}
+function dk(col,k){if(!col)return '#888888';k=k==null?-.42:k;const key=col+'|'+k;let v=SHC.get(key);if(!v){v=col[0]==='#'?shade(col,k):col;SHC.set(key,v);}return v;}
 const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 
 /* ---------- 그리기 도구 (둥근 벡터) ---------- */
@@ -252,16 +256,16 @@ function tag(c,s,x,y,size){c.font=size+'px '+FONT;c.textAlign='center';c.textBas
 
 /* =================== 자료 =================== */
 const CROPS={
-  lettuce:{n:'상추',s:[0],d:3,seed:15,sell:30,k:'leaf',c:'#86d860',c2:'#cdf4a0'},
-  potato:{n:'감자',s:[0],d:4,seed:20,sell:45,k:'root',c:'#d4ac74',c2:'#eed4a2'},
-  strawberry:{n:'딸기',s:[0],d:7,seed:60,sell:125,k:'bush',c:'#ef4058',c2:'#ff9aa8'},
-  tomato:{n:'토마토',s:[1],d:6,seed:45,sell:100,k:'bush',c:'#f2503a',c2:'#ffa088'},
-  corn:{n:'옥수수',s:[1,2],d:8,seed:70,sell:135,k:'tall',c:'#f6d040',c2:'#fff4a8'},
-  watermelon:{n:'수박',s:[1],d:10,seed:90,sell:230,k:'big',c:'#46a640',c2:'#a6e07e'},
-  goguma:{n:'고구마',s:[2],d:5,seed:35,sell:75,k:'root',c:'#b8506a',c2:'#de8aa0'},
-  cabbage:{n:'배추',s:[2],d:6,seed:50,sell:115,k:'leaf',c:'#aedc76',c2:'#f2fad0'},
-  pumpkin:{n:'호박',s:[2],d:9,seed:100,sell:255,k:'big',c:'#f08e30',c2:'#ffc070'},
-  spinach:{n:'시금치',s:[3],d:5,seed:30,sell:62,k:'leaf',c:'#349444',c2:'#74d068'}
+  lettuce:{n:'상추',s:[0],d:3,seed:15,sell:36,k:'leaf',c:'#86d860',c2:'#cdf4a0'},
+  potato:{n:'감자',s:[0],d:4,seed:20,sell:52,k:'root',c:'#d4ac74',c2:'#eed4a2'},
+  strawberry:{n:'딸기',s:[0],d:7,seed:60,sell:145,k:'bush',c:'#ef4058',c2:'#ff9aa8'},
+  tomato:{n:'토마토',s:[1],d:6,seed:45,sell:112,k:'bush',c:'#f2503a',c2:'#ffa088'},
+  corn:{n:'옥수수',s:[1,2],d:8,seed:70,sell:155,k:'tall',c:'#f6d040',c2:'#fff4a8'},
+  watermelon:{n:'수박',s:[1],d:10,seed:90,sell:270,k:'big',c:'#46a640',c2:'#a6e07e'},
+  goguma:{n:'고구마',s:[2],d:5,seed:35,sell:88,k:'root',c:'#b8506a',c2:'#de8aa0'},
+  cabbage:{n:'배추',s:[2],d:6,seed:50,sell:130,k:'leaf',c:'#aedc76',c2:'#f2fad0'},
+  pumpkin:{n:'호박',s:[2],d:9,seed:100,sell:300,k:'big',c:'#f08e30',c2:'#ffc070'},
+  spinach:{n:'시금치',s:[3],d:5,seed:30,sell:72,k:'leaf',c:'#349444',c2:'#74d068'}
 };
 const CIDS=Object.keys(CROPS);
 const FISHES={
@@ -296,31 +300,31 @@ def('lavender','라벤더',75,{cat:'채집'});def('sunflower','해바라기',90,
 def('pebble','맑은 조약돌',60,{cat:'채집'});
 def('wood','나무',3,{cat:'재료'});def('stone','돌',3,{cat:'재료'});def('hay','건초',8,{cat:'재료'});
 const COOK=[
-  {id:'c:jeon',n:'감자전',need:{potato:2},sell:150,eat:70,dish:['plate','#eec468','#c99a3a']},
-  {id:'c:eggroll',n:'계란말이',need:{egg:2},sell:130,eat:55,dish:['plate','#f8da52','#fff4a8']},
-  {id:'c:pudding',n:'우유푸딩',need:{milk:1,egg:1},sell:220,eat:75,dish:['cup','#f8eab8','#c98a3a']},
-  {id:'c:mush',n:'버섯볶음',need:{mushroom:2},sell:170,eat:60,dish:['plate','#b07c52','#dcac7c']},
-  {id:'c:fish',n:'생선구이',need:{'any:fish':1},sell:120,eat:70,dish:['fish','#d4944e','#9a6430']},
-  {id:'c:bibim',n:'비빔밥',need:{lettuce:1,fern:1,egg:1},sell:180,eat:100,dish:['bowl','#ef5a3a','#86d860']},
-  {id:'c:matang',n:'고구마맛탕',need:{goguma:2},sell:240,eat:65,dish:['plate','#f0aa40','#b8506a']},
-  {id:'c:berrymilk',n:'딸기우유',need:{strawberry:1,milk:1},sell:340,eat:60,dish:['cup','#ffbccb','#ef4058']},
-  {id:'c:tomatoegg',n:'토마토달걀볶음',need:{tomato:1,egg:1},sell:220,eat:70,dish:['plate','#f2503a','#f8da52']},
-  {id:'c:corn',n:'옥수수버터구이',need:{corn:1,milk:1},sell:360,eat:75,dish:['plate','#f6d040','#fff4a8']},
-  {id:'c:hwachae',n:'수박화채',need:{watermelon:1,milk:1},sell:510,eat:90,dish:['bowl','#ff7a8a','#46a640']},
-  {id:'c:kimchi',n:'배추김치',need:{cabbage:2},sell:360,eat:40,dish:['bowl','#e0503e','#f2fad0']},
-  {id:'c:juk',n:'호박죽',need:{pumpkin:1,milk:1},sell:540,eat:110,dish:['bowl','#f6a838','#ffd88a']},
-  {id:'c:namul',n:'시금치나물',need:{spinach:2},sell:200,eat:55,dish:['plate','#349444','#74d068']},
-  {id:'c:muk',n:'도토리묵',need:{acorn:3},sell:140,eat:50,dish:['plate','#8a5c38','#b47c52']},
-  {id:'c:berryjam',n:'산딸기잼',need:{wildberry:3},sell:170,eat:40,dish:['cup','#c0306a','#f06a98']},
-  {id:'c:rootsoup',n:'겨울뿌리탕',need:{winterroot:1,mushroom:1},sell:180,eat:85,dish:['bowl','#b48ad4','#f0dcb8']},
-  {id:'c:songi',n:'송이구이',need:{songi:1},sell:200,eat:80,dish:['plate','#a8744a','#e8d0a8']},
-  {id:'c:lavtea',n:'라벤더차',need:{lavender:2},sell:190,eat:45,dish:['cup','#b89ae8','#e8dcfa']},
-  {id:'c:troutsteam',n:'산천어찜',need:{yamame:1,fern:1},sell:290,eat:95,dish:['fish','#e0a878','#a87048']}
+  {id:'c:jeon',n:'감자전',need:{potato:2},sell:170,eat:70,dish:['plate','#eec468','#c99a3a']},
+  {id:'c:eggroll',n:'계란말이',need:{egg:2},sell:150,eat:55,dish:['plate','#f8da52','#fff4a8']},
+  {id:'c:pudding',n:'우유푸딩',need:{milk:1,egg:1},sell:250,eat:75,dish:['cup','#f8eab8','#c98a3a']},
+  {id:'c:mush',n:'버섯볶음',need:{mushroom:2},sell:190,eat:60,dish:['plate','#b07c52','#dcac7c']},
+  {id:'c:fish',n:'생선구이',need:{'any:fish':1},sell:130,eat:70,dish:['fish','#d4944e','#9a6430']},
+  {id:'c:bibim',n:'비빔밥',need:{lettuce:1,fern:1,egg:1},sell:200,eat:100,dish:['bowl','#ef5a3a','#86d860']},
+  {id:'c:matang',n:'고구마맛탕',need:{goguma:2},sell:270,eat:65,dish:['plate','#f0aa40','#b8506a']},
+  {id:'c:berrymilk',n:'딸기우유',need:{strawberry:1,milk:1},sell:380,eat:60,dish:['cup','#ffbccb','#ef4058']},
+  {id:'c:tomatoegg',n:'토마토달걀볶음',need:{tomato:1,egg:1},sell:250,eat:70,dish:['plate','#f2503a','#f8da52']},
+  {id:'c:corn',n:'옥수수버터구이',need:{corn:1,milk:1},sell:400,eat:75,dish:['plate','#f6d040','#fff4a8']},
+  {id:'c:hwachae',n:'수박화채',need:{watermelon:1,milk:1},sell:570,eat:90,dish:['bowl','#ff7a8a','#46a640']},
+  {id:'c:kimchi',n:'배추김치',need:{cabbage:2},sell:400,eat:40,dish:['bowl','#e0503e','#f2fad0']},
+  {id:'c:juk',n:'호박죽',need:{pumpkin:1,milk:1},sell:600,eat:110,dish:['bowl','#f6a838','#ffd88a']},
+  {id:'c:namul',n:'시금치나물',need:{spinach:2},sell:220,eat:55,dish:['plate','#349444','#74d068']},
+  {id:'c:muk',n:'도토리묵',need:{acorn:3},sell:160,eat:50,dish:['plate','#8a5c38','#b47c52']},
+  {id:'c:berryjam',n:'산딸기잼',need:{wildberry:3},sell:190,eat:40,dish:['cup','#c0306a','#f06a98']},
+  {id:'c:rootsoup',n:'겨울뿌리탕',need:{winterroot:1,mushroom:1},sell:200,eat:85,dish:['bowl','#b48ad4','#f0dcb8']},
+  {id:'c:songi',n:'송이구이',need:{songi:1},sell:220,eat:80,dish:['plate','#a8744a','#e8d0a8']},
+  {id:'c:lavtea',n:'라벤더차',need:{lavender:2},sell:210,eat:45,dish:['cup','#b89ae8','#e8dcfa']},
+  {id:'c:troutsteam',n:'산천어찜',need:{yamame:1,fern:1},sell:320,eat:95,dish:['fish','#e0a878','#a87048']}
 ];
 COOK.forEach(r=>def(r.id,r.n,r.sell,{cat:'요리',eat:r.eat,dish:r.dish}));
 const FRUITY=['strawberry','tomato','watermelon','pumpkin'];
-CIDS.forEach(id=>{const c=CROPS[id],j=FRUITY.includes(id);def((j?'jam:':'pk:')+id,c.n+(j?' 잼':' 장아찌'),Math.round(c.sell*1.6+20),{cat:'가공',jarCol:c.c,pickle:!j});});
-def('jam:wildberry','산딸기 잼',110,{cat:'가공',jarCol:'#c0306a'});def('cheese','치즈',300,{cat:'가공'});def('mayo','마요네즈',120,{cat:'가공'});def('yarn','털실',600,{cat:'가공'});
+CIDS.forEach(id=>{const c=CROPS[id],j=FRUITY.includes(id);def((j?'jam:':'pk:')+id,c.n+(j?' 잼':' 장아찌'),Math.round(c.sell*1.8+30),{cat:'가공',jarCol:c.c,pickle:!j});});
+def('jam:wildberry','산딸기 잼',125,{cat:'가공',jarCol:'#c0306a'});def('cheese','치즈',350,{cat:'가공'});def('mayo','마요네즈',140,{cat:'가공'});def('yarn','털실',700,{cat:'가공'});
 function jarOut(k){if(CROPS[k])return(FRUITY.includes(k)?'jam:':'pk:')+k;return{wildberry:'jam:wildberry',milk:'cheese',egg:'mayo',wool:'yarn'}[k]||null;}
 const CRAFT=[
   {id:'p:tsign',n:'밭 팻말',need:{wood:2},make:2,desc:'글자를 적을 수 있는 작은 나무 팻말. 밭 옆에 꽂아요. 누르면 글자를 바꿔요.'},
@@ -641,7 +645,7 @@ function solid(x,y){
 /* =================== 상태 =================== */
 let S=null;
 function newGame(charId,name){
-  S={v:2,char:charId,name,day:1,time:360,money:500,energy:MAXE,can:CAN_MAX,
+  S={v:2,char:charId,name,day:1,time:360,money:1000,energy:MAXE,can:CAN_MAX,
     inv:{'seed:potato':12,'seed:lettuce':6,'p:tsign':3},gotTsign:1,mig1:1,logSeen:CHANGELOG[0].v,sel:'t:hoe',map:'house',px:0,py:0,dir:'down',ship:{},rain:false,
     farm:genFarm(),town:{obj:{}},house:{lvl:1,furn:[{id:'bed',x:6,y:2}],wall:0,floor:0,walls:[0],floors:[0]},
     zones:{},coop:false,animals:[],feed:0,rel:{},mineMax:0,mineFloor:1,warned:0,stats:{harvest:0,fish:0,ore:0,cook:0,plant:0,ship:0},quest:0,tools:{hoe:0,can:0,axe:0,pick:0,rod:0},sound:true};
@@ -820,8 +824,8 @@ function hairFront(c,L,side){
 }
 function human(c,L,side,back,walk,sw){
   const SK=L.skin,H=L.hair,o=L.outfit;
-  const top=o==='sailor'?'#ffffff':o==='blazer'?'#34406e':L.shirt;
-  const legC=o==='sailor'?SK:o==='blazer'?'#6a6e7a':L.pants;
+  const top=o==='sailor'?'#ffffff':o==='blazer'?'#34406e':(L.shirt||'#f06a5a');
+  const legC=o==='sailor'?SK:o==='blazer'?'#6a6e7a':(L.pants||'#4a6ab0');
   const accent=L.accent||'#e0404e';
   if(L.wings){E(c,-6.5,-10,3,5,'rgba(220,238,255,.85)','#b4d0ee',-.5);E(c,6.5,-10,3,5,'rgba(220,238,255,.85)','#b4d0ee',.5);}
   if(L.long&&!back){if(side)RR(c,-6.6,-17,8.5,12.5,4,H,true);else RR(c,-6.8,-17,13.6,13,5,H,true);}
@@ -872,6 +876,7 @@ function human(c,L,side,back,walk,sw){
   else if(hat==='ribbon'){const bx=side?-3.6:4.4,by=-20.4;PG(c,[bx,by,bx-3.2,by-2.4,bx-3.2,by+2],L.accent||'#e0404e',true);PG(c,[bx,by,bx+3.2,by-2.4,bx+3.2,by+2],L.accent||'#e0404e',true);C(c,bx,by,1,L.accent||'#e0404e',true);}
 }
 function critter(c,ch,side,back,walk,sw){
+  if(ch.acc&&!ch.accCol)ch=Object.assign({},ch,{accCol:'#ef5a6a'});
   const B=ch.body,BL=ch.belly,D=dk(B,-.18);
   if(ch.mochi){
     const sq=walk?Math.abs(sw)*.7:Math.sin(nowMs/500)*.25;
@@ -885,7 +890,9 @@ function critter(c,ch,side,back,walk,sw){
       E(c,fx-(side?-3.8:4.8),-6.8,1.8,1,'rgba(255,120,150,.55)');if(!side)E(c,4.8,-6.8,1.8,1,'rgba(255,120,150,.55)');
       c.beginPath();c.arc(fx-.75+(side?1.6:0),-7.2,.75,.2,Math.PI-.2);c.arc(fx+.75+(side?1.6:0),-7.2,.75,.2,Math.PI-.2);st(c,'#8a5040',.45);
     }
-    const bx=side?-2:3.6,by=-15.4+sq*.5;PG(c,[bx,by,bx-3,by-2.2,bx-3,by+2],ch.accCol,true);PG(c,[bx,by,bx+3,by-2.2,bx+3,by+2],ch.accCol,true);C(c,bx,by,1,ch.accCol,true);
+    if(ch.acc==='bow'){const bx=side?-2:3.6,by=-15.4+sq*.5;PG(c,[bx,by,bx-3,by-2.2,bx-3,by+2],ch.accCol,true);PG(c,[bx,by,bx+3,by-2.2,bx+3,by+2],ch.accCol,true);C(c,bx,by,1,ch.accCol,true);}
+    if(ch.acc==='scarf'){RR(c,-6,-3.6+sq*.3,12,2.4,1.2,ch.accCol,true);if(!back)RR(c,side?-4:2,-2.4,2,3.4,1,ch.accCol,true);}
+    if(ch.acc==='bell'&&!back){C(c,side?2.4:0,-1.8,1.4,'#ffd23a',true);}
     return;
   }
   // 꼬리
@@ -1650,7 +1657,7 @@ function openFund(){
 function drawTownFund(c,L){
   if(MAPID!=='town'||!S.fund)return;const F=S.fund,night=S.time>=18*60;
   if(F.flowers)[[9,9],[10,9],[13,9],[14,9],[16,9],[19,9],[20,9],[9,11],[10,11],[13,11],[14,11],[20,11]].forEach(([x,y],k)=>L.push([y*T+2,()=>{const X=x*T,Y=y*T;for(let j=0;j<4;j++)flower(c,X+3+(j%2)*8+(k%3),Y+4+Math.floor(j/2)*7,['#ff8aa8','#ffd84a','#ffffff','#c0a8f6'][(j+k)%4]);}]));
-  if(F.benches)[[13,12],[20,12]].forEach(([x,y])=>L.push([y*T+16,()=>drawPlace(c,x*T,y*T,'p:bench',null)]));
+  if(F.benches)[[12,13],[20,12]].forEach(([x,y])=>L.push([y*T+16,()=>drawPlace(c,x*T,y*T,'p:bench',null)]));
   if(F.lamps)[[11,9],[19,9],[11,12],[22,9],[8,9]].forEach(([x,y])=>L.push([y*T+16,()=>{drawPlace(c,x*T,y*T,'p:glamp',null);if(night)C(c,x*T+8,y*T,10,'rgba(255,236,150,.22)');}]));
   if(F.carousel){const X=23*T,Y=10*T;L.push([Y+14,()=>{const t=nowMs/900;E(c,X+8,Y+14,14,3,'rgba(40,20,0,.18)');E(c,X+8,Y+12,13,3.6,'#f8e0b0','#c8a070');RR(c,X+7,Y-14,2,26,.8,'#ffd23a');
     for(let k=0;k<4;k++){const a=t+k*Math.PI/2,px=X+8+Math.cos(a)*10,py=Y+6+Math.sin(a)*2.6,up=Math.sin(t*3+k)*1.5;LN(c,px,Y-10,px,py+up,'#e8d8a0',.5);E(c,px,py+up,3.2,2,['#ffffff','#f8a0c4','#a8d8f8','#ffe080'][k],'#b89070');C(c,px+2.4,py+up-1.6,1.3,['#ffffff','#f8a0c4','#a8d8f8','#ffe080'][k]);}
@@ -1988,6 +1995,76 @@ const hearts=id=>Math.min(10,Math.floor(S.rel[id].pt/100));
 function heartsHTML(n){return '<span class="hearts">'+'♥'.repeat(n)+'<span class="off">'+'♥'.repeat(10-n)+'</span></span>';}
 const portraitCache={};
 function npcPortrait(n){return portraitCache[n.id]||(portraitCache[n.id]=portrait(c=>drawChar(c,n.look,10,25,'down',null,true)));}
+/* ---- 김사장 한마디: 하루 한 번쯤, 지금 내 상태를 보고 놀린다 ---- */
+const KIM=[
+  [()=>S.money<1000,()=>'고객님 잔고 '+won(S.money)+'… 혹시 감자 하나만 빌려드릴까요? ^^'],
+  [()=>S.money<3000,()=>'통장에 '+won(S.money)+'… 그 돈이면 서울에선 주차비 하루치예요 ^^'],
+  [()=>S.money>=10000&&S.money<50000,()=>'벌써 '+won(S.money)+'이나 모으셨네요? 서울 아파트 화장실 문고리 하나 값은 되겠어요 ^^'],
+  [()=>S.money>=50000&&S.money<100000,()=>'벌써 '+won(S.money)+'이나 모았네? 그래도 이 정도론 서울 아파트는 택도 없다고 ^^'],
+  [()=>S.money>=100000&&S.money<200000,()=>won(S.money)+'! 고객님 슬슬 부자 냄새가 나요. 근데 강남은 아직이에요 ^^'],
+  [()=>S.money>=200000,()=>won(S.money)+'이요?? 고객님… 저랑 동업하실래요?'],
+  [()=>!S.apt&&S.quest>=9,()=>'계약금 모으시는 중이죠? 집값은 오늘도 열심히 오르는 중입니다 ^^'],
+  [()=>!!S.apt,()=>'서울 시민 되신 거 축하드려요! …근데 그 동네 집값 떨어졌대요. 농담입니다 ^^'],
+  [()=>S.house.lvl===1&&S.day>5,()=>'아직도 원룸 같은 집이세요? 목공소 돌쇠 씨한테 한번 가 보세요. 비싸긴 해요 ^^'],
+  [()=>S.house.lvl>=3&&S.house.lvl<5,()=>'집이 꽤 커졌네요! 서울 원룸 열 개는 들어가겠어요.'],
+  [()=>S.house.lvl>=5,()=>'5단계 집이라니… 고객님 이거 사실상 서울보다 낫지 않아요?'],
+  [()=>S.coop&&!S.animals.length,()=>'축사만 지어 놓고 동물이 없네요? 빈집 세놓으셔도 돼요 ^^'],
+  [()=>S.animals.length>=4,()=>'동물이 '+S.animals.length+'마리나! 서울 가면 다 못 데려가요. 미리 말씀드립니다.'],
+  [()=>!!S.pet,()=>S.pet.name+' 귀엽네요. 서울 아파트 반려동물 규정은 제가… 나중에 알아볼게요.'],
+  [()=>S.mineMax>=10,()=>'광산 '+S.mineMax+'층까지 가셨다고요? 금 나오면 제 몫 1% 잊지 마세요 ^^'],
+  [()=>!S.mineMax&&S.day>4,()=>'광산 아직 안 가 보셨죠? 거기 금이 있다는 소문이… 제가 낸 소문이에요.'],
+  [()=>decorScore()>=100,()=>'농장 예쁘게 꾸미셨네요. 구경 오는 사람들한테 입장료를 받… 이미 받고 계시군요.'],
+  [()=>decorScore()<15&&S.day>6,()=>'농장이 좀 휑하네요. 꽃이라도 하나 심으세요. 집값이 올라요. 아마도.'],
+  [()=>seasonOf(S.day)===0,()=>'봄이네요! 딸기 심으세요. 서울 딸기 한 팩이 만 원이에요 ^^'],
+  [()=>seasonOf(S.day)===1,()=>'여름엔 수박이죠. 저도 하나만… 아닙니다.'],
+  [()=>seasonOf(S.day)===2,()=>'가을엔 호박이 효자예요. 제 효자는 수수료고요 ^^'],
+  [()=>seasonOf(S.day)===3,()=>'겨울엔 밭이 쉬어요. 고객님 통장도 쉬고 있네요?'],
+  [()=>S.rain,()=>'비 오네요! 물 안 줘도 되니 오늘은 쉬세요. 집값은 안 쉽니다 ^^'],
+  [()=>S.stats.fish>=20,()=>'물고기를 '+S.stats.fish+'마리나 잡으셨다고요? 횟집 차리셔도 되겠어요.'],
+  [()=>S.fishRec&&Math.max(0,...Object.values(S.fishRec))>=60,()=>Math.max(...Object.values(S.fishRec))+'cm짜리를 잡으셨다면서요? 사진 찍었어요? 안 믿겨요 ^^'],
+  [()=>S.stats.harvest>=100,()=>'작물 '+S.stats.harvest+'개 거두셨다니! 서울 마트 납품 계약… 제가 알아볼게요 (수수료 30%)'],
+  [()=>S.stats.harvest<5&&S.day>3,()=>'아직 수확이 별로 없네요? 상추라도 심으세요. 3일이면 자라요.'],
+  [()=>NPCS.some(n=>hearts(n.id)>=6),()=>'마을에 단짝이 생기셨나 봐요? 서울 가면 옆집 사람 얼굴도 몰라요.'],
+  [()=>(S.stats.bonk||0)>=3,()=>'마을 사람 머리를 콩콩 때리고 다니신다는 제보가 들어왔습니다…'],
+  [()=>!!S.title,()=>'"'+S.title+'"이시라고요? 명함 새로 파 드릴까요? 유료입니다 ^^'],
+  [()=>Object.keys(S.dex||{}).length>=20,()=>'도감을 꽤 채우셨네요. 그 열정이면 청약도 당첨되실 거예요.'],
+  [()=>S.help&&Object.values(S.help).some(Boolean),()=>'도우미까지 쓰신다고요? 이제 사장님이시네요! …수수료 좀 올려도 되죠?'],
+  [()=>fundCount()>=1,()=>'마을에 기부하셨다면서요? 저한테도 기부… 아닙니다.'],
+  [()=>!!(S.fund&&S.fund.statue),()=>'광장에 동상까지 세우셨다고요?? 그거 집값에 반영해야겠는데요 ^^'],
+  [()=>!!S.market,()=>'오늘 특가가 '+S.market.items.map(k=>IT[k].n).join('·')+'래요. 저라면 오늘 다 팔겠어요 ^^'],
+  [()=>(S.todoCnt||0)>=5,()=>'매일 할 일 척척 하시네요. 서울 사람보다 성실하세요.'],
+  [()=>true,()=>'오늘도 서울 집값은 0.2% 올랐습니다. 매일 드리는 소식 ^^'],
+  [()=>true,()=>'고객님, 아파트 모델하우스 구경 오실래요? 커피는 셀프입니다.'],
+  [()=>true,()=>'제가 아는 분이 감자 팔아서 집 샀대요. 감자칩 공장 사장님이세요.'],
+  [()=>true,()=>'서울 사는 제 친구가 고객님 농장 사진 보고 부러워하네요. 바꿔 사실래요?'],
+  [()=>true,()=>'김사장 오늘의 운세: 고객님 출하함이 웃는 날! 저는 우는 날.'],
+  [()=>true,()=>'혹시 저 기억하세요? 그 부동산 김사장이요. 잊으셨으면 서운해요 ^^'],
+  [()=>true,()=>'요즘 시골 땅값도 오른대요. 고객님 부자 되시는 거 아니에요?'],
+  [()=>true,()=>'오늘 점심은 감자전 먹었어요. 고객님 감자는 아니에요. 서운해하지 마세요.'],
+  [()=>true,()=>'청약 통장 있으세요? 없으면… 그냥 농사 열심히 하세요 ^^'],
+  [()=>true,()=>'고객님 농장 SNS에 올렸더니 좋아요 세 개 받았어요. 하나는 제 거예요.'],
+  [()=>S.time>=17*60,()=>'벌써 저녁이네요. 서울은 퇴근 지옥철 시간입니다. 고객님 승리 ^^'],
+  [()=>S.energy<40,()=>'고객님 힘들어 보여요. 요리라도 드세요. 쓰러지면 병원비 나와요 ^^'],
+  [()=>Object.keys(S.inv).filter(k=>sellable(k)).length>=12,()=>'가방이 꽉 찼던데요? 출하함에 좀 넣으세요. 돈은 돌아야 돈이에요.'],
+  [()=>S.day>112,()=>'벌써 1년이 넘었네요! 그동안 서울 집값은… 말 안 할게요 ^^']
+];
+function kimTick(){
+  if(!S||S.kimDay===S.day)return;
+  if(S.kimAt==null||S.kimFor!==S.day){S.kimFor=S.day;S.kimAt=Math.random()<.8?(8*60+rnd(9*60)):-1;}
+  if(S.kimAt<0){S.kimDay=S.day;return;}
+  if(S.time<S.kimAt||busy())return;
+  S.kimDay=S.day;S.kimLast=S.kimLast||[];
+  const ok=KIM.map((k,i)=>i).filter(i=>{try{return KIM[i][0]()&&!S.kimLast.includes(i);}catch(e){return false;}});
+  const special=ok.filter(i=>i<36),pool=special.length&&Math.random()<.75?special:ok;if(!pool.length)return;
+  const i=pool[rnd(pool.length)];S.kimLast.push(i);if(S.kimLast.length>15)S.kimLast.shift();
+  let t='';try{t=KIM[i][1]();}catch(e){return;}
+  kimShow(t);
+}
+function kimShow(t){
+  let el=$('kim');if(!el){el=document.createElement('div');el.id='kim';el.onclick=()=>el.classList.remove('on');document.body.appendChild(el);}
+  el.innerHTML='<span class="cav" style="width:38px;height:38px;font-size:17px">김</span><div><b style="font-size:13px;color:#8a5a32">📱 왕부자 부동산 김사장</b><br>'+esc(t)+'</div>';
+  sfx('talk');requestAnimationFrame(()=>el.classList.add('on'));clearTimeout(kimShow.t);kimShow.t=setTimeout(()=>el.classList.remove('on'),7000);
+}
 /* ---- 별똥별: 밤에 바깥에서 가끔 — 3초 안에 화면을 누르면 소원 ---- */
 let star=null,starAcc=0;
 function starTick(dt){
@@ -2118,9 +2195,9 @@ const QUESTS=[
     letter:'시골 집을 넓히셨네요!\n이 정도 평수면 서울에선 아파트 한 동…\n\n은 아니고 지하 주차장 한 칸 값입니다 ^^\n축하 선물로 벽난로 보내요. (중고, 연기 조금 남)'},
   {t:'이웃사촌',d:'누군가와 하트 5개 되기',p:()=>[Math.max(...NPCS.map(n=>hearts(n.id))),5],rw:{money:1000},
     letter:'마을에 단짝이 생기셨군요.\n서울 아파트 가시면 옆집 얼굴은 이사 나갈 때 처음 봅니다.\n\n지금을 즐기세요 고객님. 1,000원.'},
-  {t:'계약금',d:'계약금 80,000원 모아서 내기',p:()=>[Math.min(S.money,80000),80000],rw:{pay:80000},
-    letter:'고객님!!! 계약금 80,000원 입금 확인했습니다!!\n\n그런데요 고객님…\n그새 집값이 올랐습니다 ^^\n\n잔금 300,000원이 더 필요합니다.\n저도 마음이 아픕니다. (수수료는 그대로입니다)'},
-  {t:'잔금 (진짜 마지막)',d:'잔금 300,000원 모아서 내기',p:()=>[Math.min(S.money,300000),300000],rw:{pay:300000,apt:true},
+  {t:'계약금',d:'계약금 60,000원 모아서 내기',p:()=>[Math.min(S.money,60000),60000],rw:{pay:60000},
+    letter:'고객님!!! 계약금 60,000원 입금 확인했습니다!!\n\n그런데요 고객님…\n그새 집값이 올랐습니다 ^^\n\n잔금 200,000원이 더 필요합니다.\n저도 마음이 아픕니다. (수수료는 그대로입니다)'},
+  {t:'잔금 (진짜 마지막)',d:'잔금 200,000원 모아서 내기',p:()=>[Math.min(S.money,200000),200000],rw:{pay:200000,apt:true},
     letter:'축하합니다!!! 서울 아파트 계약 완료!!\n\n위치는… 서울 맞습니다. 서울 끝자락, 경기도랑 딱 1m 차이.\n역까지 마을버스 40분, 반지하 아니고 "반지상"입니다 ^^\n\n어쨌든 이제 고객님도 서울 시민!\n\n…근데 솔직히 소현밭이 더 좋지 않으세요?\n저라면 그냥 거기 살겠습니다.'}
 ];
 const INTRO='[문자] 왕부자 부동산 김사장입니다 ^^\n\n고객님, 서울 원룸 월세 계약이 이번 달로 끝나시죠?\n집주인분이 보증금을 두 배로 올리신답니다 ^^\n\n그래서 제가 강력 추천드린 "소현밭"!\n전 주인이 "농사 너무 힘들다"며 사흘 만에 헐값에 내놓은 시골 땅입니다. 잡초는 덤이에요.\n\n여기서 열심히 농사지어 돈 모으시면…\n서울 아파트, 꿈이 아닙니다!! (아마도)\n\n※ 집값은 고객님 통장 잔고보다 항상 조금 빨리 오릅니다 ^^';
@@ -2214,7 +2291,7 @@ function endDay(passed){
   setTimeout(()=>{
     const lines=[];let total=0;
     for(const k in S.ship){const n=S.ship[k],p=priceOf(k)*n;total+=p;lines.push([k,n,p]);}
-    const vb=lines.length>=10?10:lines.length>=5?5:0,vbAmt=Math.round(total*vb/100);total+=vbAmt;
+    const vb=lines.length>=10?15:lines.length>=5?8:0,vbAmt=Math.round(total*vb/100);total+=vbAmt;
     S.money+=total;S.ship={};
     soldLog(lines,vb);
     let lost=0;if(passed){lost=Math.min(1000,Math.floor(S.money*.1));S.money-=lost;}
@@ -2270,7 +2347,7 @@ function endDay(passed){
       if(ft)notes.push(['p:lantern','오늘은 '+ft.n+'! 마을 광장에서 오전 9시~밤 10시.']);
       NPCS.forEach(n=>{if(isBday(n.id))notes.push(['c:pudding','오늘은 '+n.n+'의 생일이에요! 선물을 주면 호감이 세 배로 올라요.']);});
       if(tour.money)notes.push(['p:sign','농장 구경 온 손님 '+tour.n+'명이 입장료 '+won(tour.money)+'을 내고 갔어요!'+(S.rain?' (비가 와서 손님이 적었어요)':'')+' · 예쁨 점수 '+tour.pts+'점']);
-      if(S.market)notes.push([S.market.items[0],'오늘의 특가: '+S.market.items.map(k=>IT[k].n).join('·')+' — 출하하면 1.3배 값을 쳐 줘요!']);
+      if(S.market)notes.push([S.market.items[0],'오늘의 특가: '+S.market.items.map(k=>IT[k].n).join('·')+' — 출하하면 1.4배 값을 쳐 줘요!']);
       helpNotes.forEach(t=>notes.push(['t:can',t]));
       if(petGift)notes.push(['a:'+S.pet.type,S.pet.name+'가 밤새 '+IT[petGift].n+'을(를) 물어 와서 집 앞에 뒀어요.']);
       if(!S.apt&&Math.random()<.35)notes.push(['agent',NEWS[rnd(NEWS.length)]]);
@@ -2280,7 +2357,7 @@ function endDay(passed){
       modal(`<h2>${passed?'새벽 2시, 그만 쓰러졌어요':'어젯밤 출하'}</h2>
         ${passed?`<p>이웃이 집까지 데려다 줬어요. 치료비로 ${won(lost)}이 나갔고, 오늘은 기운이 반만 찼어요.</p>`:''}
         ${lines.map(([k,n,p])=>`<div class="row"><img src="${icon(k)}" alt=""><div class="t"><b>${IT[k].n} ${n}개${p!==IT[k].sell*n?' <span style="color:#e0503a">특가!</span>':''}</b><span>개당 ${won(Math.round(p/n))}</span></div><span>${won(p)}</span></div>`).join('')}
-        ${vb?`<div class="row"><div class="t"><b>🎁 골고루 출하 보너스 +${vb}%</b><span>${lines.length}가지를 팔았어요${vb<10?' · 10가지면 +10%':''}</span></div><span>${won(vbAmt)}</span></div>`:lines.length?`<p class="sub">5가지 넘게 골고루 팔면 보너스 +5%, 10가지면 +10%!</p>`:''}
+        ${vb?`<div class="row"><div class="t"><b>🎁 골고루 출하 보너스 +${vb}%</b><span>${lines.length}가지를 팔았어요${vb<15?' · 10가지면 +15%':''}</span></div><span>${won(vbAmt)}</span></div>`:lines.length?`<p class="sub">5가지 넘게 골고루 팔면 보너스 +8%, 10가지면 +15%!</p>`:''}
         ${lines.length?`<div class="total"><span>합계</span><b>${won(total)}</b></div>`:''}
         <div class="acts"><button class="btn" id="mOk">좋아요</button></div>`);
       $('mOk').onclick=()=>{closeModal();after();};
@@ -2340,7 +2417,7 @@ function sheet(o){
 }
 function buy(price,fn,again){ if(S.money<price){toast('돈이 '+won(price-S.money)+' 모자라요.');return;} S.money-=price;fn();refreshBar();again(); }
 /* ---- 돈 벌기: 오늘의 특가 · 꾸민 농장 구경 손님 ---- */
-const priceOf=k=>Math.round(IT[k].sell*(S&&S.market&&S.market.items.includes(k)?1.3:1));
+const priceOf=k=>Math.round(IT[k].sell*(S&&S.market&&S.market.items.includes(k)?1.4:1));
 function newMarket(){
   const se=seasonOf(S.day);
   const fish=Object.keys(FISHES).filter(f=>Object.values(WATERS).some(w=>w.some(e=>e[0]===f&&e[2].includes(se))));
@@ -2364,12 +2441,12 @@ function tourism(){
   const pts=decorScore();if(pts<15)return {pts,n:0,money:0};
   const rain=S.rain?.5:1,n=Math.max(1,Math.round(Math.min(40,pts/10)*rain*(.8+Math.random()*.4)));
   const fb=1+.1*fundCount();
-  return {pts,n,money:Math.round(pts*1.2*fb*rain*(.85+Math.random()*.3))};
+  return {pts,n,money:Math.round(pts*1.7*fb*rain*(.85+Math.random()*.3))};
 }
 /* ---- 판 물건 기록 · 되사기 ---- */
 const SOLD_DAYS=7;
 /* ---- 오늘 할 일: 아침마다 4~5개를 골라 두고, 다 하면 보너스 ---- */
-const TODO_REWARD=150;
+const TODO_REWARD=250;
 function liveCrops(){return Object.keys(S.farm.crop).filter(k=>{const c=S.farm.crop[k];return !c.dead&&c.g<CROPS[c.id].d;});}
 const TODOS={
   water:{t:()=>'밭에 물 다 주기',ok:()=>!S.rain&&liveCrops().length>0,prog:()=>{const l=liveCrops();return [l.filter(k=>S.farm.wet[k]).length,l.length];}},
@@ -2422,11 +2499,11 @@ function openStyle(tab){
   const palRow=(key,list,label)=>({t:label,s:list.map((c,i)=>'<button class="tx" data-sw="'+key+'|'+c+'" style="background:none;border:0;padding:2px;cursor:pointer">'+sw(c,me[key]===c)+'</button>').join('')});
   let rows=[],tabs;
   if(human){tabs=[['hat','모자'],['look','옷·머리']];
-    if(tab==='hat')rows=HATS.map(([id,n,p])=>{const have=!p||S.hatOwn[id],on=(me.hat||'none')===id;return {t:n+(on?' · 쓰는 중':''),s:have?'가지고 있어요':won(p),btns:[[on?'쓰는 중':have?'쓰기':'사서 쓰기',()=>{if(!have){if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn[id]=1;refreshBar();}set('hat',id);},on||(!have&&S.money<p)]]};});
+    if(tab==='hat')rows=HATS.map(([id,n,p])=>{const have=!p||S.hatOwn[id]||base.hat===id,on=(me.hat||'none')===id;return {t:n+(on?' · 쓰는 중':''),s:have?'가지고 있어요':won(p),btns:[[on?'쓰는 중':have?'쓰기':'사서 쓰기',()=>{if(!have){if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn[id]=1;refreshBar();}set('hat',id);},on||(!have&&S.money<p)]]};});
     else rows=[{t:'옷',s:'',btns:OUTFITS.map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},palRow('shirt',PAL,'윗옷 색 (평상복)'),palRow('pants',PAL,'바지 색 (평상복)'),palRow('accent',PAL,'리본·넥타이 색'),palRow('hair',HAIRS,'머리 색'),
       {t:'머리 길이',s:'',btns:[['짧게',()=>set('long',false),!me.long,'plain'],['길게',()=>set('long',true),!!me.long,'plain']]},{t:'처음 모습으로',s:'고른 캐릭터 원래 모습으로 돌아가요',btns:[['되돌리기',()=>{S.style={};save();openStyle(tab);},false,'plain']]}];
   }else{tabs=[['acc','장식']];
-    rows=ACCS.map(([id,n,p])=>{const have=!p||S.hatOwn['a_'+id],on=(me.acc||'')===id;return {t:n+(on?' · 하는 중':''),s:have?'가지고 있어요':won(p),btns:[[on?'하는 중':have?'하기':'사서 하기',()=>{if(!have){if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn['a_'+id]=1;refreshBar();}set('acc',id);},on||(!have&&S.money<p)]]};}).concat([palRow('accCol',PAL,'장식 색'),{t:'처음 모습으로',s:'',btns:[['되돌리기',()=>{S.style={};save();openStyle(tab);},false,'plain']]}]);}
+    rows=ACCS.map(([id,n,p])=>{const have=!p||S.hatOwn['a_'+id]||base.acc===id,on=(me.acc||'')===id;return {t:n+(on?' · 하는 중':''),s:have?'가지고 있어요':won(p),btns:[[on?'하는 중':have?'하기':'사서 하기',()=>{if(!have){if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn['a_'+id]=1;refreshBar();}set('acc',id);},on||(!have&&S.money<p)]]};}).concat([palRow('accCol',PAL,'장식 색'),{t:'처음 모습으로',s:'',btns:[['되돌리기',()=>{S.style={};save();openStyle(tab);},false,'plain']]}]);}
   sheet({title:'👗 옷 꾸미기',sub:'<img src="'+charImg(me)+'" alt="" style="width:64px;height:64px;vertical-align:middle;margin-right:6px">바꾸면 바로 입어요. 모자는 한 번 사면 계속 써요. · 가진 돈 '+won(S.money),tabs,tab,onTab:openStyle,rows});
   $('modal').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.sw.split('|');set(k,v);});
 }
@@ -2468,13 +2545,15 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:24,d:'11월 30일',t:'3차 점검 수정',items:['🔧 하린·도윤 평상복, 일부 동물 캐릭터 장식에서 화면이 멈추던 문제 고침','떡빵도 장식(리본 · 목도리 · 방울 · 없음)이 바뀌어요','캐릭터가 원래 가진 모자·장식은 공짜','도우미는 할 일이 없는 날엔 돈을 안 받아요','쉼터 벤치가 축제 부스와 겹치지 않게']},
+  {v:23,d:'11월 30일',t:'김사장 한마디 · 돈 다시 맞춤',items:['📱 김사장이 하루 한 번쯤 내 상태를 보고 한마디 (50가지)','💰 지난번에 너무 깎은 수입을 다시 올렸어요: 작물 처음 값의 90% · 특가 1.4배 · 골고루 +8%/+15% · 오늘 할 일 250원 · 구경 손님 입장료 올림','🏙️ 서울 아파트: 계약금 60,000원 · 잔금 200,000원 · 시작 돈 1,000원']},
   {v:22,d:'11월 30일',t:'별똥별',items:['🌠 맑은 밤(9시 이후) 바깥에서 가끔 별똥별이 떨어져요 — 3초 안에 화면을 누르면 소원 선물 (하룻밤 한 번)']},
   {v:21,d:'11월 30일',t:'하트 이벤트 · 반려동물 산책',items:['💕 마을 사람과 하트 4개 · 8개가 되면 말 걸 때 그 사람만의 이야기 + 선물 (7명 × 2편)','🐶 반려동물이 마을 · 숲 · 꽃동산 · 폭포까지 따라다녀요']},
   {v:20,d:'11월 30일',t:'옷 꾸미기',items:['👗 집에 원목 옷장을 놓고 누르면 옷 꾸미기 (메뉴에서도)','모자 9종 (리본 · 마녀 모자 · 반짝 티아라…), 교복 · 평상복, 옷 · 바지 · 머리 색, 머리 길이','동물 캐릭터는 리본 · 목도리 · 방울과 장식 색']},
   {v:19,d:'11월 30일',t:'행동 버튼 투명도',items:['오른쪽 아래 행동 버튼도 "위쪽 창 바탕 진하기"를 따라요']},
   {v:18,d:'11월 30일',t:'마을 발전 기금',items:['🏘️ 마을 게시판 → 마을 발전 기금: 꽃길 · 벤치 · 가로등 · 회전목마 · 내 동상(150,000원)','지을 때마다 마을 사람 모두 호감 +40, 구경 손님 입장료 +10%']},
   {v:17,d:'11월 30일',t:'가격 균형',items:['⚖️ 돈이 너무 빨리 모여서 균형을 맞췄어요','작물·가공품·요리 판매가 약 20% 내림 · 특가 1.3배 · 골고루 보너스 +5%/+10% · 오늘 할 일 150원 · 구경 손님 입장료 절반쯤 · 업적·도감 상금 줄임','집 늘리기·땅·축사·동물·도구 강화·도우미·반려동물 값 올림, 가구·마당 장식 1.5배','🏙️ 서울 아파트: 계약금 80,000원 · 잔금 300,000원','🔧 점검 수정: 이름에 특수문자 막기, 새 버전 창 반복 안 뜨게, 편지 바깥 누르면 빨리 넘기기, 출하 할 일 꺼내도 유지, 새 게임 투명도, 사진 모드 중 알림 미루기']},
-  {v:16,d:'11월 30일',t:'돈 쓸 곳',items:['🏠 집 4단계(30,000원) · 5단계(80,000원) — 방이 훨씬 넓어지고 겉모습도 커져요','🧑‍🌾 도우미 고용 (만물상 → 도우미): 물 주기 · 동물 돌보기 · 수확을 매일 대신','✨ 고급 가구: 그랜드 피아노 · 대형 수족관 · 황금 침대 · 샹들리에','✨ 고급 마당: 정원 분수 · 황금 곰 동상 (50,000원)']},
+  {v:16,d:'11월 30일',t:'돈 쓸 곳',items:['🏠 집 4단계 · 5단계 — 방이 훨씬 넓어지고 겉모습도 커져요','🧑‍🌾 도우미 고용 (만물상 → 도우미): 물 주기 · 동물 돌보기 · 수확을 매일 대신','✨ 고급 가구: 그랜드 피아노 · 대형 수족관 · 황금 침대 · 샹들리에','✨ 고급 마당: 정원 분수 · 황금 곰 동상']},
   {v:15,d:'11월 30일',t:'계절 분위기',items:['🌸 봄엔 벚꽃잎, 🍂 가을엔 낙엽이 바깥에서 흩날려요 (비 오는 날은 쉬어요)']},
   {v:14,d:'11월 30일',t:'이름 · 물고기 크기',items:['🐔 동물·반려동물 이름 바꾸기 (축사 / 목장 → 내 동물·반려동물)','📏 낚은 물고기 크기(cm)와 🏅 최고 기록 — 도감 물고기 칸에 남아요']},
   {v:13,d:'11월 30일',t:'날씨 배경음',items:['☔ 비 오는 날엔 "비 오는 날" 곡과 빗소리 (바깥에서)','❄️ 겨울엔 숲·꽃동산·폭포도 "눈 오는 밭" 곡']},
@@ -2505,6 +2584,8 @@ const HELPERS={
 function runHelpers(){
   const out=[];S.help=S.help||{};const F=S.farm;
   for(const k in HELPERS){if(!S.help[k])continue;const h=HELPERS[k];
+    const idle=k==='water'?(S.rain||!F.g.some((g,i)=>g===3&&!F.wet[i])):k==='animal'?!S.animals.length:!Object.values(F.crop).some(c=>!c.dead&&c.g>=CROPS[c.id].d);
+    if(idle){out.push(h.n+': 오늘은 할 일이 없어서 쉬었어요 (돈 안 받음)');continue;}
     if(S.money<h.cost){out.push(h.n+': 돈이 모자라 오늘은 쉬었어요 ('+won(h.cost)+')');continue;}
     S.money-=h.cost;
     if(k==='water'){let n=0;for(let i=0;i<F.g.length;i++)if(F.g[i]===3&&!F.wet[i]){F.wet[i]=1;n++;}out.push(h.n+': 밭 '+n+'칸에 물을 줬어요 (−'+won(h.cost)+')');}
@@ -2549,7 +2630,7 @@ function soldRows(again){
 }
 function openBin(){
   const ag=openBin,r1=shipRows(ag),r2=soldRows(ag);
-  sheet({title:'출하함',sub:(S.market?'🔥 오늘의 특가: '+S.market.items.map(k=>IT[k].n).join('·')+' (1.3배) · ':'')+'오늘 넣은 건 밤사이 팔려요. 그 전엔 공짜로 꺼낼 수 있고, 판 뒤 '+SOLD_DAYS+'일 안에는 같은 값에 되살 수 있어요. · 가진 돈 '+won(S.money),
+  sheet({title:'출하함',sub:(S.market?'🔥 오늘의 특가: '+S.market.items.map(k=>IT[k].n).join('·')+' (1.4배) · ':'')+'오늘 넣은 건 밤사이 팔려요. 그 전엔 공짜로 꺼낼 수 있고, 판 뒤 '+SOLD_DAYS+'일 안에는 같은 값에 되살 수 있어요. · 가진 돈 '+won(S.money),
     rows:r1.concat(r2.length?[{t:'<span style="color:#8a6a48">— 최근에 판 것 —</span>'}]:[],r2),empty:'출하함이 비어 있고, 최근에 판 것도 없어요.'});
 }
 function openStore(tab){
@@ -2640,7 +2721,7 @@ function openCarp(tab){
       btns:[[S.house.floors.includes(i)?'깔기':'사서 깔기',()=>{if(!S.house.floors.includes(i)){if(S.money<f.p){toast('돈이 모자라요.');return;}S.money-=f.p;S.house.floors.push(i);}S.house.floor=i;refreshBar();openCarp(tab);},S.house.floor===i||(!S.house.floors.includes(i)&&S.money<f.p)]]})));
   }
   const dp=decorScore();
-  sheet({title:'돌쇠 목공소',sub:`가진 돈 ${won(S.money)} · 나무 ${S.inv.wood||0} · 돌 ${S.inv.stone||0}<br>🏡 예쁨 점수 ${dp}점 → `+(dp<15?'15점부터 농장 구경 손님이 와요':`매일 아침 구경값 약 ${won(Math.round(dp*1.2))}`)+`<br>`+(tab==='furn'?' · 산 가구는 가방에 들어가요. 집 안에서 들고 바닥을 보고 누르면 놓여요. 놓은 가구는 도구를 들고 누르면 가방으로 (침대는 도끼로).':tab==='wallf'?' · 집 안에서 들고 위쪽 벽을 보고 누르면 걸려요. 도구를 들고 누르면 떼어져요.':tab==='yard'?' · 산 장식은 가방에 들어가요. 농장에서 들고 빈 풀밭·길을 보고 누르면 놓여요. 도끼로 누르면 다시 가방으로.':tab==='ext'?' · 바꾼 색은 바로 집에 칠해져요.':''),tabs,tab,onTab:openCarp,rows});
+  sheet({title:'돌쇠 목공소',sub:`가진 돈 ${won(S.money)} · 나무 ${S.inv.wood||0} · 돌 ${S.inv.stone||0}<br>🏡 예쁨 점수 ${dp}점 → `+(dp<15?'15점부터 농장 구경 손님이 와요':`매일 아침 구경값 약 ${won(Math.round(dp*1.7))}`)+`<br>`+(tab==='furn'?' · 산 가구는 가방에 들어가요. 집 안에서 들고 바닥을 보고 누르면 놓여요. 놓은 가구는 도구를 들고 누르면 가방으로 (침대는 도끼로).':tab==='wallf'?' · 집 안에서 들고 위쪽 벽을 보고 누르면 걸려요. 도구를 들고 누르면 떼어져요.':tab==='yard'?' · 산 장식은 가방에 들어가요. 농장에서 들고 빈 풀밭·길을 보고 누르면 놓여요. 도끼로 누르면 다시 가방으로.':tab==='ext'?' · 바꾼 색은 바로 집에 칠해져요.':''),tabs,tab,onTab:openCarp,rows});
 }
 function openCook(){
   sheet({title:'부엌',sub:'재료를 모아 요리해요. 요리는 먹으면 기운이 많이 차고, 팔거나 선물해도 좋아요.',
@@ -2792,7 +2873,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130143237';let verShown=false;
+const BUILD='20261130143842';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -2995,7 +3076,7 @@ function update(dt){
   if(swingT>0)swingT=Math.max(0,swingT-dt);
   animUpdate(dt);npcUpdate(dt);petUpdate(dt);fireworks(dt);
   if(busy()){moving=false;return;}
-  clock(dt);questTick(dt);achTick(dt);starTick(dt);
+  clock(dt);questTick(dt);achTick(dt);starTick(dt);kimTick();
   if(busy())return;
   if(fish){fishUpdate(dt);moving=false;return;}
   let vx=0,vy=0;
