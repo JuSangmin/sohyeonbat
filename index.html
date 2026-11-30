@@ -2546,8 +2546,17 @@ function resize(){
   const dpr=Math.min(window.devicePixelRatio||1,2.5),W=innerWidth,H=innerHeight;
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   const z=S&&S.zoom!=null?S.zoom:1,across=W<H?ZOOMS[z][0]:ZOOMS[z][1];scale=cv.width/(across*T);
-  vw=cv.width/scale;vh=cv.height/scale;placeJoy();
+  vw=cv.width/scale;vh=cv.height/scale;placeJoy();measurePads();
 }
+// 위 상태창·아래 도구 칸에 가려지는 만큼 화면이 지도 끝 너머로 더 갈 수 있게
+let padT=0,padB=0;
+function measurePads(){
+  try{const k=cv.width/innerWidth/scale;
+    const bw=$('barWrap').getBoundingClientRect();padB=bw.height?(innerHeight-bw.top+6)*k:0;
+    let top=0;['topL','clock'].forEach(id=>{const e=$(id);if(e){const r=e.getBoundingClientRect();if(r.height)top=Math.max(top,r.bottom);}});padT=top?(top+4)*k*.6:0;
+  }catch(e){padT=padB=0;}
+}
+setInterval(measurePads,1500);
 function drawPlayerAt(c){
   const ch=CHARS.find(k=>k.id===S.char)||CHARS[0];
   drawChar(c,ch,S.px,S.py,S.dir,moving?animT*12:null);
@@ -2570,7 +2579,7 @@ function render(){
   if(!S||!M){c.fillStyle='#8ed06a';c.fillRect(0,0,cv.width,cv.height);return;}
   const se=seasonOf(S.day),mw=M.W*T,mh=M.H*T;
   cam.x=vw>=mw?(mw-vw)/2:Math.min(Math.max(S.px-vw/2,0),mw-vw);
-  cam.y=vh>=mh?(mh-vh)/2:Math.min(Math.max(S.py-10-vh/2,0),mh-vh);
+  cam.y=vh>=mh+padT+padB?(mh-vh)/2+(padB-padT)/2:Math.min(Math.max(S.py-10-vh/2,-padT),mh-vh+padB);
   cam.x=Math.round(cam.x*scale)/scale;cam.y=Math.round(cam.y*scale)/scale;
   c.fillStyle=M.mine?'#1a1410':M.house?'#3a2616':dk(FO[se][2],-.25);c.fillRect(0,0,cv.width,cv.height);
   c.setTransform(scale,0,0,scale,-cam.x*scale,-cam.y*scale);
