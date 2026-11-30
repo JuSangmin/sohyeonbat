@@ -1988,6 +1988,27 @@ const hearts=id=>Math.min(10,Math.floor(S.rel[id].pt/100));
 function heartsHTML(n){return '<span class="hearts">'+'♥'.repeat(n)+'<span class="off">'+'♥'.repeat(10-n)+'</span></span>';}
 const portraitCache={};
 function npcPortrait(n){return portraitCache[n.id]||(portraitCache[n.id]=portrait(c=>drawChar(c,n.look,10,25,'down',null,true)));}
+/* ---- 별똥별: 밤에 바깥에서 가끔 — 3초 안에 화면을 누르면 소원 ---- */
+let star=null,starAcc=0;
+function starTick(dt){
+  if(star){star.t+=dt;if(star.t>3.2){star=null;}return;}
+  starAcc+=dt;if(starAcc<8)return;starAcc=0;
+  if(!M||!M.out||M.mine||S.rain||S.time<21*60||(S.starDay===S.day))return;
+  if(Math.random()<.14){star={t:0,x:.15+Math.random()*.6,y:.08+Math.random()*.2};toast('🌠 별똥별이다! 얼른 화면을 눌러 소원을 빌어요!');sfx('pick');}
+}
+function starWish(){
+  if(!star||star.t>3.2)return false;star=null;S.starDay=S.day;
+  const W=[['money',300+rnd(500)],['amethyst',1],['seed:strawberry',5],['clover',1],['gold',2],['energy',80]];
+  const [k,q]=W[rnd(W.length)];let msg;
+  if(k==='money'){S.money+=q;msg=won(q)+'이 하늘에서 뚝!';}else if(k==='energy'){S.energy=Math.min(MAXE,S.energy+q);msg='기운이 '+q+' 솟아요!';}else{add(k,q);msg=IT[k].n+' '+q+'개를 받았어요!';}
+  sfx('yay');banner('🌠 소원이 이뤄졌어요!');toast(msg+' (별똥별은 하룻밤에 한 번)');refreshBar();save();return true;
+}
+function drawStar(c){
+  if(!star)return;const p=Math.min(1,star.t/1.4),x=(star.x+p*.3)*cv.width,y=(star.y+p*.18)*cv.height,a=star.t<2.6?1:Math.max(0,(3.2-star.t)/.6);
+  c.save();c.globalAlpha=a;const g=c.createLinearGradient(x,y,x-cv.width*.14,y-cv.height*.08);g.addColorStop(0,'rgba(255,250,210,1)');g.addColorStop(1,'rgba(255,250,210,0)');
+  c.strokeStyle=g;c.lineWidth=scale*.9;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x-cv.width*.14,y-cv.height*.08);c.stroke();
+  c.fillStyle='#fffbe0';c.beginPath();c.arc(x,y,scale*1.1,0,TAU);c.fill();c.restore();
+}
 /* ---- 하트 이벤트: 하트 4개 · 8개가 되면 그 사람만의 이야기 ---- */
 const HEV={
   bongsun:{4:{l:['…사실 이 가게, 돌아가신 남편이랑 같이 열었어요.','처음엔 씨앗 열 봉지도 안 팔렸는데, 그이가 "언젠가 이 마을이 꽃밭이 될 거야" 했지요.','요즘 당신 밭을 보면 그 말이 생각나요. 고마워요.'],g:['seed:strawberry',10]},
@@ -2447,6 +2468,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:22,d:'11월 30일',t:'별똥별',items:['🌠 맑은 밤(9시 이후) 바깥에서 가끔 별똥별이 떨어져요 — 3초 안에 화면을 누르면 소원 선물 (하룻밤 한 번)']},
   {v:21,d:'11월 30일',t:'하트 이벤트 · 반려동물 산책',items:['💕 마을 사람과 하트 4개 · 8개가 되면 말 걸 때 그 사람만의 이야기 + 선물 (7명 × 2편)','🐶 반려동물이 마을 · 숲 · 꽃동산 · 폭포까지 따라다녀요']},
   {v:20,d:'11월 30일',t:'옷 꾸미기',items:['👗 집에 원목 옷장을 놓고 누르면 옷 꾸미기 (메뉴에서도)','모자 9종 (리본 · 마녀 모자 · 반짝 티아라…), 교복 · 평상복, 옷 · 바지 · 머리 색, 머리 길이','동물 캐릭터는 리본 · 목도리 · 방울과 장식 색']},
   {v:19,d:'11월 30일',t:'행동 버튼 투명도',items:['오른쪽 아래 행동 버튼도 "위쪽 창 바탕 진하기"를 따라요']},
@@ -2770,7 +2792,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130143036';let verShown=false;
+const BUILD='20261130143237';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -2891,6 +2913,7 @@ function joyEnd(){joy=null;knob.style.transform='';joyEl.classList.remove('on');
 let tasks=[],auto=null,tapFx=null;
 function tapAt(cx,cy){
   if(!S||!M) return;
+  if(starWish())return;
   const k=cv.width/innerWidth,wx=cam.x+cx*k/scale,wy=cam.y+cy*k/scale;
   let tx=Math.floor(wx/T),ty=Math.floor(wy/T);
   if(!inMap(tx,ty)) return;
@@ -2972,7 +2995,7 @@ function update(dt){
   if(swingT>0)swingT=Math.max(0,swingT-dt);
   animUpdate(dt);npcUpdate(dt);petUpdate(dt);fireworks(dt);
   if(busy()){moving=false;return;}
-  clock(dt);questTick(dt);achTick(dt);
+  clock(dt);questTick(dt);achTick(dt);starTick(dt);
   if(busy())return;
   if(fish){fishUpdate(dt);moving=false;return;}
   let vx=0,vy=0;
@@ -3103,7 +3126,7 @@ function render(){
   if(M.out)dark=m<17*60?0:m<20*60?(m-17*60)/180*.58:.58+Math.min(.1,(m-20*60)/360*.1);
   else if(M.house)dark=m>=19*60?.18:0;
   if(dark>0){
-    c.fillStyle=m<18.5*60&&M.out?`rgba(90,40,80,${dark})`:`rgba(20,22,70,${dark})`;c.fillRect(0,0,cv.width,cv.height);
+    c.fillStyle=m<18.5*60&&M.out?`rgba(90,40,80,${dark})`:`rgba(20,22,70,${dark})`;c.fillRect(0,0,cv.width,cv.height);drawStar(c);
     if(m>=18*60){c.setTransform(scale,0,0,scale,-cam.x*scale,-cam.y*scale);c.globalCompositeOperation='lighter';
       lights.forEach(l=>{if(l[0]==='lamp'){const g=c.createRadialGradient(l[1],l[2],1,l[1],l[2],34);g.addColorStop(0,'rgba(255,220,130,.42)');g.addColorStop(1,'rgba(255,220,130,0)');c.fillStyle=g;c.fillRect(l[1]-34,l[2]-34,68,68);}
         else{const [x,y,w,h]=l;const g=c.createRadialGradient(x+w/2,y+h/2,2,x+w/2,y+h/2,26);g.addColorStop(0,'rgba(255,214,120,.38)');g.addColorStop(1,'rgba(255,214,120,0)');c.fillStyle=g;c.fillRect(x-20,y-20,w+40,h+40);}});
