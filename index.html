@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>소현밭 농장</title>
 <meta name="description" content="서울 아파트를 사려고 시골에서 농사짓는 병맛 농장 게임">
 <meta property="og:title" content="소현밭 농장">
@@ -1594,7 +1595,7 @@ function plan(qx,qy){
   const f=furnAt(x,y);
   if(f&&!(it&&it.furn&&FURN[f.id].flat)){
     const isBed=f.id==='bed'||FURN[f.id].sleep;
-    if(it&&it.tool&&(!isBed||sel==='t:axe')) return {l:'가구 손보기',f:()=>furnMenu(f)};
+    if(it&&it.tool&&(!isBed||sel==='t:axe')) return {l:isBed?'침대 옮기기':'가구 손보기',f:()=>furnMenu(f),hot:isBed};
     if(isBed) return {l:S.time<18*60?'침대 (저녁 6시~)':'잠자기',f:askSleep};
     if(f.id==='tv') return {l:'TV 보기',f:watchTV};
     if(FURN[f.id].box) return {l:'수납장 열기',f:()=>openBox(f,'수납장'),hot:1};
@@ -2398,6 +2399,19 @@ function bedNag(){
   lastSheet='';$('mOk').onclick=()=>{save();closeModal();};
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
+/* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
+const BUILD='20261130134636';let verShown=false;
+function checkVer(){
+  if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
+  fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
+    if(!v||v===BUILD||verShown)return;
+    const show=()=>{if(busy()){setTimeout(show,3000);return;}verShown=true;save();
+      modal(`<h2>✨ 새 버전이 나왔어요!</h2><p>더 좋아진 소현밭으로 바꿀게요. 진행은 그대로 저장돼 있어요.</p><div class="acts"><button class="btn plain" id="mNo">나중에</button><button class="btn" id="mYes">지금 새로고침</button></div>`);
+      lastSheet='';$('mNo').onclick=closeModal;$('mYes').onclick=()=>{save();location.reload();};};
+    show();}).catch(()=>{});
+}
+setTimeout(checkVer,4000);setInterval(checkVer,5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});
 $('menuBtn').onclick=()=>{if(S)openMenu();};
 $('bagBtn').onclick=()=>{if(S&&!sleeping)openBag();};
 $('craftBtn').onclick=()=>{if(S&&!sleeping)openCraft();};
