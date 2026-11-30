@@ -320,7 +320,8 @@ const FURN={
   sofa:{n:'포근 소파',w:2,h:1,price:800},shelf:{n:'책장',w:1,h:1,price:450},plant:{n:'몬스테라',w:1,h:1,price:200},
   lamp:{n:'스탠드',w:1,h:1,price:250},rug:{n:'동그란 러그',w:2,h:2,price:400,flat:true},tv:{n:'텔레비전',w:2,h:1,price:1500},
   tank:{n:'어항',w:2,h:1,price:1200},fire:{n:'벽난로',w:2,h:1,price:2000},bear:{n:'곰 인형',w:1,h:1,price:350},
-  piano:{n:'피아노',w:2,h:1,price:3500},clock:{n:'괘종시계',w:1,h:1,price:900},desk:{n:'공부 책상',w:2,h:1,price:700},cushion:{n:'방석',w:1,h:1,price:90,flat:true}
+  piano:{n:'피아노',w:2,h:1,price:3500},clock:{n:'괘종시계',w:1,h:1,price:900},desk:{n:'공부 책상',w:2,h:1,price:700},cushion:{n:'방석',w:1,h:1,price:90,flat:true},
+  trophy:{n:'수확제 트로피',w:1,h:1,price:4000,fest:true},xtree:{n:'별빛 트리',w:1,h:1,price:2500,fest:true}
 };
 Object.entries(FURN).forEach(([id,f])=>def('f:'+id,f.n,Math.floor(f.price/4),{cat:'가구',furn:id}));
 const WALLS=[{n:'크림 벽지',a:'#f8ebcf',b:'#efdcb4',p:0},{n:'민트 줄무늬',a:'#d6f2e4',b:'#b4e0cc',p:500},{n:'분홍 꽃무늬',a:'#fbdde6',b:'#f2a8c0',p:500},
@@ -388,6 +389,13 @@ const NPCS=[
       ["언니 오빠 농장이 마을에서 제일 예뻐요.","나중에 같이 별 보러 가요!","선물 고마워요. 저 이거 아껴 먹을래요."]]}
 ];
 const NPC=Object.fromEntries(NPCS.map(n=>[n.id,n]));
+const FEST={0:{d:13,n:'봄 꽃축제',k:'spring'},1:{d:20,n:'여름 불꽃놀이',k:'summer'},2:{d:16,n:'가을 수확제',k:'fall'},3:{d:24,n:'겨울 별빛축제',k:'winter'}};
+def('p:sakura','벚꽃나무',1,{cat:'만든 것',place:true});def('p:lantern','청사초롱',1,{cat:'만든 것',place:true});
+def('p:pumpkinlamp','호박등',1,{cat:'만든 것',place:true});def('p:snowman','눈사람',1,{cat:'만든 것',place:true});
+const FESTSHOP={spring:[['p:sakura',1500]],summer:[['p:lantern',800]],fall:[['p:pumpkinlamp',900]],winter:[['p:snowman',600],['f:xtree',2500]]};
+function festToday(){if(!S)return null;const f=FEST[seasonOf(S.day)];return f&&domOf(S.day)===f.d?f:null;}
+const festOn=()=>{const f=festToday();return f&&S.time>=9*60&&S.time<22*60?f:null;};
+const FEST_ST={k:'fest',x:13,y:12,w:2,h:1};
 
 /* =================== 지도 =================== */
 const HOUSE={x:3,y:2,w:5,h:4}, BIN={x:9,y:5,w:1,h:1}, COOP={x:3,y:14,w:4,h:3}, PEN={x:2,y:17,w:9,h:5}, FEEDER={x:9,y:18,w:1,h:1};
@@ -453,7 +461,7 @@ function farmStructs(){
 }
 function buildMap(id){
   if(id==='farm') return {id,name:'소현밭 농장',W:32,H:24,g:S.farm.g,wet:S.farm.wet,obj:S.farm.obj,crop:S.farm.crop,st:farmStructs(),warps:[{x:31,y:7,to:'town',tx:1,ty:10,dir:'right'}],water:'pond',out:true};
-  if(id==='town') return {id,name:'햇살 마을',W:30,H:22,g:TOWN_G,wet:[],obj:S.town.obj,crop:{},st:TOWN_ST,warps:[{x:0,y:10,to:'farm',tx:30,ty:7,dir:'left'}],water:'river',out:true};
+  if(id==='town') return {id,name:'햇살 마을',W:30,H:22,g:TOWN_G,wet:[],obj:S.town.obj,crop:{},st:festToday()?TOWN_ST.concat([FEST_ST]):TOWN_ST,warps:[{x:0,y:10,to:'farm',tx:30,ty:7,dir:'left'}],water:'river',out:true};
   if(id==='mine') return {id,name:'반짝 광산 '+MINE.floor+'층',W:20,H:15,g:MINE.g,wet:[],obj:MINE.obj,crop:{},st:[{k:'ladderUp',x:2,y:2,w:1,h:1}],warps:[],out:false,mine:true};
   const {W,H}=houseDims();
   return {id:'house',name:(S.name||'나')+'네 집',W,H,g:houseGround(),wet:[],obj:{},crop:{},st:[{k:'kitchen',x:1,y:2,w:2,h:1}],
@@ -883,6 +891,14 @@ function drawPlace(c,X,Y,id,pos){
     leaf(c,X+8,Y+7,5,-.8,'#5aae40');leaf(c,X+8,Y+7,5,.8,'#5aae40');flower(c,X+5,Y+3,'#f8a0c4');flower(c,X+11,Y+2.6,'#ffd84a');flower(c,X+8,Y+.6,'#c0a8f6');}
   else if(id==='p:bench'){E(c,X+8,Y+14.6,7,1.4,'rgba(40,20,0,.15)');RR(c,X+.6,Y+1.4,14.8,4,1.6,'#b07a48',true);RR(c,X+.4,Y+7,15.2,4.4,1.6,'#c8925a',true);RR(c,X+2,Y+11,1.8,4,.6,'#6a4426');RR(c,X+12.2,Y+11,1.8,4,.6,'#6a4426');}
   else if(id==='p:mailbox'){E(c,X+8,Y+14.6,3.6,1.2,'rgba(40,20,0,.15)');RR(c,X+7.1,Y+5,1.8,10,.8,'#8a5a32',true);RR(c,X+2.6,Y-1.6,10.8,8,4,'#e85044',true);RR(c,X+4.4,Y+1.6,7.2,1.4,.6,'#fff4e8');RR(c,X+12.6,Y-3,1,4.4,.4,'#ffd23a');}
+  else if(id==='p:sakura'){E(c,X+8,Y+14.4,7.4,2.3,'rgba(40,20,0,.18)');RR(c,X+5.8,Y+2,4.4,13,1.8,'#7a4a34',true);blob(c,[[X+8,Y-6,8.4],[X+2,Y-1,6],[X+14,Y-1,6],[X+4.6,Y-12,6.2],[X+11.8,Y-11.4,6]],'#f8b8d0','#d888a8');
+    [[3,-12,2.8],[11,-13,1.8],[1,-3,1.6],[13,-5,1.3]].forEach(([a,b2,r])=>C(c,X+a,Y+b2,r,'#ffe4ee'));[[5,-6],[12,-8],[8,-1]].forEach(([a,b2])=>flower(c,X+a,Y+b2,'#ffffff'));}
+  else if(id==='p:lantern'){const on=S&&S.time>=1080;E(c,X+8,Y+14.6,3,1,'rgba(40,20,0,.15)');RR(c,X+7.2,Y-2,1.6,17,.8,'#6a4426',true);LN(c,X+8,Y-2,X+8,Y,'#3a2a1a',.4);
+    RR(c,X+4,Y,8,4.4,1.6,'#3a6ad0',true);RR(c,X+4,Y+4.2,8,5.4,1.6,on?'#ff6a5a':'#d8403a',true);RR(c,X+5.4,Y+9.4,5.2,1.2,.5,'#ffd23a');LN(c,X+8,Y+10.6,X+8,Y+13,'#e0584a',.6);if(on)E(c,X+8,Y+5,2.4,3,'rgba(255,230,150,.5)');}
+  else if(id==='p:pumpkinlamp'){const on=S&&S.time>=1080;E(c,X+8,Y+14.6,6,1.4,'rgba(40,20,0,.16)');C(c,X+8,Y+9.4,5.6,'#f08e30',true);c.save();c.beginPath();c.arc(X+8,Y+9.4,5.6,0,TAU);c.clip();for(let k=-1;k<=1;k++){c.beginPath();c.ellipse(X+8+k*2.6,Y+9.4,1,6,0,0,TAU);fl(c,'#d8761e');}c.restore();
+    RR(c,X+7.2,Y+2.4,1.6,2.4,.5,'#6a4a2a');const g=on?'#ffe070':'#5a2e10';PG(c,[X+4.6,Y+7.6,X+6.6,Y+6.6,X+6.6,Y+8.6],g);PG(c,[X+11.4,Y+7.6,X+9.4,Y+6.6,X+9.4,Y+8.6],g);c.beginPath();c.arc(X+8,Y+10,2.4,.1,Math.PI-.1);fl(c,g);}
+  else if(id==='p:snowman'){E(c,X+8,Y+14.6,5.6,1.4,'rgba(40,20,0,.15)');C(c,X+8,Y+10.4,5,'#ffffff','#b8c8d8');C(c,X+8,Y+3.4,3.8,'#ffffff','#b8c8d8');RR(c,X+4.4,Y+5.6,7.2,1.8,.8,'#e0584a');RR(c,X+9,Y+6,1.8,4,.8,'#e0584a');
+    C(c,X+6.8,Y+2.8,.55,'#2a1a1a');C(c,X+9.2,Y+2.8,.55,'#2a1a1a');PG(c,[X+8,Y+3.6,X+11.4,Y+4.2,X+8,Y+4.8],'#f6a030');RR(c,X+5,Y-1.6,6,2.2,.6,'#3a3a46');RR(c,X+6,Y-4.4,4,3,.6,'#3a3a46');C(c,X+8,Y+9,.6,'#3a3a46');C(c,X+8,Y+11.4,.6,'#3a3a46');}
   else if(id.startsWith('p:sprk')){const t=+id.slice(6),col=['#e0844a','#c8d0d8','#ffd23a'][t-1];E(c,X+8,Y+14.4,4.6,1.3,'rgba(40,20,0,.15)');RR(c,X+3.6,Y+8,8.8,6.6,2.4,col,true);RR(c,X+5,Y+9.4,6,1.4,.6,dk(col,.3));RR(c,X+7,Y+3,2,6,1,'#8a9098',true);C(c,X+8,Y+3,2.4,col,true);C(c,X+7.3,Y+2.4,.7,'#ffffff');
     if(S&&S.time<480&&M&&M.out){for(let k=0;k<6;k++){const a=nowMs/300+k*1.05,r=4+((nowMs/120+k*3)%6);C(c,X+8+Math.cos(a)*r,Y+3+Math.sin(a)*r*.5,.6,'rgba(170,215,255,.9)');}}}
   else if(id==='p:jar'){const ob=pos&&M&&M.obj[I(pos[0],pos[1])];E(c,X+8,Y+14.6,5.4,1.4,'rgba(40,20,0,.18)');c.beginPath();c.moveTo(X+4.4,Y+5);c.quadraticCurveTo(X+1.6,Y+10,X+4.6,Y+14.4);c.lineTo(X+11.4,Y+14.4);c.quadraticCurveTo(X+14.4,Y+10,X+11.6,Y+5);c.closePath();fl(c,'#b8703e');out(c,'#b8703e',true);
@@ -912,6 +928,12 @@ function drawFurn(c,id,X,Y,night){
   else if(id==='fire'){E(c,X+16,Y+15,15,1.4,'rgba(40,20,0,.15)');RR(c,X,Y-14,32,29,3,'#c0604a','#8a3a2a');for(let r=0;r<5;r++)for(let k=0;k<4;k++)RR(c,X+(r%2?4.4:.8)+k*8,Y-12.6+r*5.4,6.6,4.4,1,'#d8785a');RR(c,X-1.4,Y-16,34.8,3.6,1.4,'#8a8a96',true);
     c.beginPath();c.moveTo(X+7,Y+15);c.lineTo(X+7,Y+1);c.arc(X+16,Y+1,9,Math.PI,0);c.lineTo(X+25,Y+15);c.closePath();fl(c,'#2a1a12');const f=Math.sin(nowMs/140);E(c,X+16,Y+8-f*.6,5,6+f,'#f6a030');E(c,X+16,Y+10-f*.4,3,4+f*.6,'#ffe070');RR(c,X+9,Y+12.6,14,2,1,'#8a5a32');}
   else if(id==='bear'){E(c,X+8,Y+15,5,1.4,'rgba(40,20,0,.15)');E(c,X+8,Y+10,5,4.6,'#c08a62',true);C(c,X+3.6,Y-.8,2,'#c08a62',true);C(c,X+12.4,Y-.8,2,'#c08a62',true);C(c,X+8,Y+2.4,5,'#c08a62',true);E(c,X+8,Y+4,2.4,1.7,'#f2d8b4');E(c,X+8,Y+3.4,.9,.6,'#3a2a1e');C(c,X+6,Y+1.4,.6,'#2a1a1a');C(c,X+10,Y+1.4,.6,'#2a1a1a');RR(c,X+5,Y+6.6,6,2,1,'#ef5a7a');}
+  else if(id==='trophy'){E(c,X+8,Y+15,5,1.4,'rgba(40,20,0,.15)');RR(c,X+3.4,Y+10,9.2,5,1.2,'#8a5a32',true);RR(c,X+6.6,Y+5,2.8,5.4,.8,'#f0c040',true);c.beginPath();c.moveTo(X+2.4,Y-4);c.lineTo(X+13.6,Y-4);c.quadraticCurveTo(X+13,Y+5,X+8,Y+5.4);c.quadraticCurveTo(X+3,Y+5,X+2.4,Y-4);c.closePath();fl(c,'#ffd23a');out(c,'#ffd23a',true);
+    c.beginPath();c.arc(X+2,Y-1,2.2,Math.PI*.5,Math.PI*1.5);st(c,'#e0b020',1);c.beginPath();c.arc(X+14,Y-1,2.2,-Math.PI*.5,Math.PI*.5);st(c,'#e0b020',1);E(c,X+5.6,Y-1,1,2.4,'rgba(255,255,255,.6)');txt(c,'1',X+8,Y+.4,4.4,'#a87010');}
+  else if(id==='xtree'){E(c,X+8,Y+15,6,1.4,'rgba(40,20,0,.15)');RR(c,X+6.6,Y+11,2.8,4,.8,'#8a5a32');RR(c,X+4,Y+12.6,8,3,1,'#e0584a',true);
+    PG(c,[X+8,Y-12,X+14,Y-1,X+2,Y-1],'#3a9a4a',true);PG(c,[X+8,Y-6,X+15.4,Y+5,X+.6,Y+5],'#3a9a4a',true);PG(c,[X+8,Y-1,X+16,Y+11.4,X,Y+11.4],'#3a9a4a',true);
+    [[6,-4,'#ffd84a'],[10,0,'#e0584a'],[5,4,'#7ad8ff'],[11,7,'#ffd84a'],[4,9,'#ff8aa8'],[8,7,'#ffffff']].forEach(([a,b2,col])=>C(c,X+a,Y+b2,Math.floor(nowMs/500+a)%2?1:.8,col));
+    PG(c,[X+8,Y-15.6,X+9,Y-13,X+11.6,Y-13,X+9.4,Y-11.6,X+10.2,Y-9,X+8,Y-10.6,X+5.8,Y-9,X+6.6,Y-11.6,X+4.4,Y-13,X+7,Y-13],'#ffd23a',true);}
   else if(id==='piano'){E(c,X+16,Y+15,15,1.4,'rgba(40,20,0,.15)');RR(c,X,Y-10,32,25,3,'#2a2a34',true);RR(c,X+2,Y-8,28,5,1.4,'#40404e');RR(c,X+2,Y+1,28,4.4,1,'#ffffff','#9a9aa6');for(let k=0;k<9;k++)RR(c,X+4.2+k*3,Y+1,1.4,2.4,.3,'#1e1e26');}
   else if(id==='clock'){E(c,X+8,Y+15,5,1.4,'rgba(40,20,0,.15)');RR(c,X+2.6,Y-15,10.8,30,3,'#9a6438',true);C(c,X+8,Y-9,4,'#fffaf0','#c8a46a');LN(c,X+8,Y-9,X+8,Y-11.6,'#3a2a1a',.6);LN(c,X+8,Y-9,X+9.8,Y-8.4,'#3a2a1a',.6);const sw=Math.sin(nowMs/450)*2;LN(c,X+8,Y-3,X+8+sw,Y+7,'#e0b85a',.6);C(c,X+8+sw,Y+7.6,1.6,'#ffd23a',true);}
   else if(id==='desk'){E(c,X+16,Y+15,14,1.4,'rgba(40,20,0,.15)');RR(c,X+1,Y,30,4,1.4,'#c8925a',true);RR(c,X+2,Y+4,8,11,1.4,'#b07a48',true);RR(c,X+28,Y+4,2,11,.8,'#7a4e2c');RR(c,X+3,Y+6,6,3,.8,'#dcaa74');RR(c,X+14,Y-6,8,6.4,1,'#fffaf2','#c8b8a0');RR(c,X+23,Y-3,5,3,.6,'#6a94dc');C(c,X+6,Y-2,1.6,'#ffd84a',true);}
@@ -950,6 +972,13 @@ function drawStruct(c,s,night,lights){
   else if(s.k==='cave'){blob(c,[[X+4,Y+20,14],[X+24,Y+12,16],[X+44,Y+20,14],[X+24,Y+34,18]],'#6a5a4e','#3e322a');E(c,X+14,Y+10,6,3,'#82705e');E(c,X+36,Y+14,5,2.4,'#82705e');
     c.beginPath();c.moveTo(X+13,Y+48);c.lineTo(X+13,Y+30);c.arc(X+24,Y+30,11,Math.PI,0);c.lineTo(X+35,Y+48);c.closePath();fl(c,'#1a120c');RR(c,X+11,Y+26,3,22,1,'#a8744a',true);RR(c,X+34,Y+26,3,22,1,'#a8744a',true);RR(c,X+10,Y+24,28,3.4,1.2,'#a8744a',true);
     C(c,X+24,Y+20,2,'#ffe070',true);tag(c,'반짝 광산',X+24,Y+14,5);}
+  else if(s.k==='fest'){const f=festToday()||FEST[0],cc={spring:'#f88ab0',summer:'#4aa8e8',fall:'#e8862a',winter:'#5a8ad8'}[f.k];
+    E(c,X+16,Y+15,16,2,'rgba(40,20,0,.16)');RR(c,X+1.4,Y-6,1.8,20,.8,'#8a5a32');RR(c,X+28.8,Y-6,1.8,20,.8,'#8a5a32');
+    RR(c,X,Y+4,32,11,2,'#c8925a',true);RR(c,X+1,Y+5,30,2,1,'#e0b07a');
+    for(let k=0;k<6;k++){c.beginPath();c.moveTo(X-2+k*6,Y-8);c.lineTo(X+4+k*6,Y-8);c.lineTo(X+4+k*6,Y-3);c.arc(X+1+k*6,Y-3,3,0,Math.PI);c.closePath();fl(c,k%2?'#fffaf0':cc);out(c,cc,dk(cc));}
+    PG(c,[X-3,Y-8,X+16,Y-15,X+35,Y-8],cc,true);
+    [[5,'#ffd84a'],[12,'#ff8aa8'],[19,'#7ad870'],[26,'#7ad8ff']].forEach(([dx,col])=>C(c,X+dx,Y+3,1.8,col,true));
+    tag(c,f.n,X+16,Y-12,3.8);}
   else if(s.k==='board'){E(c,X+8,Y+15,8,1.6,'rgba(40,20,0,.16)');RR(c,X+1.6,Y+4,2,11,.8,'#8a5a32',true);RR(c,X+12.4,Y+4,2,11,.8,'#8a5a32',true);RR(c,X-2,Y-7,20,13,2.4,'#c8925a',true);RR(c,X-.6,Y-5.6,17.2,10.2,1.6,'#e8c48a');
     RR(c,X+.6,Y-4.6,7,6,.6,'#fffaf0');RR(c,X+8.4,Y-4,6.6,7,.6,'#fff0f4');C(c,X+4,Y-4.4,.7,'#e0584a');C(c,X+11.6,Y-3.8,.7,'#5a8ad8');
     if(S.req&&!S.req.done){const b=Math.sin(nowMs/250)*.8;C(c,X+15,Y-8+b,3,'#ffd23a',true);txt(c,'!',X+15,Y-7.8+b,4.6,'#8a4a0a');}tag(c,'게시판',X+8,Y+10.6,3.6);}
@@ -982,14 +1011,16 @@ const drops=[];for(let k=0;k<110;k++)drops.push({x:Math.random(),y:Math.random()
 /* =================== 마을 사람·동물 움직임 =================== */
 const NST={};
 function npcInit(){NPCS.forEach(n=>{const p=n.spot||[n.area[0]+2,n.area[1]+1];NST[n.id]={x:p[0]*T+8,y:p[1]*T+13,dir:'down',tx:null,wait:1+Math.random()*3,mv:false,anim:0};});}
-const npcOut=()=>S.time>=7*60&&S.time<21*60;
+const npcOut=()=>S.time>=7*60&&S.time<(festToday()?22:21)*60;
 function npcUpdate(dt){
   if(MAPID!=='town') return;
   NPCS.forEach(n=>{const s=NST[n.id];s.mv=false;
     const near=Math.hypot(S.px-s.x,S.py-s.y)<40;
-    if(n.area&&!near){
+    const area=festOn()?[10,9,20,13]:n.area;
+    if(area&&!near){
+      if(area!==n.area&&s.areaFest!==1){s.areaFest=1;s.tx=null;s.wait=0;}
       if(s.wait>0){s.wait-=dt;return;}
-      if(s.tx==null){for(let k=0;k<6;k++){const tx=n.area[0]+rnd(n.area[2]-n.area[0]+1),ty=n.area[1]+rnd(n.area[3]-n.area[1]+1);if(!solid(tx,ty)){s.tx=tx*T+8;s.ty=ty*T+13;break;}}if(s.tx==null){s.wait=2;return;}}
+      if(s.tx==null){for(let k=0;k<6;k++){const tx=area[0]+rnd(area[2]-area[0]+1),ty=area[1]+rnd(area[3]-area[1]+1);if(!solid(tx,ty)){s.tx=tx*T+8;s.ty=ty*T+13;break;}}if(s.tx==null){s.wait=2;return;}}
       const dx=s.tx-s.x,dy=s.ty-s.y,L=Math.hypot(dx,dy);
       if(L<1.5){s.tx=null;s.wait=2+Math.random()*4;return;}
       const sp=26*dt;s.x+=dx/L*Math.min(sp,L);s.y+=dy/L*Math.min(sp,L);s.mv=true;s.anim+=dt;
@@ -1044,6 +1075,7 @@ function sfx(k){
     else if(k==='talk'){tone(520,640,.06,'sine',.07);tone(640,560,.06,'sine',.06,.07);}
     else if(k==='yay'){[523,659,784,1047,1319].forEach((f,n)=>tone(f,f,.16,'triangle',.08,n*.09));}
     else if(k==='plant')tone(330,500,.08,'sine',.08);
+    else if(k==='boom'){noise(.5,180,.25);tone(90,40,.4,'sine',.1);}
   }catch(e){}
 }
 const NEWS=['오늘 서울 집값 0.3% 올랐습니다 ^^ 고객님 상추값은 그대로죠?','강남 아파트 주차장 한 칸이 고객님 농장보다 비쌉니다. 참고만 하세요 ^^',
@@ -1110,6 +1142,68 @@ function jarPlan(o,x,y,sel){
   return null;
 }
 
+/* =================== 축제 =================== */
+const festKey=()=>festToday().k+yearOf(S.day);
+function openFest(){
+  const f=festToday();if(!f)return;S.festDone=S.festDone||{};
+  const done=S.festDone[festKey()];
+  const shop=(FESTSHOP[f.k]||[]).map(([k,p])=>({ico:k,t:IT[k].n+' · 축제 한정',s:won(p)+' · 가진 것 '+(S.inv[k]||0)+'개',btns:[['사기',()=>buy(p,()=>add(k,1),openFest),S.money<p]]}));
+  let rows=[],sub='';
+  if(f.k==='spring'){sub='봄꽃이 활짝! 행운 뽑기와 한정 장식이 있어요.';rows=[{ico:'flower',t:'행운 뽑기',s:'200원 · 씨앗 꾸러미, 곰 인형, 돈이 나와요',btns:[['뽑기',()=>buy(200,luckyDraw,openFest),S.money<200]]}];}
+  if(f.k==='summer'){sub='밤 8시부터 광장 하늘에 불꽃놀이가 펼쳐져요!';rows=[{ico:'p:lantern',t:'불꽃놀이',s:S.time>=20*60?'지금 하늘을 보세요!':'밤 8시에 시작해요. 광장에서 기다려요.'}];}
+  if(f.k==='fall'){sub='품평회: 가장 값진 물건 하나를 출품해서 1등에 도전해요! (한 번만)';
+    if(done)rows=[{ico:'f:trophy',t:'올해 품평회 결과',s:esc(done)}];
+    else{rows=itemsList().filter(k=>sellable(k)&&['작물','가공','요리','낚시','목축','광물','채집'].includes(IT[k].cat)).sort((a,b)=>IT[b].sell-IT[a].sell).slice(0,8).map(k=>({ico:k,t:IT[k].n,s:'점수 약 '+IT[k].sell+'점 · 가진 것 '+S.inv[k]+'개',btns:[['출품',()=>judge(k)]]}));
+      if(!rows.length)rows=[{ico:'b:zone',t:'출품할 물건이 없어요',s:'작물·가공품·요리·생선을 가져오세요.'}];}}
+  if(f.k==='winter'){sub='별빛 아래 선물 교환! 한 사람당 한 번이에요.';rows=[done?{ico:'yarn',t:'선물 교환',s:esc(done)}:{ico:'yarn',t:'선물 교환',s:'마을 사람들이 준비한 깜짝 선물을 하나 받아요',btns:[['선물 받기',giftExchange]]}];}
+  sheet({title:f.n,sub,rows:rows.concat(shop)});
+}
+function luckyDraw(){
+  const r=Math.random();let msg;
+  if(r<.08){add('f:bear',1);msg='곰 인형 당첨!';}else if(r<.2){S.money+=1000;msg='1,000원 당첨!';}
+  else{const se=seasonOf(S.day),list=CIDS.filter(id=>CROPS[id].s.includes(se)),id=list[rnd(list.length)];add('seed:'+id,5);msg=CROPS[id].n+' 씨앗 5개!';}
+  sfx('yay');toast('행운 뽑기: '+msg);
+}
+function judge(k){
+  const mine=Math.round(IT[k].sell*(.9+Math.random()*.3)),yr=yearOf(S.day);
+  const all=[['은비',Math.round((260+rnd(220))*yr)],['돌쇠',Math.round((170+rnd(170))*yr)],['다온',Math.round((80+rnd(120))*yr)],[S.name,mine,1]].sort((a,b)=>b[1]-a[1]);
+  const rank=all.findIndex(a=>a[2])+1;add(k,-1);
+  let prize='참가상 (박수 짝짝)';
+  if(rank===1){add('f:trophy',1);S.money+=3000;prize='트로피 + 3,000원';}else if(rank===2){S.money+=1500;prize='1,500원';}else if(rank===3){S.money+=500;prize='500원';}
+  S.festDone[festKey()]=rank+'등 · '+IT[k].n+' '+mine+'점 · '+prize;sfx(rank===1?'yay':'coin');refreshBar();
+  modal(`<h2>품평회 결과</h2>${all.map((a,i)=>`<div class="row"><div class="t"><b>${i+1}등 · ${esc(a[0])}${a[2]?' (나)':''}</b><span>${a[1]}점${a[2]?' · '+IT[k].n:''}</span></div></div>`).join('')}<p>${rank===1?'축하해요! 트로피는 집 안에 놓아 보세요.':'상품: '+prize}</p><div class="acts"><button class="btn" id="mOk">좋아요</button></div>`);
+  lastSheet='';$('mOk').onclick=closeModal;
+}
+function giftExchange(){
+  const pool=[['c:juk',1],['f:bear',1],['amethyst',1],['yarn',1],['cheese',2],['f:clock',1],['c:berrymilk',2],['gold',3]],[k,n]=pool[rnd(pool.length)];
+  add(k,n);S.festDone[festKey()]=IT[k].n+' '+n+'개를 받았어요';sfx('yay');refreshBar();toast('선물 교환: '+IT[k].n+' '+n+'개!');openFest();
+}
+const fw=[];let fwT=0;
+function fireworks(dt){
+  const f=festToday();
+  if(!(f&&f.k==='summer'&&MAPID==='town'&&S.time>=20*60&&S.time<22*60)){fw.length=0;return;}
+  fwT-=dt;
+  if(fwT<=0){fwT=.5+Math.random()*.7;const x=(11+Math.random()*9)*T,y=(2.5+Math.random()*4)*T,col=['#ff6a8a','#ffd84a','#7ad8ff','#b88aff','#7af0a0','#ffffff'][rnd(6)];
+    for(let k=0;k<30;k++){const a=k/30*TAU,sp=26+Math.random()*12;fw.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1.3,col});}sfx('boom');}
+  for(let k=fw.length-1;k>=0;k--){const p=fw[k];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=14*dt;p.vx*=.985;p.vy*=.985;if(p.life<=0)fw.splice(k,1);}
+}
+function drawFestDecor(c){
+  const f=festToday();if(!f||MAPID!=='town')return;
+  const cols={spring:['#ffb0c8','#fff4a0','#ffffff'],summer:['#7ad8ff','#ff8a6a','#ffd84a'],fall:['#f6a030','#e0584a','#ffd84a'],winter:['#ffffff','#e0584a','#7ad870']}[f.k];
+  [[10,9.2,20,9.2],[10,13.6,20,13.6]].forEach(([x1,y1,x2,y2],r)=>{
+    const X1=x1*T,X2=x2*T,Y=y1*T-12,sag=6;c.beginPath();c.moveTo(X1,Y);c.quadraticCurveTo((X1+X2)/2,Y+sag*2,X2,Y);st(c,'#8a6a48',.5);
+    for(let k=1;k<20;k++){const t=k/20,x=X1+(X2-X1)*t,y=Y+sag*4*t*(1-t);
+      if(f.k==='winter'||f.k==='fall'){const on=f.k==='fall'||Math.floor(nowMs/400+k)%2;C(c,x,y+1.6,f.k==='fall'?2:1.2,on?cols[k%3]:'#888888',f.k==='fall'?true:false);}
+      else PG(c,[x-2,y,x+2,y,x,y+4],cols[(k+r)%3],true);}
+  });
+  RR(c,9.6*T,9.2*T-12,1.2,30,.6,'#8a6a48');RR(c,20.2*T,9.2*T-12,1.2,30,.6,'#8a6a48');
+}
+function drawFestOverlay(c){
+  const f=festToday();if(!f||MAPID!=='town')return;
+  if(f.k==='spring'){c.fillStyle='rgba(255,190,210,.9)';for(const d of drops){const y=((d.y+nowMs/14000*d.s)%1)*vh+cam.y,x=((d.x+Math.sin(nowMs/900+d.y*7)*.03+1)%1)*vw+cam.x;c.beginPath();c.ellipse(x,y,1.1,.7,nowMs/500+d.x*9,0,TAU);c.fill();}}
+  if(fw.length){c.globalCompositeOperation='lighter';fw.forEach(p=>{c.globalAlpha=Math.min(1,p.life);C(c,p.x,p.y,1.1,p.col);});c.globalAlpha=1;c.globalCompositeOperation='source-over';}
+}
+
 /* =================== 행동 =================== */
 const SWING=.24; let swingT=0, swingTool=null, fish=null;
 function swing(tool){swingT=SWING;swingTool='t:'+tool;}
@@ -1144,6 +1238,7 @@ function plan(qx,qy){
     if(k==='carpenter') return {l:'목공소',f:shopGate(()=>openCarp('build'),'목공소')};
     if(k==='vhouse') return {l:'노크하기',f:()=>toast(npcOut()?'다온이네 집이에요. 다온이는 광장에서 놀고 있대요.':'다온이네 식구들이 자고 있어요. 쉿.')};
     if(k==='cave') return {l:'광산 들어가기',f:enterMine};
+    if(k==='fest') return {l:'축제 부스',f:openFest,hot:1};
     if(k==='board') return {l:'게시판',f:openBoard,hot:!!(S.req&&!S.req.done)};
     if(k==='fountain') return {l:'소원 빌기',f:()=>{if(S.money>=10){S.money-=10;toast('동전 하나를 던지고 소원을 빌었어요.');burst(x,y,'#ffd23a',6);if(Math.random()<.08){S.energy=Math.min(MAXE,S.energy+40);pop(x,y,'기운 +40','#fff4a0');}}else toast('던질 동전이 없어요.');}};
     if(k==='ladderUp') return {l:'광산 나가기',f:()=>{MINE=null;goMap('town',15,3,'down');}};
@@ -1492,11 +1587,12 @@ function endDay(passed){
     const bed=S.house.furn.find(f=>f.id==='bed');
     goMap('house',bed?bed.x:2,bed?Math.min(bed.y+2,houseDims().H-2):3,'down');
     save();refreshBar();morningSleep();
-    const after=()=>{dayBanner();
+    const after=()=>{dayBanner();const ft=festToday();if(ft)setTimeout(()=>banner('오늘은 '+ft.n+'! 마을 광장 (오전 9시~밤 10시)'),2600);
       const notes=[];if(os!==ns)notes.push(SEASON[ns]+'이 왔어요.'+(withered?' 지난 계절 작물 '+withered+'포기가 시들었어요.':''));
       if(eaten)notes.push('까마귀가 작물 '+eaten+'포기를 먹었어요. 허수아비를 세워 보세요.');
       const pk=Object.keys(prod);if(pk.length)notes.push('축사에 '+pk.map(k=>IT[k].n+' '+prod[k]+'개').join(', ')+'가 있어요.');
       else if(S.animals.length&&!(S.feed>0))notes.push('여물통이 비었어요. 건초를 넣어 주세요.');
+      {const nf=FEST[seasonOf(S.day+1)];if(nf&&domOf(S.day+1)===nf.d)notes.push('내일은 '+nf.n+'! 마을 광장에서 열려요.');}
       if(petGift)notes.push(S.pet.name+'가 밤새 '+IT[petGift].n+'을(를) 물어 와서 집 앞에 뒀어요.');
       if(!S.apt&&Math.random()<.35)notes.push('[김사장] '+NEWS[rnd(NEWS.length)]);
       if(notes.length)setTimeout(()=>toast(notes.join(' ')),2500);};
@@ -1608,7 +1704,7 @@ function openCarp(tab){
   if(tab==='land') rows=Object.entries(ZONES).map(([id,z])=>S.zones[id]?{ico:'b:zone',t:z.n,s:'내 땅이에요.'}:{ico:'b:zone',t:z.n+' 사기',s:`${won(z.price)} · ${z.w}×${z.h}칸 · 덤불을 걷어 농장이 넓어져요`,
     btns:[['사기',()=>buy(z.price,()=>{S.zones[id]=true;const r=rng(z.price);for(let y=z.y;y<z.y+z.h;y++)for(let x=z.x;x<z.x+z.w;x++){const i=y*32+x;S.farm.g[i]=0;const v=r();if(v<.06)S.farm.obj[i]={k:'tree',hp:3};else if(v<.13)S.farm.obj[i]={k:'stone'};else if(v<.25)S.farm.obj[i]={k:'weed'};}
       if(MAPID==='farm')M=buildMap('farm');toast(z.n+'이(가) 내 땅이 됐어요!');},()=>openCarp(tab)),S.money<z.price]]});
-  if(tab==='furn') rows=Object.entries(FURN).filter(([id])=>id!=='bed').map(([id,f])=>({ico:'f:'+id,t:f.n,s:`${won(f.price)} · ${f.w}×${f.h}칸 · 가진 것 ${S.inv['f:'+id]||0}개`,btns:[['사기',()=>buy(f.price,()=>add('f:'+id,1),()=>openCarp(tab)),S.money<f.price]]}));
+  if(tab==='furn') rows=Object.entries(FURN).filter(([id,f])=>id!=='bed'&&!f.fest).map(([id,f])=>({ico:'f:'+id,t:f.n,s:`${won(f.price)} · ${f.w}×${f.h}칸 · 가진 것 ${S.inv['f:'+id]||0}개`,btns:[['사기',()=>buy(f.price,()=>add('f:'+id,1),()=>openCarp(tab)),S.money<f.price]]}));
   if(tab==='deco'){
     rows=WALLS.map((w,i)=>({ico:'wall:'+i,t:w.n+(S.house.wall===i?' · 쓰는 중':''),s:S.house.walls.includes(i)?'가지고 있어요':won(w.p),
       btns:[[S.house.walls.includes(i)?'바르기':'사서 바르기',()=>{if(!S.house.walls.includes(i)){if(S.money<w.p){toast('돈이 모자라요.');return;}S.money-=w.p;S.house.walls.push(i);}S.house.wall=i;refreshBar();openCarp(tab);},S.house.wall===i||(!S.house.walls.includes(i)&&S.money<w.p)]]}))
@@ -1882,7 +1978,7 @@ function update(dt){
   for(let k=pops.length-1;k>=0;k--){const p=pops[k];p.life-=dt;p.y-=14*dt;if(p.life<=0)pops.splice(k,1);}
   if(!S||!M) return;
   if(swingT>0)swingT=Math.max(0,swingT-dt);
-  animUpdate(dt);npcUpdate(dt);petUpdate(dt);
+  animUpdate(dt);npcUpdate(dt);petUpdate(dt);fireworks(dt);
   if(busy()){moving=false;return;}
   clock(dt);questTick(dt);
   if(busy())return;
@@ -1957,7 +2053,7 @@ function render(){
   for(let y=y0;y<=Math.min(M.H-1,y1+1);y++)for(let x=Math.max(0,x0-1);x<=Math.min(M.W-1,x1+1);x++){
     const i=I(x,y),o=M.obj[i],cr=M.crop[i];
     if(cr)L.push([y*T+9,()=>drawCrop(c,cr,x*T,y*T)]);
-    if(o){L.push([y*T+(o.k==='weed'||o.k==='pick'||o.k==='ladder'||(o.k==='place'&&o.id==='p:flowerbed')?9:16),()=>drawObj(c,o,i,x,y,se)]);if(o.k==='place'&&o.id==='p:lamp')lights.push(['lamp',x*T+8,y*T-8]);}
+    if(o){L.push([y*T+(o.k==='weed'||o.k==='pick'||o.k==='ladder'||(o.k==='place'&&o.id==='p:flowerbed')?9:16),()=>drawObj(c,o,i,x,y,se)]);if(o.k==='place'&&(o.id==='p:lamp'||o.id==='p:lantern'||o.id==='p:pumpkinlamp'))lights.push(['lamp',x*T+8,y*T-(o.id==='p:lamp'?8:2)]);}
   }
   M.st.forEach(s=>L.push([(s.y+s.h)*T-(s.k==='kitchen'?8:0),()=>drawStruct(c,s,night,lights)]));
   if(M.house)S.house.furn.forEach(f=>{const d=FURN[f.id];L.push([d.flat?-1:(f.y+d.h)*T,()=>drawFurn(c,f.id,f.x*T,f.y*T,night)]);if(f.id==='lamp'||f.id==='fire')lights.push(['lamp',f.x*T+8,f.y*T-6]);});
@@ -1967,6 +2063,7 @@ function render(){
   if(showNpc)NPCS.forEach(n=>{const s=NST[n.id];L.push([s.y,()=>drawChar(c,n.look,s.x,s.y,s.dir,s.mv?s.anim*10:null)]);});
   L.push([S.py,()=>drawPlayerAt(c)]);
   L.sort((a,b)=>a[0]-b[0]);
+  L.push([1e9,()=>drawFestDecor(c)]);
   if(!busy()&&!fish){const [tx,ty]=target();if(inMap(tx,ty)){const p=plan();RRp(c,tx*T+.6,ty*T+.6,14.8,14.8,3.4);c.setLineDash(p?[]:[2,2]);st(c,p?'rgba(255,255,255,.95)':'rgba(255,255,255,.45)',p?.9:.6);c.setLineDash([]);}}
   const mk=t=>{RRp(c,t.tx*T+2.2,t.ty*T+2.2,11.6,11.6,3);c.setLineDash([1.6,1.4]);st(c,'rgba(255,236,150,.95)',.8);c.setLineDash([]);};
   tasks.forEach(mk);if(auto)mk(auto.t);
@@ -1984,7 +2081,7 @@ function render(){
   if(M.out&&se===3){c.fillStyle='rgba(255,255,255,.9)';for(const d of drops){const y=((d.y+nowMs/12000*d.s)%1)*cv.height,x=((d.x+Math.sin(nowMs/1500+d.y*9)*.02+1)%1)*cv.width;c.beginPath();c.arc(x,y,scale*.35*d.s,0,TAU);c.fill();}}
   const m=S.time;
   let dark=0;
-  if(M.out)dark=m<17*60?0:m<20*60?(m-17*60)/180*.48:.48+Math.min(.12,(m-20*60)/360*.12);
+  if(M.out)dark=m<17*60?0:m<20*60?(m-17*60)/180*.58:.58+Math.min(.1,(m-20*60)/360*.1);
   else if(M.house)dark=m>=19*60?.18:0;
   if(dark>0){
     c.fillStyle=m<18.5*60&&M.out?`rgba(90,40,80,${dark})`:`rgba(20,22,70,${dark})`;c.fillRect(0,0,cv.width,cv.height);
@@ -1995,6 +2092,7 @@ function render(){
       lights.forEach(l=>{if(l[0]!=='lamp'){const [x,y,w,h]=l;RR(c,x,y,w,h,1.8,'rgba(255,215,116,.92)');LN(c,x+w/2,y,x+w/2,y+h,'#fffaf0',1);LN(c,x,y+h/2,x+w,y+h/2,'#fffaf0',1);}});
       c.setTransform(1,0,0,1,0,0);}
   }
+  if(MAPID==='town'&&festToday()){c.setTransform(scale,0,0,scale,-cam.x*scale,-cam.y*scale);drawFestOverlay(c);c.setTransform(1,0,0,1,0,0);}
   if(M.mine){c.setTransform(scale,0,0,scale,-cam.x*scale,-cam.y*scale);const px=S.px,py=S.py-10,g=c.createRadialGradient(px,py,20,px,py,100);g.addColorStop(0,'rgba(10,6,4,0)');g.addColorStop(1,'rgba(10,6,4,.85)');c.fillStyle=g;c.fillRect(cam.x,cam.y,vw,vh);c.setTransform(1,0,0,1,0,0);}
 }
 function frame(t){
