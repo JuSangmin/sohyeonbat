@@ -612,7 +612,7 @@ function newGame(charId,name){
     farm:genFarm(),town:{obj:{}},house:{lvl:1,furn:[{id:'bed',x:6,y:2}],wall:0,floor:0,walls:[0],floors:[0]},
     zones:{},coop:false,animals:[],feed:0,rel:{},mineMax:0,mineFloor:1,warned:0,stats:{harvest:0,fish:0,ore:0,cook:0,plant:0,ship:0},quest:0,tools:{hoe:0,can:0,axe:0,pick:0,rod:0},sound:true};
   NPCS.forEach(n=>S.rel[n.id]={pt:0,talked:false,gifted:false,known:{},got:false});
-  wildFix();
+  wildFix();newMarket();
   goMap('house',6,4,'down');
   spawnForage(); genReq(); save();
 }
@@ -632,6 +632,7 @@ function load(){
     if(S.map==='mine'){S.map='town';S.px=15*T+8;S.py=3*T+13;}
     for(let x=0;x<=2;x++){const i=7*32+x;S.farm.g[i]=1;delete S.farm.obj[i];delete S.farm.crop[i];} // 숲 가는 길 (예전 저장)
     wildFix();
+    if(!S.market)newMarket();
     if(!S.dex){S.dex={};Object.keys(S.inv).forEach(k=>dexMark(k,true));Object.keys(S.ship||{}).forEach(k=>dexMark(k,true));}
     MAPID=S.map; M=buildMap(MAPID); return true;
   }catch(e){return false;}
@@ -1681,7 +1682,7 @@ function watchTV(){
 function ship(){
   const keys=sellable(S.sel)?[S.sel]:Object.keys(S.inv).filter(k=>sellable(k)&&IT[k].cat!=='요리'&&IT[k].cat!=='재료');
   if(!keys.length){openBin();toast('팔 것을 들고 누르면 그것만, 도구를 들고 누르면 작물·채집·생선·광물을 한꺼번에 넣어요.');return;}
-  let n=0,v=0;keys.forEach(k=>{const q=S.inv[k];S.ship[k]=(S.ship[k]||0)+q;n+=q;v+=q*IT[k].sell;delete S.inv[k];});S.stats.ship+=n;
+  let n=0,v=0;keys.forEach(k=>{const q=S.inv[k];S.ship[k]=(S.ship[k]||0)+q;n+=q;v+=q*priceOf(k);delete S.inv[k];});S.stats.ship+=n;
   burst(BIN.x,BIN.y,'#ffe070');sfx('coin');pop(BIN.x,BIN.y,'+'+won(v),'#ffe070');toast(n+'개를 출하함에 넣었어요. 내일 아침 '+won(v)+' 들어와요. 잘못 넣었으면 빈손으로 출하함을 다시 누르세요.');refreshBar();
 }
 function breakRock(i,x,y,o){
@@ -1934,7 +1935,8 @@ function endDay(passed){
   showSleep(passed);sleeping=true;endFish();clearTasks();
   setTimeout(()=>{
     const lines=[];let total=0;
-    for(const k in S.ship){const n=S.ship[k],p=IT[k].sell*n;total+=p;lines.push([k,n,p]);}
+    for(const k in S.ship){const n=S.ship[k],p=priceOf(k)*n;total+=p;lines.push([k,n,p]);}
+    const vb=lines.length>=10?20:lines.length>=5?10:0,vbAmt=Math.round(total*vb/100);total+=vbAmt;
     S.money+=total;S.ship={};
     soldLog(lines);
     let lost=0;if(passed){lost=Math.min(1000,Math.floor(S.money*.1));S.money-=lost;}
@@ -1949,6 +1951,8 @@ function endDay(passed){
       if(live.length>=8&&!crows.some(([a,b])=>Math.max(Math.abs(a-x),Math.abs(b-y))<=8)&&Math.random()<.035){delete F.crop[k];eaten++;}
     }
     S.rain=ns!==3&&S.day>2&&Math.random()<.22;
+    newMarket();
+    const tour=tourism();if(tour.money)S.money+=tour.money;
     for(let i=0;i<F.wet.length;i++)F.wet[i]=S.rain&&F.g[i]===3?1:0;
     for(const k in F.obj){const o=F.obj[k];if(o.k==='place'&&o.id&&o.id.startsWith('p:sprk')){const t=+o.id.slice(6),x=k%32,y=Math.floor(k/32),cells=[];
       if(t===1)cells.push([1,0],[-1,0],[0,1],[0,-1]);else for(let dy=1-t;dy<=t-1;dy++)for(let dx=1-t;dx<=t-1;dx++)if(dx||dy)cells.push([dx,dy]);
@@ -1980,6 +1984,8 @@ function endDay(passed){
       {const nf=FEST[seasonOf(S.day+1)];if(nf&&domOf(S.day+1)===nf.d)notes.push(['p:lantern','내일은 '+nf.n+'! 마을 광장에서 열려요.']);}
       if(ft)notes.push(['p:lantern','오늘은 '+ft.n+'! 마을 광장에서 오전 9시~밤 10시.']);
       NPCS.forEach(n=>{if(isBday(n.id))notes.push(['c:pudding','오늘은 '+n.n+'의 생일이에요! 선물을 주면 호감이 세 배로 올라요.']);});
+      if(tour.money)notes.push(['p:sign','농장 구경 온 손님 '+tour.n+'명이 입장료 '+won(tour.money)+'을 내고 갔어요!'+(S.rain?' (비가 와서 손님이 적었어요)':'')+' · 예쁨 점수 '+tour.pts+'점']);
+      if(S.market)notes.push([S.market.items[0],'오늘의 특가: '+S.market.items.map(k=>IT[k].n).join('·')+' — 출하하면 1.5배 값을 쳐 줘요!']);
       if(petGift)notes.push(['a:'+S.pet.type,S.pet.name+'가 밤새 '+IT[petGift].n+'을(를) 물어 와서 집 앞에 뒀어요.']);
       if(!S.apt&&Math.random()<.35)notes.push(['agent',NEWS[rnd(NEWS.length)]]);
       if(notes.length)setTimeout(()=>{if(!busy())morningNews(notes);else{const w=setInterval(()=>{if(!busy()){clearInterval(w);morningNews(notes);}},400);}},1400);};
@@ -1987,7 +1993,8 @@ function endDay(passed){
     if(lines.length||passed){
       modal(`<h2>${passed?'새벽 2시, 그만 쓰러졌어요':'어젯밤 출하'}</h2>
         ${passed?`<p>이웃이 집까지 데려다 줬어요. 치료비로 ${won(lost)}이 나갔고, 오늘은 기운이 반만 찼어요.</p>`:''}
-        ${lines.map(([k,n,p])=>`<div class="row"><img src="${icon(k)}" alt=""><div class="t"><b>${IT[k].n} ${n}개</b><span>개당 ${won(IT[k].sell)}</span></div><span>${won(p)}</span></div>`).join('')}
+        ${lines.map(([k,n,p])=>`<div class="row"><img src="${icon(k)}" alt=""><div class="t"><b>${IT[k].n} ${n}개${p!==IT[k].sell*n?' <span style="color:#e0503a">특가!</span>':''}</b><span>개당 ${won(Math.round(p/n))}</span></div><span>${won(p)}</span></div>`).join('')}
+        ${vb?`<div class="row"><div class="t"><b>🎁 골고루 출하 보너스 +${vb}%</b><span>${lines.length}가지를 팔았어요${vb<20?' · 10가지면 +20%':''}</span></div><span>${won(vbAmt)}</span></div>`:lines.length?`<p class="sub">5가지 넘게 골고루 팔면 보너스 +10%, 10가지면 +20%!</p>`:''}
         ${lines.length?`<div class="total"><span>합계</span><b>${won(total)}</b></div>`:''}
         <div class="acts"><button class="btn" id="mOk">좋아요</button></div>`);
       $('mOk').onclick=()=>{closeModal();after();};
@@ -2046,6 +2053,32 @@ function sheet(o){
   m.querySelector('[data-close]').onclick=closeModal;
 }
 function buy(price,fn,again){ if(S.money<price){toast('돈이 '+won(price-S.money)+' 모자라요.');return;} S.money-=price;fn();refreshBar();again(); }
+/* ---- 돈 벌기: 오늘의 특가 · 꾸민 농장 구경 손님 ---- */
+const priceOf=k=>Math.round(IT[k].sell*(S&&S.market&&S.market.items.includes(k)?1.5:1));
+function newMarket(){
+  const se=seasonOf(S.day);
+  const fish=Object.keys(FISHES).filter(f=>Object.values(WATERS).some(w=>w.some(e=>e[0]===f&&e[2].includes(se))));
+  const pool=[...new Set(CIDS.filter(id=>CROPS[id].s.includes(se)).concat(FORAGE[se],fish,['egg','milk','wool','copper','iron','c:jeon','c:pudding','c:fish','c:bibim']))];
+  const a=pool[rnd(pool.length)];let b;do{b=pool[rnd(pool.length)];}while(b===a&&pool.length>1);
+  S.market={items:[a,b],day:S.day};
+}
+// 꾸민 값(가구·마당 장식·집 겉모습)을 100원당 1점으로
+function decorScore(){
+  let v=0;
+  S.house.furn.forEach(f=>{v+=FURN[f.id]?FURN[f.id].price:0;});
+  const YP={};YARD.forEach(([id,n,p,d,q])=>YP[id]=p/(q||1));Object.values(FESTSHOP).forEach(l=>l.forEach(([id,p])=>YP[id]=p));
+  ['p:pot','p:bench','p:mailbox','p:flowerbed','p:lamp','p:fence'].forEach(id=>YP[id]=YP[id]||(id==='p:fence'?20:150));
+  Object.values(S.farm.obj).forEach(o=>{if(o.k==='place'&&!o.fixed&&YP[o.id])v+=YP[o.id];});
+  v+=((S.house.walls||[]).length-1)*500+((S.house.floors||[]).length-1)*600;
+  const own=S.house.extOwn||{};v+=Object.keys(own).length*500;
+  v+=(S.house.lvl-1)*2000;
+  return Math.round(v/100);
+}
+function tourism(){
+  const pts=decorScore();if(pts<15)return {pts,n:0,money:0};
+  const rain=S.rain?.5:1,n=Math.max(1,Math.round(Math.min(40,pts/10)*rain*(.8+Math.random()*.4)));
+  return {pts,n,money:Math.round(pts*2.2*rain*(.85+Math.random()*.3))};
+}
 /* ---- 판 물건 기록 · 되사기 ---- */
 const SOLD_DAYS=7;
 function soldLog(lines){
@@ -2055,7 +2088,7 @@ function soldLog(lines){
 }
 const soldWhen=d=>{const a=S.day-d;return a<=0?'오늘':a===1?'어제':a+'일 전';};
 function shipRows(again){
-  return Object.keys(S.ship||{}).filter(k=>S.ship[k]>0).map(k=>({ico:k,t:IT[k].n+' '+S.ship[k]+'개',s:'출하함에 들어 있어요 · 내일 아침 '+won(IT[k].sell*S.ship[k]),
+  return Object.keys(S.ship||{}).filter(k=>S.ship[k]>0).map(k=>({ico:k,t:IT[k].n+' '+S.ship[k]+'개',s:'출하함에 들어 있어요 · 내일 아침 '+won(priceOf(k)*S.ship[k])+(priceOf(k)!==IT[k].sell?' (특가!)':''),
     btns:[['1개 꺼내기',()=>{S.ship[k]--;add(k,1);if(!S.ship[k])delete S.ship[k];S.stats.ship=Math.max(0,S.stats.ship-1);refreshBar();again();},false,'plain'],
       ['전부',()=>{const q=S.ship[k];delete S.ship[k];add(k,q);S.stats.ship=Math.max(0,S.stats.ship-q);refreshBar();toast(IT[k].n+' '+q+'개를 다시 꺼냈어요.');again();},false,'plain']]}));
 }
@@ -2066,7 +2099,7 @@ function soldRows(again){
 }
 function openBin(){
   const ag=openBin,r1=shipRows(ag),r2=soldRows(ag);
-  sheet({title:'출하함',sub:'오늘 넣은 건 밤사이 팔려요. 그 전엔 공짜로 꺼낼 수 있고, 판 뒤 '+SOLD_DAYS+'일 안에는 같은 값에 되살 수 있어요. · 가진 돈 '+won(S.money),
+  sheet({title:'출하함',sub:(S.market?'🔥 오늘의 특가: '+S.market.items.map(k=>IT[k].n).join('·')+' (1.5배) · ':'')+'오늘 넣은 건 밤사이 팔려요. 그 전엔 공짜로 꺼낼 수 있고, 판 뒤 '+SOLD_DAYS+'일 안에는 같은 값에 되살 수 있어요. · 가진 돈 '+won(S.money),
     rows:r1.concat(r2.length?[{t:'<span style="color:#8a6a48">— 최근에 판 것 —</span>'}]:[],r2),empty:'출하함이 비어 있고, 최근에 판 것도 없어요.'});
 }
 function openStore(tab){
@@ -2145,7 +2178,8 @@ function openCarp(tab){
     .concat(FLOORS.map((f,i)=>({ico:'floor:'+i,t:f.n+(S.house.floor===i?' · 쓰는 중':''),s:S.house.floors.includes(i)?'가지고 있어요':won(f.p),
       btns:[[S.house.floors.includes(i)?'깔기':'사서 깔기',()=>{if(!S.house.floors.includes(i)){if(S.money<f.p){toast('돈이 모자라요.');return;}S.money-=f.p;S.house.floors.push(i);}S.house.floor=i;refreshBar();openCarp(tab);},S.house.floor===i||(!S.house.floors.includes(i)&&S.money<f.p)]]})));
   }
-  sheet({title:'돌쇠 목공소',sub:`가진 돈 ${won(S.money)} · 나무 ${S.inv.wood||0} · 돌 ${S.inv.stone||0}`+(tab==='furn'?' · 산 가구는 가방에 들어가요. 집 안에서 들고 바닥을 보고 누르면 놓여요.':tab==='wallf'?' · 집 안에서 들고 위쪽 벽을 보고 누르면 걸려요. 도구를 들고 누르면 떼어져요.':tab==='yard'?' · 산 장식은 가방에 들어가요. 농장에서 들고 빈 풀밭·길을 보고 누르면 놓여요. 도끼로 누르면 다시 가방으로.':tab==='ext'?' · 바꾼 색은 바로 집에 칠해져요.':''),tabs,tab,onTab:openCarp,rows});
+  const dp=decorScore();
+  sheet({title:'돌쇠 목공소',sub:`가진 돈 ${won(S.money)} · 나무 ${S.inv.wood||0} · 돌 ${S.inv.stone||0}<br>🏡 예쁨 점수 ${dp}점 → `+(dp<15?'15점부터 농장 구경 손님이 와요':`매일 아침 구경값 약 ${won(Math.round(dp*2.2))}`)+`<br>`+(tab==='furn'?' · 산 가구는 가방에 들어가요. 집 안에서 들고 바닥을 보고 누르면 놓여요.':tab==='wallf'?' · 집 안에서 들고 위쪽 벽을 보고 누르면 걸려요. 도구를 들고 누르면 떼어져요.':tab==='yard'?' · 산 장식은 가방에 들어가요. 농장에서 들고 빈 풀밭·길을 보고 누르면 놓여요. 도끼로 누르면 다시 가방으로.':tab==='ext'?' · 바꾼 색은 바로 집에 칠해져요.':''),tabs,tab,onTab:openCarp,rows});
 }
 function openCook(){
   sheet({title:'부엌',sub:'재료를 모아 요리해요. 요리는 먹으면 기운이 많이 차고, 팔거나 선물해도 좋아요.',
@@ -2230,7 +2264,7 @@ function applyHud(){const a=(S&&S.hudA!=null?S.hudA:100)/100;document.documentEl
 let resetArm=0;
 function openMenu(){
   const ch=CHARS.find(c=>c.id===S.char),st=S.stats;
-  modal(`<div class="dlg"><img src="${charImg(ch)}" alt=""><div class="t"><b>${esc(S.name)}</b><span class="sub">${S.apt?'서울 아파트 보유자(반지상) · ':''}${ch.d} · ${yearOf(S.day)}년차 ${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일</span><span class="sub">가진 돈 ${won(S.money)} · 광산 ${S.mineMax}층 · 동물 ${S.animals.length}마리</span><span class="sub">거둔 작물 ${st.harvest} · 낚은 물고기 ${st.fish} · 캔 광석 ${st.ore} · 만든 요리 ${st.cook}</span></div></div>
+  modal(`<div class="dlg"><img src="${charImg(ch)}" alt=""><div class="t"><b>${esc(S.name)}</b><span class="sub">${S.apt?'서울 아파트 보유자(반지상) · ':''}${ch.d} · ${yearOf(S.day)}년차 ${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일</span><span class="sub">가진 돈 ${won(S.money)} · 광산 ${S.mineMax}층 · 동물 ${S.animals.length}마리</span><span class="sub">🏡 예쁨 점수 ${decorScore()}점 · 🔥 오늘의 특가 ${S.market?S.market.items.map(k=>IT[k].n).join('·'):'-'}</span><span class="sub">거둔 작물 ${st.harvest} · 낚은 물고기 ${st.fish} · 캔 광석 ${st.ore} · 만든 요리 ${st.cook}</span></div></div>
     <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'소리 켜기':'소리 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
     <label class="field">위쪽 창 바탕 진하기 <span id="hudV">${S.hudA==null?100:S.hudA}%</span><input type="range" id="hudR" min="0" max="100" step="10" value="${S.hudA==null?100:S.hudA}" style="padding:0;accent-color:#6cbf4a"></label>
     <p class="sub">진행은 이 기기 브라우저에 저장돼요. 잠잘 때와 화면을 떠날 때, 그리고 20초마다 저장해요.</p>
