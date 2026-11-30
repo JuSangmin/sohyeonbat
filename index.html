@@ -2307,6 +2307,27 @@ $('modalWrap').addEventListener('click',e=>{
   if(b)b.click();
 });
 const busy=()=>!S||!$('modalWrap').hidden||sleeping;
+/* ---- 진짜 시계로 밤 10시 30분이 넘으면 15분마다 자라고 한다 ---- */
+const batchim=s=>{const c=(s||'').charCodeAt((s||'').length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;};
+let bedNagAt=0;
+const BED_NAG=['이제 잘 시간이다. 내일 해라!','밭은 도망 안 간다. 이제 자라!','감자도 자는 시간이야. 내일 하자!','눈 나빠진다~ 내일 또 하자!','서울 아파트는 내일 사도 된다. 얼른 자!'];
+function bedNag(){
+  if(!S||document.hidden)return;
+  const d=new Date(),m=d.getHours()*60+d.getMinutes();
+  const late=m>=22*60+30||m<5*60;if(!late){bedNagAt=0;return;}
+  if(bedNagAt&&Date.now()-bedNagAt<15*60*1000)return;
+  if(!$('modalWrap').hidden||sleeping)return; // 다른 창이 열려 있으면 닫힌 뒤에
+  bedNagAt=Date.now();
+  const nm=S.name||'농부',ch=CHARS.find(c=>c.id===S.char)||CHARS[0];
+  const hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,'0');
+  modal(`<div style="text-align:center"><div style="font-size:40px;line-height:1.1">🌙</div>
+    <img src="${charImg(ch)}" alt="" style="width:72px;height:72px;margin:4px auto 0;display:block">
+    <h2 style="margin:6px 0 4px">${esc(nm)}${batchim(nm)?'아':'야'}, ${BED_NAG[rnd(BED_NAG.length)]}</h2>
+    <p class="sub">지금 진짜 시간 ${hh<12?'새벽':'밤'} ${hh%12||12}시 ${mm}분이에요. 게임은 자동으로 저장돼요.</p></div>
+    <div class="acts"><button class="btn" id="mOk">알겠어요, 잘게요 💤</button></div>`);
+  lastSheet='';$('mOk').onclick=()=>{save();closeModal();};
+}
+setInterval(bedNag,20000);setTimeout(bedNag,3000);
 $('menuBtn').onclick=()=>{if(S)openMenu();};
 $('bagBtn').onclick=()=>{if(S&&!sleeping)openBag();};
 $('craftBtn').onclick=()=>{if(S&&!sleeping)openCraft();};
