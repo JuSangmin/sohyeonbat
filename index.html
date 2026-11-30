@@ -1620,7 +1620,7 @@ function morningSleep(){
   $('slText').textContent=`${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일 아침이 밝았어요!`;
   sfx('yay');
 }
-function hideSleep(){const el=$('sleep');el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true;},600);}
+function hideSleep(){const el=$('sleep');el.classList.remove('on');$('fade').classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true;},600);}
 function banner(t){const bn=$('banner');bn.textContent=t;bn.classList.add('show');clearTimeout(banner.t);banner.t=setTimeout(()=>bn.classList.remove('show'),2200);}
 function dayBanner(){banner(`${yearOf(S.day)}년차 ${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일 · ${WD[(S.day-1)%7]}요일 · ${S.rain?'비':'맑음'}`);}
 function fmtTime(m){const h=Math.floor(m/60)%24,mm=m%60;let hh=h%12;if(!hh)hh=12;return(h<12?'오전 ':'오후 ')+hh+':'+String(mm).padStart(2,'0');}
@@ -1974,11 +1974,12 @@ ab.addEventListener('click',e=>e.preventDefault());
 
 /* =================== 움직임·시간 =================== */
 function blocked(px,py){const xs=[px-5,px+5],ys=[py-5,py-1];for(const a of xs)for(const c of ys)if(solid(Math.floor(a/T),Math.floor(c/T)))return true;return false;}
-let moving=false,animT=0,clockAcc=0,last=0,saveAcc=0;
+let moving=false,animT=0,clockAcc=0,last=0,saveAcc=0,fadeAcc=0;
 function update(dt){
   for(let k=parts.length-1;k>=0;k--){const p=parts[k];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;if(p.life<=0)parts.splice(k,1);}
   for(let k=pops.length-1;k>=0;k--){const p=pops[k];p.life-=dt;p.y-=14*dt;if(p.life<=0)pops.splice(k,1);}
   if(!S||!M) return;
+  if(!sleeping&&$('fade').classList.contains('on')){fadeAcc+=dt;if(fadeAcc>1.2){$('fade').classList.remove('on');fadeAcc=0;}}else fadeAcc=0;
   if(swingT>0)swingT=Math.max(0,swingT-dt);
   animUpdate(dt);npcUpdate(dt);petUpdate(dt);fireworks(dt);
   if(busy()){moving=false;return;}
