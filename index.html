@@ -1700,9 +1700,11 @@ function eat(k){
   const e=IT[k].eat;S.energy=Math.min(MAXE,S.energy+e);add(k,-1);refreshBar();const [tx,ty]=ptile();pop(tx,ty-1,'기운 +'+e,'#c8ffb0');toast(IT[k].n+'을(를) 먹었어요. 맛있다!');
 }
 function watchTV(){
-  const se=seasonOf(S.day),tomorrowRain=S.day>1&&((S.day*7919)%10)<2;
+  const se=seasonOf(S.day),ts=seasonOf(S.day+1);
+  if(S.rainNext==null)S.rainNext=ts!==3&&Math.random()<.22;
+  const tmr=ts===3?'눈이 펑펑 내리겠어요 ☃️':S.rainNext?'비가 오겠어요 ☔ (물 안 줘도 돼요!)':'맑겠어요 ☀️';
   const tips=['오늘의 꿀팁: 허수아비 하나가 둘레 8칸 작물을 지켜 줘요.','오늘의 꿀팁: 동물을 매일 쓰다듬으면 가끔 산물을 두 개 줘요.','오늘의 꿀팁: 광산은 다섯 층마다 승강기가 있어요.','오늘의 꿀팁: 요리를 먹으면 기운이 많이 차요.','오늘의 꿀팁: 마을 사람마다 좋아하는 선물이 달라요.'];
-  modal(`<h2>햇살 방송</h2><p>일기예보: ${SEASON[se]} ${domOf(S.day)}일. 하늘이 ${S.rain?'흐리고 비가 와요':'맑아요'}. ${se===3?'눈이 소복이 쌓였네요.':''}</p><p>${tips[S.day%tips.length]}</p><div class="acts"><button class="btn" id="mOk">끄기</button></div>`);
+  modal(`<h2>햇살 방송</h2><p>일기예보: ${SEASON[se]} ${domOf(S.day)}일. 하늘이 ${S.rain?'흐리고 비가 와요':'맑아요'}. ${se===3?'눈이 소복이 쌓였네요.':''}</p><p><b>내일은 ${tmr}</b></p><p>${tips[S.day%tips.length]}</p><div class="acts"><button class="btn" id="mOk">끄기</button></div>`);
   $('mOk').onclick=closeModal;
 }
 function ship(){
@@ -1976,7 +1978,9 @@ function endDay(passed){
       const x=k%32,y=Math.floor(k/32);
       if(live.length>=8&&!crows.some(([a,b])=>Math.max(Math.abs(a-x),Math.abs(b-y))<=8)&&Math.random()<.035){delete F.crop[k];eaten++;}
     }
-    S.rain=ns!==3&&S.day>2&&Math.random()<.22;
+    // 내일 날씨는 하루 전에 미리 정해 둔다 (TV 예보가 맞도록)
+    S.rain=S.rainNext!=null?(S.rainNext&&ns!==3):(ns!==3&&S.day>2&&Math.random()<.22);
+    S.rainNext=seasonOf(S.day+1)!==3&&Math.random()<.22;
     newMarket();
     const tour=tourism();if(tour.money)S.money+=tour.money;
     for(let i=0;i<F.wet.length;i++)F.wet[i]=S.rain&&F.g[i]===3?1:0;
