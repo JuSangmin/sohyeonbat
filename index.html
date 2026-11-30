@@ -1588,14 +1588,15 @@ function endDay(passed){
     goMap('house',bed?bed.x:2,bed?Math.min(bed.y+2,houseDims().H-2):3,'down');
     save();refreshBar();morningSleep();
     const after=()=>{dayBanner();const ft=festToday();if(ft)setTimeout(()=>banner('오늘은 '+ft.n+'! 마을 광장 (오전 9시~밤 10시)'),2600);
-      const notes=[];if(os!==ns)notes.push(SEASON[ns]+'이 왔어요.'+(withered?' 지난 계절 작물 '+withered+'포기가 시들었어요.':''));
-      if(eaten)notes.push('까마귀가 작물 '+eaten+'포기를 먹었어요. 허수아비를 세워 보세요.');
-      const pk=Object.keys(prod);if(pk.length)notes.push('축사에 '+pk.map(k=>IT[k].n+' '+prod[k]+'개').join(', ')+'가 있어요.');
-      else if(S.animals.length&&!(S.feed>0))notes.push('여물통이 비었어요. 건초를 넣어 주세요.');
-      {const nf=FEST[seasonOf(S.day+1)];if(nf&&domOf(S.day+1)===nf.d)notes.push('내일은 '+nf.n+'! 마을 광장에서 열려요.');}
-      if(petGift)notes.push(S.pet.name+'가 밤새 '+IT[petGift].n+'을(를) 물어 와서 집 앞에 뒀어요.');
-      if(!S.apt&&Math.random()<.35)notes.push('[김사장] '+NEWS[rnd(NEWS.length)]);
-      if(notes.length)setTimeout(()=>toast(notes.join(' ')),2500);};
+      const notes=[];if(os!==ns)notes.push(['flower',SEASON[ns]+'이 왔어요!'+(withered?' 지난 계절 작물 '+withered+'포기가 시들었어요.':'')]);
+      if(eaten)notes.push(['crow','까마귀가 밤새 작물 '+eaten+'포기를 물어 갔어요! 허수아비를 세우면 둘레 8칸을 지켜요.']);
+      const pk=Object.keys(prod);if(pk.length)notes.push([pk[0],'축사에 '+pk.map(k=>IT[k].n+' '+prod[k]+'개').join(', ')+'가 있어요. 주워 오세요!']);
+      else if(S.animals.length&&!(S.feed>0))notes.push(['hay','여물통이 비었어요. 건초를 넣어 주세요.']);
+      {const nf=FEST[seasonOf(S.day+1)];if(nf&&domOf(S.day+1)===nf.d)notes.push(['p:lantern','내일은 '+nf.n+'! 마을 광장에서 열려요.']);}
+      if(ft)notes.push(['p:lantern','오늘은 '+ft.n+'! 마을 광장에서 오전 9시~밤 10시.']);
+      if(petGift)notes.push(['a:'+S.pet.type,S.pet.name+'가 밤새 '+IT[petGift].n+'을(를) 물어 와서 집 앞에 뒀어요.']);
+      if(!S.apt&&Math.random()<.35)notes.push(['agent',NEWS[rnd(NEWS.length)]]);
+      if(notes.length)setTimeout(()=>{if(!busy())morningNews(notes);else{const w=setInterval(()=>{if(!busy()){clearInterval(w);morningNews(notes);}},400);}},1400);};
     setTimeout(()=>{hideSleep();sleeping=false;
     if(lines.length||passed){
       modal(`<h2>${passed?'새벽 2시, 그만 쓰러졌어요':'어젯밤 출하'}</h2>
@@ -1621,6 +1622,13 @@ function morningSleep(){
   sfx('yay');
 }
 function hideSleep(){const el=$('sleep');el.classList.remove('on');$('fade').classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true;},600);}
+function morningNews(notes){
+  const crowImg=portrait(c=>{c.translate(2,4);drawCrow(c);});
+  modal(`<h2>오늘 아침 소식</h2>${notes.map(([ico,t])=>`<div class="row">${ico==='agent'?'<span class="cav" style="width:36px;height:36px;font-size:17px">김</span>':`<img src="${ico==='crow'?crowImg:icon(ico)}" alt="">`}<div class="t"><b style="font-size:15px;line-height:1.4">${ico==='agent'?'[김사장] ':''}${esc(t)}</b></div></div>`).join('')}
+    <div class="acts"><button class="btn" id="mOk">확인</button></div>`,true);
+  lastSheet='';$('mOk').onclick=closeModal;
+}
+function drawCrow(c){E(c,8,13,5,1.2,'rgba(0,0,0,.15)');E(c,7,9,5,3.6,'#2e2e3a','#18181f');PG(c,[2.6,8,-.6,6,2.4,10.4],'#2e2e3a','#18181f');C(c,11,5.4,3,'#2e2e3a','#18181f');PG(c,[13.6,5,16.4,6,13.6,6.8],'#f6a838',true);C(c,11.8,4.8,.7,'#ffffff');C(c,12,4.8,.35,'#111');LN(c,6,12,5.6,14.6,'#f6a838',.6);LN(c,8.4,12,8.4,14.6,'#f6a838',.6);E(c,6,8.4,3,1.6,'#44445a');}
 function banner(t){const bn=$('banner');bn.textContent=t;bn.classList.add('show');clearTimeout(banner.t);banner.t=setTimeout(()=>bn.classList.remove('show'),2200);}
 function dayBanner(){banner(`${yearOf(S.day)}년차 ${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일 · ${WD[(S.day-1)%7]}요일 · ${S.rain?'비':'맑음'}`);}
 function fmtTime(m){const h=Math.floor(m/60)%24,mm=m%60;let hh=h%12;if(!hh)hh=12;return(h<12?'오전 ':'오후 ')+hh+':'+String(mm).padStart(2,'0');}
