@@ -296,6 +296,10 @@ const COOK=[
   {id:'c:rootsoup',n:'겨울뿌리탕',need:{winterroot:1,mushroom:1},sell:300,eat:85,dish:['bowl','#b48ad4','#f0dcb8']}
 ];
 COOK.forEach(r=>def(r.id,r.n,r.sell,{cat:'요리',eat:r.eat,dish:r.dish}));
+const FRUITY=['strawberry','tomato','watermelon','pumpkin'];
+CIDS.forEach(id=>{const c=CROPS[id],j=FRUITY.includes(id);def((j?'jam:':'pk:')+id,c.n+(j?' 잼':' 장아찌'),c.sell*2+40,{cat:'가공',jarCol:c.c,pickle:!j});});
+def('jam:wildberry','산딸기 잼',140,{cat:'가공',jarCol:'#c0306a'});def('cheese','치즈',390,{cat:'가공'});def('mayo','마요네즈',160,{cat:'가공'});def('yarn','털실',780,{cat:'가공'});
+function jarOut(k){if(CROPS[k])return(FRUITY.includes(k)?'jam:':'pk:')+k;return{wildberry:'jam:wildberry',milk:'cheese',egg:'mayo',wool:'yarn'}[k]||null;}
 const CRAFT=[
   {id:'p:fence',n:'나무 울타리',need:{wood:2},make:2,desc:'농장에 세워요. 도끼로 치워요.'},
   {id:'p:path',n:'돌길',need:{stone:1},make:2,desc:'풀밭에 깔아요. 곡괭이로 걷어요.'},
@@ -304,7 +308,11 @@ const CRAFT=[
   {id:'p:pot',n:'꽃 화분',need:{stone:3,flower:1},make:1,desc:'마당 장식이에요.'},
   {id:'p:bench',n:'나무 벤치',need:{wood:8},make:1,desc:'마당 장식이에요.'},
   {id:'p:mailbox',n:'빨간 우체통',need:{wood:4,iron:1},make:1,desc:'마당 장식이에요.'},
-  {id:'p:flowerbed',n:'꽃밭',need:{flower:2,stone:1},make:1,desc:'알록달록한 마당 꽃밭이에요.'}
+  {id:'p:flowerbed',n:'꽃밭',need:{flower:2,stone:1},make:1,desc:'알록달록한 마당 꽃밭이에요.'},
+  {id:'p:sprk1',n:'구리 스프링클러',need:{copper:3,stone:2},make:1,desc:'아침마다 위아래양옆 4칸에 물을 줘요. 밭 사이에 놓아요.'},
+  {id:'p:sprk2',n:'철 스프링클러',need:{iron:3,copper:2},make:1,desc:'아침마다 둘레 8칸에 물을 줘요.'},
+  {id:'p:sprk3',n:'금 스프링클러',need:{gold:2,iron:3},make:1,desc:'아침마다 둘레 24칸에 물을 줘요.'},
+  {id:'p:jar',n:'발효 항아리',need:{stone:12,wood:6},make:1,desc:'작물·우유·달걀·양털을 넣으면 다음 날 비싼 가공품이 돼요.'}
 ];
 CRAFT.forEach(r=>def(r.id,r.n,1,{cat:'만든 것',place:true}));
 const FURN={
@@ -415,7 +423,7 @@ function genTown(){
 }
 const TOWN_G=genTown();
 const TOWN_ST=[{k:'store',x:3,y:4,w:6,h:4},{k:'ranch',x:3,y:12,w:6,h:4},{k:'carpenter',x:21,y:4,w:6,h:4},{k:'vhouse',x:21,y:12,w:5,h:4},
-  {k:'cave',x:14,y:0,w:3,h:3},{k:'fountain',x:17,y:11,w:2,h:2},
+  {k:'cave',x:14,y:0,w:3,h:3},{k:'fountain',x:17,y:11,w:2,h:2},{k:'board',x:12,y:8,w:1,h:1},
   {k:'tree',x:11,y:4,w:1,h:1},{k:'tree',x:19,y:3,w:1,h:1},{k:'tree',x:11,y:14,w:1,h:1},{k:'tree',x:19,y:14,w:1,h:1},{k:'tree',x:27,y:9,w:1,h:1},{k:'tree',x:2,y:9,w:1,h:1},{k:'tree',x:27,y:14,w:1,h:1}];
 function genMine(f){
   const W=20,H=15,g=new Array(W*H).fill(7),obj={},I=(x,y)=>y*W+x,r=rng(f*7919+(S?S.day:1)*31);
@@ -474,7 +482,7 @@ function newGame(charId,name){
     zones:{},coop:false,animals:[],feed:0,rel:{},mineMax:0,mineFloor:1,warned:0,stats:{harvest:0,fish:0,ore:0,cook:0,plant:0,ship:0},quest:0,tools:{hoe:0,can:0,axe:0,pick:0,rod:0},sound:true};
   NPCS.forEach(n=>S.rel[n.id]={pt:0,talked:false,gifted:false,known:{},got:false});
   goMap('house',6,4,'down');
-  spawnForage(); save();
+  spawnForage(); genReq(); save();
 }
 function load(){
   try{const raw=localStorage.getItem(KEY); if(!raw) return false; const s=JSON.parse(raw);
@@ -487,6 +495,7 @@ function load(){
     if(!S.tools)S.tools={hoe:0,can:0,axe:0,pick:0,rod:0};
     if(S.sound==null)S.sound=true;
     if(S.zoom==null)S.zoom=1;
+    if(!S.req)genReq();
     ['plant','ship'].forEach(k=>{if(S.stats[k]==null)S.stats[k]=0;});
     if(S.map==='mine'){S.map='town';S.px=15*T+8;S.py=3*T+13;}
     MAPID=S.map; M=buildMap(MAPID); return true;
@@ -552,7 +561,11 @@ function drawIcon(c,k){
   else if(IT[k]&&IT[k].dish) drawDish(c,IT[k].dish);
   else if(k.startsWith('p:')){c.save();c.translate(2,4);c.scale(.75,.75);drawPlace(c,0,0,k,null);c.restore();}
   else if(k.startsWith('f:')){const d=FURN[k.slice(2)],w=d.w*T,h=d.h*T+16,s=Math.min(15/w,15/h);c.save();c.translate((16-w*s)/2,(16-h*s)/2);c.scale(s,s);drawFurn(c,k.slice(2),0,16,false);c.restore();}
-  else if(k.startsWith('a:')){c.save();c.translate(8,15);c.scale(.9,.9);drawAnimal(c,k.slice(2),0,0,'right',null,true);c.restore();}
+  else if(k.startsWith('a:')){c.save();c.translate(8,15);c.scale(.9,.9);if(PETS[k.slice(2)])drawPet(c,k.slice(2),0,0,'right',null,true);else drawAnimal(c,k.slice(2),0,0,'right',null,true);c.restore();}
+  else if(IT[k]&&IT[k].jarCol){RR(c,3.6,4,8.8,10.6,2.8,'#eaf6fa','#9ab8c4');RR(c,4.3,6.8,7.4,7.2,2.2,IT[k].jarCol);RR(c,3,2.4,10,2.8,1.2,IT[k].pickle?'#6aa848':'#e0584a',true);RR(c,5.4,8.6,5.2,3,.8,'#fff8e0');E(c,5.2,7,.8,1.6,'rgba(255,255,255,.6)');}
+  else if(k==='cheese'){PG(c,[2,11,14,11,14,6.4,4.4,4],'#ffd65a',true);PG(c,[2,11,14,11,14,13.4,2,13.4],'#f0c040',true);C(c,7,8,1,'#e8b830');C(c,11,9.4,.8,'#e8b830');C(c,5,10,.6,'#e8b830');}
+  else if(k==='mayo'){RR(c,4.6,5,6.8,10,2.6,'#fffbe8','#c8c0a0');RR(c,5.8,2,4.4,3.4,1,'#ffd23a',true);RR(c,5.4,8.4,5.2,3.4,.8,'#e0584a');}
+  else if(k==='yarn'){C(c,8,8.6,5.6,'#f6a0c0',true);for(let a=-2;a<=2;a++){c.beginPath();c.ellipse(8,8.6,5.2,2+Math.abs(a)*.8,a*.5,0,Math.PI);st(c,'#d8708e',.5);}c.beginPath();c.moveTo(12,12);c.quadraticCurveTo(15,14,13,15.4);st(c,'#d8708e',.7);}
   else if(k.startsWith('wall:')){const w=WALLS[+k.slice(5)];RR(c,2,2,12,12,2.5,w.a,true);for(let x=4;x<14;x+=4)RR(c,x,2.5,1.6,11,.8,w.b);RR(c,2,11.5,12,2.5,1,'#a8784a');}
   else if(k.startsWith('floor:')){const f=FLOORS[+k.slice(6)];RR(c,2,2,12,12,2.5,f.a,true);if(f.k==='check'){R(c,f.b,2.5,2.5,5.5,5.5);R(c,f.b,8,8,5.5,5.5);}else for(let y=5;y<14;y+=3.5)LN(c,2.5,y,13.5,y,f.b,.8);}
   else if(k==='b:house'){E(c,8,14.5,7,1.4,'rgba(0,0,0,.15)');RR(c,3,7.5,10,7,1.5,'#f0d2a4',true);PG(c,[1,8,8,2,15,8],'#e06a54',true);RR(c,7,10,2.6,4.5,1,'#8a5432');RR(c,4,9,2.4,2.4,.6,'#a8d8f4');}
@@ -870,6 +883,12 @@ function drawPlace(c,X,Y,id,pos){
     leaf(c,X+8,Y+7,5,-.8,'#5aae40');leaf(c,X+8,Y+7,5,.8,'#5aae40');flower(c,X+5,Y+3,'#f8a0c4');flower(c,X+11,Y+2.6,'#ffd84a');flower(c,X+8,Y+.6,'#c0a8f6');}
   else if(id==='p:bench'){E(c,X+8,Y+14.6,7,1.4,'rgba(40,20,0,.15)');RR(c,X+.6,Y+1.4,14.8,4,1.6,'#b07a48',true);RR(c,X+.4,Y+7,15.2,4.4,1.6,'#c8925a',true);RR(c,X+2,Y+11,1.8,4,.6,'#6a4426');RR(c,X+12.2,Y+11,1.8,4,.6,'#6a4426');}
   else if(id==='p:mailbox'){E(c,X+8,Y+14.6,3.6,1.2,'rgba(40,20,0,.15)');RR(c,X+7.1,Y+5,1.8,10,.8,'#8a5a32',true);RR(c,X+2.6,Y-1.6,10.8,8,4,'#e85044',true);RR(c,X+4.4,Y+1.6,7.2,1.4,.6,'#fff4e8');RR(c,X+12.6,Y-3,1,4.4,.4,'#ffd23a');}
+  else if(id.startsWith('p:sprk')){const t=+id.slice(6),col=['#e0844a','#c8d0d8','#ffd23a'][t-1];E(c,X+8,Y+14.4,4.6,1.3,'rgba(40,20,0,.15)');RR(c,X+3.6,Y+8,8.8,6.6,2.4,col,true);RR(c,X+5,Y+9.4,6,1.4,.6,dk(col,.3));RR(c,X+7,Y+3,2,6,1,'#8a9098',true);C(c,X+8,Y+3,2.4,col,true);C(c,X+7.3,Y+2.4,.7,'#ffffff');
+    if(S&&S.time<480&&M&&M.out){for(let k=0;k<6;k++){const a=nowMs/300+k*1.05,r=4+((nowMs/120+k*3)%6);C(c,X+8+Math.cos(a)*r,Y+3+Math.sin(a)*r*.5,.6,'rgba(170,215,255,.9)');}}}
+  else if(id==='p:jar'){const ob=pos&&M&&M.obj[I(pos[0],pos[1])];E(c,X+8,Y+14.6,5.4,1.4,'rgba(40,20,0,.18)');c.beginPath();c.moveTo(X+4.4,Y+5);c.quadraticCurveTo(X+1.6,Y+10,X+4.6,Y+14.4);c.lineTo(X+11.4,Y+14.4);c.quadraticCurveTo(X+14.4,Y+10,X+11.6,Y+5);c.closePath();fl(c,'#b8703e');out(c,'#b8703e',true);
+    E(c,X+6.4,Y+9,1.2,2.6,'rgba(255,255,255,.25)');RR(c,X+3.6,Y+3.4,8.8,2.6,1.2,'#8a4e2a',true);RR(c,X+6.2,Y+1.8,3.6,2,1,'#6a3a1a');
+    if(ob&&ob.out){if(S.day>=ob.ready){const b=Math.sin(nowMs/250)*.8;RR(c,X+2,Y-12+b,12,11,4,'#ffffff','#b8925e');PG(c,[X+6.6,Y-1.4+b,X+9.4,Y-1.4+b,X+8,Y+.6+b],'#ffffff');c.save();c.translate(X+3.4,Y-11.2+b);c.scale(.58,.58);drawIcon(c,ob.out);c.restore();}
+      else{for(let k=0;k<3;k++)C(c,X+6+k*2,Y+1-((nowMs/400+k*.7)%3)*2,.6,'rgba(255,255,255,.7)');}}}
   else if(id==='p:flowerbed'){RR(c,X+.8,Y+3,14.4,11.6,4,'#a8714a','#7c4e2e');['#f8a0c4','#ffd84a','#ffffff','#c0a8f6','#ff8a6a'].forEach((col,k)=>{leaf(c,X+3+k*2.6,Y+12,4,(k%2?.4:-.4),'#5aae40');flower(c,X+3+k*2.6,Y+6+(k%2)*3,col);});}
 }
 function drawFurn(c,id,X,Y,night){
@@ -931,6 +950,9 @@ function drawStruct(c,s,night,lights){
   else if(s.k==='cave'){blob(c,[[X+4,Y+20,14],[X+24,Y+12,16],[X+44,Y+20,14],[X+24,Y+34,18]],'#6a5a4e','#3e322a');E(c,X+14,Y+10,6,3,'#82705e');E(c,X+36,Y+14,5,2.4,'#82705e');
     c.beginPath();c.moveTo(X+13,Y+48);c.lineTo(X+13,Y+30);c.arc(X+24,Y+30,11,Math.PI,0);c.lineTo(X+35,Y+48);c.closePath();fl(c,'#1a120c');RR(c,X+11,Y+26,3,22,1,'#a8744a',true);RR(c,X+34,Y+26,3,22,1,'#a8744a',true);RR(c,X+10,Y+24,28,3.4,1.2,'#a8744a',true);
     C(c,X+24,Y+20,2,'#ffe070',true);tag(c,'반짝 광산',X+24,Y+14,5);}
+  else if(s.k==='board'){E(c,X+8,Y+15,8,1.6,'rgba(40,20,0,.16)');RR(c,X+1.6,Y+4,2,11,.8,'#8a5a32',true);RR(c,X+12.4,Y+4,2,11,.8,'#8a5a32',true);RR(c,X-2,Y-7,20,13,2.4,'#c8925a',true);RR(c,X-.6,Y-5.6,17.2,10.2,1.6,'#e8c48a');
+    RR(c,X+.6,Y-4.6,7,6,.6,'#fffaf0');RR(c,X+8.4,Y-4,6.6,7,.6,'#fff0f4');C(c,X+4,Y-4.4,.7,'#e0584a');C(c,X+11.6,Y-3.8,.7,'#5a8ad8');
+    if(S.req&&!S.req.done){const b=Math.sin(nowMs/250)*.8;C(c,X+15,Y-8+b,3,'#ffd23a',true);txt(c,'!',X+15,Y-7.8+b,4.6,'#8a4a0a');}tag(c,'게시판',X+8,Y+10.6,3.6);}
   else if(s.k==='fountain'){E(c,X+16,Y+28,16,3,'rgba(40,20,0,.15)');E(c,X+16,Y+20,16,9,'#b8bec6','#8a9098');E(c,X+16,Y+19,13.4,6.8,'#7ac4f4');const f=Math.sin(nowMs/250);RR(c,X+13.6,Y+2,4.8,16,2,'#c8ced6',true);E(c,X+16,Y+3,4.6,1.6,'#c8ced6',true);
     c.beginPath();c.moveTo(X+16,Y+2);c.quadraticCurveTo(X+10,Y-6-f,X+7,Y+14);c.moveTo(X+16,Y+2);c.quadraticCurveTo(X+22,Y-6+f,X+25,Y+14);st(c,'rgba(220,240,255,.85)',1.1);C(c,X+16,Y-2-f,1.4,'rgba(230,245,255,.9)');E(c,X+9+f*2,Y+20,1.6,.6,'#ffffff');}
   else if(s.k==='tree')drawTree(c,'t'+s.x+'_'+s.y,X,Y,se,3);
@@ -1029,6 +1051,65 @@ const NEWS=['오늘 서울 집값 0.3% 올랐습니다 ^^ 고객님 상추값은
   '서울 원룸 월세가 또 올랐대요. 고객님 잘 내려가셨어요 ^^','요즘 유행: "시골에서 농사지어 서울 집 사기". 원조는 고객님입니다.','어제 출하하신 감자, 서울 마트에서 3배 가격에 팔리고 있습니다 ^^',
   '오늘은 집값 얘기 안 하겠습니다. …0.1% 올랐어요.','김사장의 오늘 운세: 고객님 통장이 웃는 날! (제 수수료도요)'];
 
+/* =================== 반려동물·게시판·항아리 =================== */
+const PETS={dog:{n:'강아지',price:1500,names:['바둑이','콩떡','초코','인절미']},cat:{n:'고양이',price:1500,names:['치즈','까망','모찌','호떡']}};
+function drawPet(c,type,x,y,dir,ph,noShadow){
+  c.save();c.translate(x,y);if(!noShadow)E(c,0,0,5,1.5,'rgba(40,20,0,.18)');if(dir==='left')c.scale(-1,1);
+  const w=ph!=null?Math.sin(ph):0;c.translate(0,ph!=null?-Math.abs(w)*.8:0);
+  const wag=Math.sin(nowMs/(ph!=null?90:200));
+  if(type==='dog'){
+    const B='#e8b07a',W='#fff6ea';
+    c.beginPath();c.moveTo(-4.4,-5);c.quadraticCurveTo(-7,-8+wag,-6.4,-10.4+wag);st(c,dk(B),2);c.beginPath();c.moveTo(-4.4,-5);c.quadraticCurveTo(-7,-8+wag,-6.4,-10.4+wag);st(c,B,1.2);
+    [[-3,w],[-1,-w],[2,w],[3.8,-w]].forEach(([lx,a])=>RR(c,lx-.8,-3.4,1.6,3.4+a*.3,.8,B,true));
+    E(c,-.4,-5,5,3.4,B,true);E(c,0,-4.2,3,1.8,W);
+    C(c,4,-8.6,3.8,B,true);E(c,5.6,-7.4,2.2,1.6,W,true);E(c,7,-8,.8,.6,'#3a2a1e');E(c,1.6,-8.6,1.3,2.8,dk(B,-.2),true,.3);C(c,4.4,-9.6,.65,'#2a1a1a');C(c,4.6,-9.9,.25,'#fff');c.beginPath();c.arc(6,-6.8,.6,.2,Math.PI-.2);st(c,'#8a4a3a',.4);
+    RR(c,1.8,-6.4,3.6,1.2,.6,'#e0584a');C(c,3.6,-5,.7,'#ffd23a');
+  }else{
+    const B='#f6a850',D='#d8843a';
+    c.beginPath();c.moveTo(-4.4,-4.4);c.quadraticCurveTo(-8,-6,-6+wag*.8,-11);st(c,dk(B),2);c.beginPath();c.moveTo(-4.4,-4.4);c.quadraticCurveTo(-8,-6,-6+wag*.8,-11);st(c,B,1.2);
+    [[-3,w],[-1,-w],[2,w],[3.6,-w]].forEach(([lx,a])=>RR(c,lx-.7,-3.2,1.4,3.2+a*.3,.7,B,true));
+    E(c,-.4,-4.8,4.8,3.2,B,true);LN(c,-2,-7.6,-2.6,-2.6,D,.6);LN(c,.4,-7.8,0,-2.4,D,.6);
+    PG(c,[1.6,-11,2.2,-14.4,4.4,-12],B,true);PG(c,[4.4,-12,6.6,-14.4,7,-11],B,true);
+    C(c,4.4,-9,3.6,B,true);E(c,5.8,-8,1.8,1.3,'#fff6ea');E(c,6.4,-8.6,.6,.45,'#ef7a94');C(c,4.4,-9.8,.65,'#2a1a1a');C(c,4.6,-10.1,.25,'#fff');
+    LN(c,7,-8.4,9.4,-9,dk(B,-.5),.25);LN(c,7,-7.8,9.4,-7.6,dk(B,-.5),.25);
+  }
+  c.restore();
+}
+function petAt(tx,ty){const p=S.pet;if(!p||MAPID!=='farm')return null;return Math.floor(p.x/T)===tx&&Math.floor((p.y-2)/T)===ty?p:null;}
+function petUpdate(dt){
+  const p=S.pet;if(!p||MAPID!=='farm')return;
+  const bx=S.px+(S.dir==='left'?13:S.dir==='right'?-13:8),by=S.py+(S.dir==='up'?10:S.dir==='down'?-4:2);
+  const dx=bx-p.x,dy=by-p.y,L=Math.hypot(dx,dy);
+  if(L>3){const sp=Math.min(95,30+L*2.4)*dt;p.x+=dx/L*Math.min(sp,L);p.y+=dy/L*Math.min(sp,L);p.mv=true;p.an=(p.an||0)+dt;if(Math.abs(dx)>.5)p.dir=dx<0?'left':'right';}
+  else p.mv=false;
+  if(L>160){p.x=bx;p.y=by;}
+}
+function genReq(){
+  const se=seasonOf(S.day);
+  const fishNow=Object.keys(FISHES).filter(f=>WATERS.pond.concat(WATERS.river).some(w=>w[0]===f&&w[2].includes(se)));
+  const pool=CIDS.filter(id=>CROPS[id].s.includes(se)).concat(FORAGE[se],['egg','milk','copper','iron','wood','stone'],fishNow);
+  const item=pool[rnd(pool.length)],n=item==='wood'||item==='stone'?10+rnd(16):IT[item].sell>=150?1+rnd(2):2+rnd(4);
+  S.req={npc:NPCS[rnd(NPCS.length)].id,item,n,reward:Math.round(IT[item].sell*n*2.2+150),done:false};
+}
+function openBoard(){
+  const q=S.req,n=NPC[q.npc],ok=has(q.item,q.n);
+  modal(`<h2>마을 게시판</h2><div class="dlg"><img src="${npcPortrait(n)}" alt=""><div class="t"><b>${n.n}의 부탁</b><span class="sub">${n.role}</span>${heartsHTML(hearts(n.id))}</div></div>
+    <div class="row"><img src="${icon(q.item)}" alt=""><div class="t"><b>${IT[q.item].n} ${q.n}개</b><span>가진 것 ${S.inv[q.item]||0}개 · 사례금 ${won(q.reward)} + 하트</span></div></div>
+    <p class="sub">${q.done?'오늘 부탁은 들어줬어요. 내일 새 부탁이 올라와요.':'"'+IT[q.item].n+' '+q.n+'개만 구해 줄 수 있을까? 사례는 넉넉히 할게!"'}</p>
+    <div class="acts"><button class="btn plain" id="mNo">닫기</button>${q.done?'':`<button class="btn" id="mYes" ${ok?'':'disabled'}>건네주기</button>`}</div>`);
+  lastSheet='';$('mNo').onclick=closeModal;
+  if(!q.done)$('mYes').onclick=()=>{if(!has(q.item,q.n))return;add(q.item,-q.n);S.money+=q.reward;S.rel[q.npc].pt=Math.min(1000,S.rel[q.npc].pt+60);q.done=true;S.stats.req=(S.stats.req||0)+1;sfx('coin');refreshBar();closeModal();toast(n.n+': "고마워! 정말 큰 도움이 됐어." 사례금 '+won(q.reward));};
+}
+function jarPlan(o,x,y,sel){
+  if(o.out){
+    if(S.day>=o.ready) return {l:'꺼내기',hot:1,f:()=>{add(o.out,1);pop(x,y,IT[o.out].n+' +1','#ffe8a0');sfx('pick');delete o.out;delete o.in;delete o.ready;refreshBar();}};
+    return {l:'익는 중',f:()=>toast(IT[o.out].n+'이(가) 익는 중이에요. 내일 아침에 꺼낼 수 있어요.')};
+  }
+  const out=jarOut(sel);
+  if(out&&S.inv[sel]) return {l:'항아리에 넣기',f:()=>{add(sel,-1);o.in=sel;o.out=out;o.ready=S.day+1;burst(x,y,'#e8c890',6);sfx('plant');toast(IT[sel].n+'을(를) 넣었어요. 내일 아침 '+IT[out].n+'이(가) 돼요.');refreshBar();}};
+  return null;
+}
+
 /* =================== 행동 =================== */
 const SWING=.24; let swingT=0, swingTool=null, fish=null;
 function swing(tool){swingT=SWING;swingTool='t:'+tool;}
@@ -1045,6 +1126,8 @@ function plan(qx,qy){
   const sel=S.sel, it=IT[sel];
   const npc=npcAt(x,y);
   if(npc){ if(giftable(sel)&&!S.rel[npc.id].gifted) return {l:'선물하기',f:()=>gift(npc,sel),hot:1}; return {l:'말 걸기',f:()=>talk(npc),hot:1}; }
+  const pt=petAt(x,y);
+  if(pt) return {l:pt.pet?pt.name+' 보기':'쓰다듬기',hot:!pt.pet,f:()=>{if(!pt.pet){pt.pet=true;pt.love=Math.min(1000,pt.love+20);burst(Math.floor(pt.x/T),Math.floor((pt.y-8)/T),'#ef5a7a',5,true);sfx('pick');toast(pt.name+(pt.type==='dog'?'가 꼬리를 흔들어요!':'가 골골송을 불러요.'));}else toast(pt.name+' · 마음 '+'♥'.repeat(Math.max(1,Math.round(pt.love/200))));}};
   const an=animalAt(x,y);
   if(an) return {l:an.pet?ANIM[an.type].n+' 보기':'쓰다듬기',f:()=>petAnimal(an),hot:!an.pet};
   const st=structAt(x,y);
@@ -1061,6 +1144,7 @@ function plan(qx,qy){
     if(k==='carpenter') return {l:'목공소',f:shopGate(()=>openCarp('build'),'목공소')};
     if(k==='vhouse') return {l:'노크하기',f:()=>toast(npcOut()?'다온이네 집이에요. 다온이는 광장에서 놀고 있대요.':'다온이네 식구들이 자고 있어요. 쉿.')};
     if(k==='cave') return {l:'광산 들어가기',f:enterMine};
+    if(k==='board') return {l:'게시판',f:openBoard,hot:!!(S.req&&!S.req.done)};
     if(k==='fountain') return {l:'소원 빌기',f:()=>{if(S.money>=10){S.money-=10;toast('동전 하나를 던지고 소원을 빌었어요.');burst(x,y,'#ffd23a',6);if(Math.random()<.08){S.energy=Math.min(MAXE,S.energy+40);pop(x,y,'기운 +40','#fff4a0');}}else toast('던질 동전이 없어요.');}};
     if(k==='ladderUp') return {l:'광산 나가기',f:()=>{MINE=null;goMap('town',15,3,'down');}};
     if(k==='kitchen') return {l:'요리하기',f:openCook};
@@ -1073,6 +1157,7 @@ function plan(qx,qy){
     if(f.id==='tv') return {l:'TV 보기',f:watchTV};
   }
   const i=I(x,y), g=M.g[i], o=M.obj[i], cr=M.crop[i];
+  if(o&&o.k==='place'&&o.id==='p:jar'){const jp=jarPlan(o,x,y,sel);if(jp)return jp;}
   if(o&&o.k==='pick') return {l:'줍기',f:()=>{add(o.item,1);delete M.obj[i];burst(x,y,'#fff8c0',5);sfx('pick');pop(x,y,IT[o.item].n+' +1');refreshBar();},hot:1};
   if(o&&o.k==='ladder') return {l:'아래층으로',f:descend,hot:1};
   if(cr&&!cr.dead&&cr.g>=CROPS[cr.id].d) return {l:'거두기',f:()=>harvest(i,x,y),hot:1};
@@ -1099,7 +1184,7 @@ function plan(qx,qy){
   if(sel.startsWith('seed:')&&g===3&&!cr&&!o) return {l:'심기',f:()=>plant(i,x,y,sel.slice(5))};
   if(it&&it.place&&MAPID==='farm'){
     if(sel==='p:path'&&g===0&&!o&&!cr) return {l:'돌길 깔기',f:()=>{M.g[i]=10;add(sel,-1);refreshBar();}};
-    if(sel!=='p:path'&&(g===0||g===1||g===10)&&!o&&!cr) return {l:'놓기',f:()=>{M.obj[i]={k:'place',id:sel};add(sel,-1);burst(x,y,'#ffe8a0',5);refreshBar();}};
+    if(sel!=='p:path'&&(g===0||g===1||g===10||(g===3&&sel.startsWith('p:sprk')))&&!o&&!cr) return {l:'놓기',f:()=>{M.obj[i]={k:'place',id:sel};add(sel,-1);burst(x,y,'#ffe8a0',5);refreshBar();}};
   }
   if(it&&it.furn&&M.house&&canPlaceFurn(it.furn,x,y)) return {l:'가구 놓기',f:()=>{S.house.furn.push({id:it.furn,x,y});if(FURN[it.furn].flat)S.house.furn.sort((a,b)=>(FURN[b.id].flat?1:0)-(FURN[a.id].flat?1:0));add(sel,-1);refreshBar();toast(FURN[it.furn].n+'를 놓았어요. 도구를 들고 누르면 다시 치워요.');}};
   if(it&&it.eat) return {l:'먹기',f:()=>eat(sel)};
@@ -1385,6 +1470,9 @@ function endDay(passed){
     }
     S.rain=ns!==3&&S.day>2&&Math.random()<.22;
     for(let i=0;i<F.wet.length;i++)F.wet[i]=S.rain&&F.g[i]===3?1:0;
+    for(const k in F.obj){const o=F.obj[k];if(o.k==='place'&&o.id&&o.id.startsWith('p:sprk')){const t=+o.id.slice(6),x=k%32,y=Math.floor(k/32),cells=[];
+      if(t===1)cells.push([1,0],[-1,0],[0,1],[0,-1]);else for(let dy=1-t;dy<=t-1;dy++)for(let dx=1-t;dx<=t-1;dx++)if(dx||dy)cells.push([dx,dy]);
+      cells.forEach(([dx,dy])=>{const j=(y+dy)*32+x+dx;if(F.g[j]===3)F.wet[j]=1;});}}
     for(let k=0;k<8;k++){const x=2+rnd(28),y=9+rnd(13),i=y*32+x;if(F.g[i]===0&&!F.obj[i]&&!F.crop[i]&&!(x<=11&&y>=13))F.obj[i]={k:'weed'};}
     const prod={};
     const freePen=()=>{for(let t=0;t<30;t++){const x=PEN.x+1+rnd(PEN.w-2),y=PEN.y+1+rnd(PEN.h-2),i=y*32+x;if(!F.obj[i]&&!(x===FEEDER.x&&y===FEEDER.y))return i;}return -1;};
@@ -1395,6 +1483,10 @@ function endDay(passed){
         for(let q=0;q<n;q++){const i=freePen();if(i>=0){F.obj[i]={k:'pick',item:it};prod[it]=(prod[it]||0)+1;}}}
     });
     NPCS.forEach(n=>{const r=S.rel[n.id];r.talked=false;r.gifted=false;});
+    genReq();
+    let petGift=null;
+    if(S.pet){S.pet.love=Math.max(0,Math.min(1000,S.pet.love+(S.pet.pet?10:-5)));S.pet.pet=false;
+      if(S.pet.love>=150&&Math.random()<.35){const it=FORAGE[ns][rnd(FORAGE[ns].length)];for(let t=0;t<20;t++){const x=6+rnd(6),y=6+rnd(3),i=y*32+x;if(F.g[i]===0&&!F.obj[i]){F.obj[i]={k:'pick',item:it};petGift=it;break;}}}}
     spawnForage();MINE=null;
     S.time=360;S.energy=passed?Math.round(MAXE/2):MAXE;S.warned=0;
     const bed=S.house.furn.find(f=>f.id==='bed');
@@ -1405,6 +1497,7 @@ function endDay(passed){
       if(eaten)notes.push('까마귀가 작물 '+eaten+'포기를 먹었어요. 허수아비를 세워 보세요.');
       const pk=Object.keys(prod);if(pk.length)notes.push('축사에 '+pk.map(k=>IT[k].n+' '+prod[k]+'개').join(', ')+'가 있어요.');
       else if(S.animals.length&&!(S.feed>0))notes.push('여물통이 비었어요. 건초를 넣어 주세요.');
+      if(petGift)notes.push(S.pet.name+'가 밤새 '+IT[petGift].n+'을(를) 물어 와서 집 앞에 뒀어요.');
       if(!S.apt&&Math.random()<.35)notes.push('[김사장] '+NEWS[rnd(NEWS.length)]);
       if(notes.length)setTimeout(()=>toast(notes.join(' ')),2500);};
     setTimeout(()=>{hideSleep();sleeping=false;
@@ -1441,6 +1534,7 @@ function goMap(id,tx,ty,dir){
   MAPID=id;S.map=id;M=buildMap(id);S.px=tx*T+8;S.py=ty*T+13;S.dir=dir||'down';fish=null;$('fishBar').hidden=true;clearTasks();
   const f=$('fade');f.classList.add('on');setTimeout(()=>{if(!sleeping)f.classList.remove('on');},120);
   if(id==='town') npcInit();
+  if(id==='farm'&&S.pet){S.pet.x=S.px+(S.dir==='left'?14:-14);S.pet.y=S.py;}
   refreshBar();
 }
 
@@ -1472,7 +1566,13 @@ function openStore(){
 }
 function openRanch(tab){
   const cap=8, n=S.animals.length;
-  const tabs=[['animals','동물 사기'],['hay','건초'],['mine','내 동물']];
+  const tabs=[['animals','동물 사기'],['pet','반려동물'],['hay','건초'],['mine','내 동물']];
+  if(tab==='pet'){
+    const rows2=S.pet?[{ico:'a:'+S.pet.type,t:S.pet.name+' · '+PETS[S.pet.type].n,s:'마음 '+heartsHTML(Math.round(S.pet.love/100))+' · 농장에서 졸졸 따라다녀요. 매일 쓰다듬어 주세요.'}]
+      :Object.entries(PETS).map(([id,p])=>({ico:'a:'+id,t:p.n,s:`${won(p.price)} · 농장에서 따라다니고, 친해지면 밤새 나물을 물어 와요`,
+        btns:[['데려오기',()=>buy(p.price,()=>{S.pet={type:id,name:p.names[rnd(p.names.length)],love:100,pet:false,x:S.px,y:S.py};sfx('yay');toast(p.n+' '+S.pet.name+'(이)가 가족이 됐어요! 농장에서 기다리고 있어요.');},()=>openRanch(tab)),S.money<p.price]]}));
+    sheet({title:'은비네 목장',sub:'반려동물은 한 마리만 키울 수 있어요. 가진 돈 '+won(S.money),tabs,tab,onTab:openRanch,rows:rows2});return;
+  }
   let rows=[];
   if(tab==='animals') rows=Object.entries(ANIM).map(([id,a])=>({ico:'a:'+id,t:a.n,s:`${won(a.price)} · ${IT[a.prod].n}을(를) ${a.every===1?'매일':a.every+'일마다'} 줘요`,
     btns:[['사기',()=>{if(!S.coop){toast('먼저 목공소에서 축사를 지어야 해요.');return;}if(S.animals.length>=cap){toast('축사가 꽉 찼어요. (최대 '+cap+'마리)');return;}
@@ -1528,7 +1628,7 @@ function openCraft(){
       btns:[['만들기',()=>{if(!needOk(r.need))return;needTake(r.need);add(r.id,r.make);refreshBar();toast(r.n+'을(를) 만들었어요.');openCraft();},!needOk(r.need)]]}))});
 }
 function openBag(){
-  const cats=['도구','씨앗','작물','목축','채집','낚시','광물','재료','요리','만든 것','가구'];
+  const cats=['도구','씨앗','작물','목축','채집','낚시','가공','광물','재료','요리','만든 것','가구'];
   const keys=itemsList();
   let h=`<h2>가방</h2><p class="sub">고르면 손에 들어요. 먹을 수 있는 건 들고 일하기 단추를 누르면 먹어요.</p>`;
   cats.forEach(cat=>{const ks=keys.filter(k=>IT[k].cat===cat);if(!ks.length)return;
@@ -1570,6 +1670,8 @@ function openHelp(){
     <li><b>목축</b> 목공소에서 축사를 짓고, 목장에서 동물을 사요. 여물통에 건초를 넣고 매일 쓰다듬어요.</li>
     <li><b>채집·낚시·채광</b> 길에 떨어진 나물·조개를 줍고, 물가에서 낚싯대를, 광산에서 곡괭이를 써요.</li>
     <li><b>요리</b> 집 안 부엌에서. 먹으면 기운이 차요.</li>
+    <li><b>가공·자동화</b> '만들기'로 발효 항아리(잼·장아찌·치즈)와 스프링클러(아침마다 자동 물주기)를 만들어요.</li>
+    <li><b>게시판·반려동물</b> 마을 게시판에 매일 부탁이 올라와요. 목장에서 강아지·고양이를 데려올 수 있어요.</li>
     <li><b>하우징</b> 목공소에서 집 늘리기·땅 사기·가구·벽지. '만들기'로 울타리·허수아비·가로등·꽃밭.</li>
     <li><b>마을 사람</b> 머리 위 말풍선은 오늘 아직 말 안 건 사람. 매일 말 걸고 좋아하는 걸 선물하면 하트가 쌓여요.</li>
     <li>새벽 2시 전에 침대에서 주무세요.</li></ul>
@@ -1617,7 +1719,7 @@ $('questTag').onclick=()=>{if(S&&!sleeping)openQuests();};
 /* =================== 살림판 =================== */
 let toastT;
 function toast(m){if(!m)return;const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
-const ORDER=['도구','씨앗','작물','목축','채집','낚시','요리','광물','재료','만든 것','가구'];
+const ORDER=['도구','씨앗','작물','목축','채집','낚시','가공','요리','광물','재료','만든 것','가구'];
 const IKEYS=Object.keys(IT);
 function itemsList(){
   const a=TOOLS.map(t=>'t:'+t[0]);
@@ -1652,7 +1754,7 @@ function setText(id,v){if(hudCache[id]!==v){hudCache[id]=v;$(id).textContent=v;}
 function hud(){
   if(!S||!M) return;
   setText('cDate',`${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일 (${WD[(S.day-1)%7]})`);
-  setText('cTime',fmtTime(S.time));setText('cWeather',MAPID==='mine'?'광산':S.rain?'비':seasonOf(S.day)===3?'눈':'맑음');setText('cMoney',won(S.money));setText('loc',M.name);setText('questTag',questText());$("questTag").hidden=false;
+  setText('cTime',fmtTime(S.time));setText('cWeather',MAPID==='mine'?'광산':S.rain?'비':seasonOf(S.day)===3?'눈':'맑음');setText('cMoney',won(S.money));setText('loc',M.name);setText('questTag',questText());$('questTag').hidden=false;
   const e=S.energy/MAXE,eb=$('eBar');eb.style.width=(e*100)+'%';eb.style.background=e<.25?'#ef5a4a':e<.5?'#f2b838':'#6cc84a';
   let lab,state='';
   if(fish){lab=fish.phase==='wait'?'기다리는 중…':fish.phase==='bite'?'당기기!':'지금!';state=fish.phase==='wait'?'idle':'hot';}
@@ -1780,7 +1882,7 @@ function update(dt){
   for(let k=pops.length-1;k>=0;k--){const p=pops[k];p.life-=dt;p.y-=14*dt;if(p.life<=0)pops.splice(k,1);}
   if(!S||!M) return;
   if(swingT>0)swingT=Math.max(0,swingT-dt);
-  animUpdate(dt);npcUpdate(dt);
+  animUpdate(dt);npcUpdate(dt);petUpdate(dt);
   if(busy()){moving=false;return;}
   clock(dt);questTick(dt);
   if(busy())return;
@@ -1854,11 +1956,12 @@ function render(){
   const L=[];
   for(let y=y0;y<=Math.min(M.H-1,y1+1);y++)for(let x=Math.max(0,x0-1);x<=Math.min(M.W-1,x1+1);x++){
     const i=I(x,y),o=M.obj[i],cr=M.crop[i];
-    if(cr)L.push([y*T+14,()=>drawCrop(c,cr,x*T,y*T)]);
-    if(o){L.push([y*T+(o.k==='weed'||o.k==='pick'||o.k==='ladder'||(o.k==='place'&&o.id==='p:flowerbed')?14:16),()=>drawObj(c,o,i,x,y,se)]);if(o.k==='place'&&o.id==='p:lamp')lights.push(['lamp',x*T+8,y*T-8]);}
+    if(cr)L.push([y*T+9,()=>drawCrop(c,cr,x*T,y*T)]);
+    if(o){L.push([y*T+(o.k==='weed'||o.k==='pick'||o.k==='ladder'||(o.k==='place'&&o.id==='p:flowerbed')?9:16),()=>drawObj(c,o,i,x,y,se)]);if(o.k==='place'&&o.id==='p:lamp')lights.push(['lamp',x*T+8,y*T-8]);}
   }
   M.st.forEach(s=>L.push([(s.y+s.h)*T-(s.k==='kitchen'?8:0),()=>drawStruct(c,s,night,lights)]));
   if(M.house)S.house.furn.forEach(f=>{const d=FURN[f.id];L.push([d.flat?-1:(f.y+d.h)*T,()=>drawFurn(c,f.id,f.x*T,f.y*T,night)]);if(f.id==='lamp'||f.id==='fire')lights.push(['lamp',f.x*T+8,f.y*T-6]);});
+  if(MAPID==='farm'&&S.pet){const p=S.pet;L.push([p.y,()=>drawPet(c,p.type,p.x,p.y,p.dir||'right',p.mv?(p.an||0)*12:null)]);}
   if(MAPID==='farm')S.animals.forEach(a=>L.push([a.y,()=>drawAnimal(c,a.type,a.x,a.y,a.dir||'right',a.mv?(a.an||0)*8:null)]));
   const showNpc=MAPID==='town'&&npcOut();
   if(showNpc)NPCS.forEach(n=>{const s=NST[n.id];L.push([s.y,()=>drawChar(c,n.look,s.x,s.y,s.dir,s.mv?s.anim*10:null)]);});
