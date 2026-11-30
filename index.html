@@ -1018,6 +1018,11 @@ const npcOut=()=>S.time>=7*60&&S.time<(festToday()?22:21)*60;
 function npcUpdate(dt){
   if(MAPID!=='town') return;
   NPCS.forEach(n=>{const s=NST[n.id];s.mv=false;
+    if(s.flee>0){// 맞고 도망가는 중
+      s.flee-=dt;const dx=s.x-S.px,dy=s.y-S.py,L=Math.hypot(dx,dy)||1,sp=62*dt;
+      const nx=s.x+dx/L*sp,ny=s.y+dy/L*sp;
+      if(!solid(Math.floor(nx/T),Math.floor((ny-3)/T))){s.x=nx;s.y=ny;}else{s.x+=(Math.random()-.5)*sp*2;}
+      s.mv=true;s.anim+=dt*1.8;s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');s.tx=null;return;}
     const near=Math.hypot(S.px-s.x,S.py-s.y)<40;
     const area=festOn()?[10,9,20,13]:n.area;
     if(area&&!near){
@@ -1070,6 +1075,7 @@ function sfx(k){
     if(k==='till'){noise(.12,500,.35);tone(140,70,.12,'triangle',.12);}
     else if(k==='water')noise(.25,2200,.18);
     else if(k==='chop'){tone(220,110,.08,'square',.06);noise(.06,900,.25);}
+    else if(k==='bonk'){tone(1400,500,.1,'square',.07);tone(700,1500,.12,'sine',.07,.09);noise(.04,3000,.2);}
     else if(k==='hit'){tone(600,300,.06,'square',.05);noise(.05,2500,.2);}
     else if(k==='pick'){tone(660,990,.09,'sine',.1);tone(990,1320,.1,'sine',.08,.07);}
     else if(k==='coin'){tone(988,988,.08,'square',.05);tone(1319,1319,.18,'square',.05,.08);}
@@ -1430,14 +1436,33 @@ function dialog(n,text,extra){sfx('talk');
     <div class="say">${esc(text)}</div>${extra||''}<div class="acts"><button class="btn" id="mOk">대화 끝내기</button></div>`);
   $('mOk').onclick=closeModal;
 }
+const BONK_SAY=['아얏!! 뭐야?!','으악! 갑자기 왜 때려?!','머리에 혹 났잖아!!','너 지금 뿅망치로 때렸어?!','엄마!!! 쟤가 때렸어!!','…방금 뭐였지? 별이 보여.'];
+const BONK_SAY2=['또?! 진짜 너무해!!','오늘 두 번째야! 신고할 거야!!','이제 너랑 말 안 해!','흥!! 김사장한테 다 이를 거야!'];
+function bonk(n){
+  const r=S.rel[n.id],s=NST[n.id];
+  r.bonk=(r.bonk||0)+1;const again=r.mad;
+  r.pt=Math.max(0,r.pt-(again?80:40));r.mad=true;
+  S.stats.bonk=(S.stats.bonk||0)+1;
+  sfx('bonk');
+  if(s){s.flee=2.6;burst(Math.floor(s.x/T),Math.floor((s.y-8)/T),'#ffd23a',10);pop(Math.floor(s.x/T),Math.floor((s.y-16)/T),'콩!','#ff6a4a');}
+  closeModal();
+  const say=(again?BONK_SAY2:BONK_SAY)[rnd(again?BONK_SAY2.length:BONK_SAY.length)];
+  setTimeout(()=>toast(n.n+': "'+say+'" (호감 −'+(again?80:40)+')'),350);
+}
 function talk(n){
   const r=S.rel[n.id];let add2='';
+  if(r.mad){
+    dialog(n,['흥! 아까 때린 거 안 잊었어.','…말 걸지 마. 머리 아직 아파.','사과하려면 선물이라도 가져오던가!'][rnd(3)],
+      `<p class="sub">화가 났어요. 선물을 주면 풀리고, 내일이 되면 잊어버려요.</p><div class="acts" style="margin-top:6px"><button class="btn plain" id="mBonk">🔨 한 대 더 콩!</button></div>`);
+    $('mBonk').onclick=()=>bonk(n);return;
+  }
   if(!r.talked){r.talked=true;r.pt=Math.min(1000,r.pt+20);}
   const h=hearts(n.id),tier=h<3?0:h<6?1:2,lines=n.lines[tier];
   let text=lines[(S.day+n.id.length)%lines.length];
   if(h>=3&&!r.got){r.got=true;const [k,q]=n.gift;add(k,q);refreshBar();add2=`<p class="sub">${n.n}에게서 ${IT[k].n} ${q}개를 받았어요.</p>`;text='늘 고마워서 준비했어. 받아 줘!';}
   if(!npcOut()) text='벌써 밤이네. 이만 들어가 봐야겠어.';
-  dialog(n,text,add2);
+  dialog(n,text,add2+`<div class="acts" style="margin-top:6px;justify-content:flex-start"><button class="btn plain" id="mBonk" style="font-size:13px;padding:6px 12px">🔨 뿅망치로 콩!</button></div>`);
+  $('mBonk').onclick=()=>bonk(n);
 }
 function gift(n,k){
   const r=S.rel[n.id];
@@ -1445,7 +1470,8 @@ function gift(n,k){
   const pts={love:80,like:45,normal:20,hate:-30}[taste];
   add(k,-1);refreshBar();r.gifted=true;r.talked=true;r.pt=Math.max(0,Math.min(1000,r.pt+pts));r.known[k]=taste;
   const name=IT[k].n;
-  const say={love:`우와! ${name}! 내가 제일 좋아하는 거야. 정말 고마워!`,like:`${name}이구나. 고마워, 잘 쓸게.`,normal:`${name}? 고마워.`,hate:`음… ${name}은 별로야. 마음만 받을게.`}[taste];
+  let say={love:`우와! ${name}! 내가 제일 좋아하는 거야. 정말 고마워!`,like:`${name}이구나. 고마워, 잘 쓸게.`,normal:`${name}? 고마워.`,hate:`음… ${name}은 별로야. 마음만 받을게.`}[taste];
+  if(r.mad&&taste!=='hate'){r.mad=false;say='…'+name+'? 흥, 이번만 봐줄게. 다음엔 때리지 마!';}
   if(NST[n.id])burst(Math.floor(NST[n.id].x/T),Math.floor((NST[n.id].y-8)/T),taste==='hate'?'#9a9a9a':'#ef5a7a',taste==='love'?8:4,true);
   dialog(n,say);
 }
@@ -1598,7 +1624,7 @@ function endDay(passed){
       if(fed&&a.age%ANIM[a.type].every===0){const it=ANIM[a.type].prod,n=a.love>=700&&Math.random()<.4?2:1;
         for(let q=0;q<n;q++){const i=freePen();if(i>=0){F.obj[i]={k:'pick',item:it};prod[it]=(prod[it]||0)+1;}}}
     });
-    NPCS.forEach(n=>{const r=S.rel[n.id];r.talked=false;r.gifted=false;});
+    NPCS.forEach(n=>{const r=S.rel[n.id];r.talked=false;r.gifted=false;r.mad=false;});
     const reqMiss=reqNext();if(reqMiss)setTimeout(()=>toast(reqMiss),2600);
     let petGift=null;
     if(S.pet){S.pet.love=Math.max(0,Math.min(1000,S.pet.love+(S.pet.pet?10:-5)));S.pet.pet=false;
@@ -2105,8 +2131,11 @@ function render(){
   if(tapFx&&nowMs-tapFx.t<420){const k=(nowMs-tapFx.t)/420;c.globalAlpha=1-k;c.beginPath();c.arc(tapFx.x,tapFx.y,3+k*7,0,TAU);st(c,'#ffffff',.9);c.globalAlpha=1;}
   L.forEach(d=>d[1]());
   if(showNpc)NPCS.forEach(n=>{const s=NST[n.id],near=Math.hypot(S.px-s.x,S.py-s.y)<56,bob=Math.sin(nowMs/300)*.6;
+    if(S.rel[n.id].mad){const sh=s.flee>0?Math.sin(nowMs/40)*1.2:0,mx=s.x+6+sh,my=s.y-31+bob;
+      for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;LN(c,mx+Math.cos(a)*1.2,my+Math.sin(a)*1.2,mx+Math.cos(a)*3.4,my+Math.sin(a)*3.4,'#e8402a',1.3);}
+      if(s.flee>0)for(let k=0;k<3;k++){const a=nowMs/200+k*2.1;txt(c,'★',s.x+Math.cos(a)*6,s.y-24+Math.sin(a)*2,3.6,'#ffd23a');}}
     if(near)tag(c,n.n,s.x,s.y-27,4.4);
-    else if(!S.rel[n.id].talked){RR(c,s.x-3.6,s.y-33+bob,7.2,5.6,2.6,'#ffffff','#b8925e');PG(c,[s.x-1,s.y-27.6+bob,s.x+1.4,s.y-27.6+bob,s.x,s.y-25.6+bob],'#ffffff');for(let k=-1;k<=1;k++)C(c,s.x+k*1.8,s.y-30.2+bob,.55,'#8a6a48');}});
+    else if(!S.rel[n.id].talked&&!S.rel[n.id].mad){RR(c,s.x-3.6,s.y-33+bob,7.2,5.6,2.6,'#ffffff','#b8925e');PG(c,[s.x-1,s.y-27.6+bob,s.x+1.4,s.y-27.6+bob,s.x,s.y-25.6+bob],'#ffffff');for(let k=-1;k<=1;k++)C(c,s.x+k*1.8,s.y-30.2+bob,.55,'#8a6a48');}});
   parts.forEach(p=>{if(p.heart)heart(c,p.x,p.y,1.4,p.col);else C(c,p.x,p.y,p.r,p.col);});
   pops.forEach(p=>{c.globalAlpha=Math.min(1,p.life*2);txt(c,p.s,p.x,p.y,5,p.col,'rgba(60,30,10,.85)');c.globalAlpha=1;});
   // 날씨·빛
