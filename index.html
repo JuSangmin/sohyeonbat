@@ -873,7 +873,21 @@ function human(c,L,side,back,walk,sw){
   else if(hat==='band'){c.beginPath();c.arc(0,-15.4,7,Math.PI*1.12,Math.PI*1.88);st(c,L.accent||'#fbf4e6',1.5);}
   else if(hat==='fisher'){E(c,0,-19,8.4,2,'#9aaa78',true);c.beginPath();c.arc(0,-19.4,5.4,Math.PI,0);c.closePath();fl(c,'#9aaa78');out(c,'#9aaa78',true);}
   else if(hat==='helmet'){c.beginPath();c.arc(0,-17.4,7.1,Math.PI,0);c.closePath();fl(c,'#f8c838');out(c,'#f8c838',true);E(c,0,-17.4,7.8,1.3,'#e0a820',true);if(!back)C(c,side?3:0,-21.6,1.5,'#fffad0',true);}
+  else if(hat==='skybow')skyBow(c,side,back);
   else if(hat==='ribbon'){const bx=side?-3.6:4.4,by=-20.4;PG(c,[bx,by,bx-3.2,by-2.4,bx-3.2,by+2],L.accent||'#e0404e',true);PG(c,[bx,by,bx+3.2,by-2.4,bx+3.2,by+2],L.accent||'#e0404e',true);C(c,bx,by,1,L.accent||'#e0404e',true);}
+}
+// 하늘 큰 리본 — 앞: 머리 위 큰 나비 리본 / 뒤: 뒤통수 리본 + 허리까지 내려오는 긴 꼬리 / 옆: 뒤쪽으로 꼬리
+function skyBow(c,side,back){
+  const B='#5ab4f4',D='#2f86cc',x0=side?-3.4:0,y0=back?-18.6:-21.2,sc=side?.72:1;
+  const tail=(x1,y1,cx,cy,x2,y2)=>{c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(cx,cy,x2,y2);st(c,D,2.6);c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(cx,cy,x2,y2);st(c,B,1.7);
+    PG(c,[x2-1.3,y2,x2+1.3,y2,x2,y2-1.1],D);};
+  if(back){tail(-.6,y0+.6,-4.8,-10,-3.6,-1.6);tail(.6,y0+.6,4.8,-10,3.8,-2.2);}
+  else if(side){tail(x0-.4,y0+.6,-8.4,-12,-6.8,-3.4);tail(x0,y0+.6,-6.6,-12,-4.8,-4);}
+  const loop=d=>{c.beginPath();c.moveTo(x0,y0);c.bezierCurveTo(x0+d*3*sc,y0-5.2*sc,x0+d*7.6*sc,y0-3.6*sc,x0+d*6.8*sc,y0);c.bezierCurveTo(x0+d*7.6*sc,y0+3.4*sc,x0+d*3*sc,y0+3.8*sc,x0,y0);c.closePath();fl(c,B);out(c,B,true);
+    c.beginPath();c.moveTo(x0+d*1.4*sc,y0-.4);c.quadraticCurveTo(x0+d*4*sc,y0-2.6*sc,x0+d*5.4*sc,y0-.6);st(c,D,.5);};
+  if(side)loop(-1),loop(1);else{loop(-1);loop(1);}
+  if(!back&&!side){tail(-.4,y0+.8,-1.6,y0+2.6,-2.4,y0+4.2);tail(.4,y0+.8,1.6,y0+2.6,2.4,y0+4.2);}
+  E(c,x0,y0,1.5*sc,1.7*sc,B,true);E(c,x0-.4,y0-.5,.5,.4,'rgba(255,255,255,.7)');
 }
 function critter(c,ch,side,back,walk,sw){
   if(ch.acc&&!ch.accCol)ch=Object.assign({},ch,{accCol:'#ef5a6a'});
@@ -2486,7 +2500,7 @@ function openTodo(){
     rows:L.map(x=>({t:(x.ok?'✔ ':'☐ ')+x.t,s:x.ok?'다 했어요!':(x.b>1?x.a+'/'+x.b:'아직이에요')}))});
 }
 /* ---- 옷 꾸미기 (원목 옷장) ---- */
-const HATS=[['none','모자 없음',0],['straw','밀짚모자',0],['ribbon','큰 리본',800],['cap','야구모자',800],['band','머리띠',600],['fisher','낚시 모자',1000],['helmet','광부 헬멧',1200],['witch','마녀 모자',3000],['tiara','반짝 티아라',8000]];
+const HATS=[['none','모자 없음',0],['straw','밀짚모자',0],['ribbon','큰 리본',800],['skybow','하늘 큰 리본',1500],['cap','야구모자',800],['band','머리띠',600],['fisher','낚시 모자',1000],['helmet','광부 헬멧',1200],['witch','마녀 모자',3000],['tiara','반짝 티아라',8000]];
 const OUTFITS=[['','평상복'],['sailor','세일러 교복'],['blazer','블레이저 교복']];
 const PAL=['#f06a5a','#ff9ab8','#ffd23a','#7ac860','#5a9ad8','#9a78d8','#ffffff','#3a3a46','#c8925a'];
 const HAIRS=['#2a1e1a','#4a2c26','#7a4424','#c8823a','#f2d06a','#e8e4dc','#d86a8a','#7a9ad8','#9a6ac8'];
@@ -2504,7 +2518,7 @@ function openStyle(tab){
       {t:'머리 길이',s:'',btns:[['짧게',()=>set('long',false),!me.long,'plain'],['길게',()=>set('long',true),!!me.long,'plain']]},{t:'처음 모습으로',s:'고른 캐릭터 원래 모습으로 돌아가요',btns:[['되돌리기',()=>{S.style={};save();openStyle(tab);},false,'plain']]}];
   }else{tabs=[['acc','장식']];
     rows=ACCS.map(([id,n,p])=>{const have=!p||S.hatOwn['a_'+id]||base.acc===id,on=(me.acc||'')===id;return {t:n+(on?' · 하는 중':''),s:have?'가지고 있어요':won(p),btns:[[on?'하는 중':have?'하기':'사서 하기',()=>{if(!have){if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn['a_'+id]=1;refreshBar();}set('acc',id);},on||(!have&&S.money<p)]]};}).concat([palRow('accCol',PAL,'장식 색'),{t:'처음 모습으로',s:'',btns:[['되돌리기',()=>{S.style={};save();openStyle(tab);},false,'plain']]}]);}
-  sheet({title:'👗 옷 꾸미기',sub:'<img src="'+charImg(me)+'" alt="" style="width:64px;height:64px;vertical-align:middle;margin-right:6px">바꾸면 바로 입어요. 모자는 한 번 사면 계속 써요. · 가진 돈 '+won(S.money),tabs,tab,onTab:openStyle,rows});
+  sheet({title:'👗 옷 꾸미기',sub:'<img src="'+portrait(c=>drawChar(c,me,10,25,'down',null,true))+'" alt="앞" style="width:64px;height:64px;vertical-align:middle"><img src="'+portrait(c=>drawChar(c,me,10,25,'up',null,true))+'" alt="뒤" style="width:64px;height:64px;vertical-align:middle;margin-right:6px">앞·뒤 모습 · 바꾸면 바로 입어요. 모자는 한 번 사면 계속 써요. · 가진 돈 '+won(S.money),tabs,tab,onTab:openStyle,rows});
   $('modal').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.sw.split('|');set(k,v);});
 }
 /* ---- 업적 · 칭호 ---- */
@@ -2545,6 +2559,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:25,d:'12월 1일',t:'하늘 큰 리본',items:['🎀 새 모자 「하늘 큰 리본」 (1,500원, 원목 옷장) — 앞에선 머리 위 큰 리본, 뒤에선 허리까지 내려오는 긴 리본 꼬리','👗 옷장 미리보기에 앞모습 · 뒷모습이 같이 나와요']},
   {v:24,d:'11월 30일',t:'3차 점검 수정',items:['🔧 하린·도윤 평상복, 일부 동물 캐릭터 장식에서 화면이 멈추던 문제 고침','떡빵도 장식(리본 · 목도리 · 방울 · 없음)이 바뀌어요','캐릭터가 원래 가진 모자·장식은 공짜','도우미는 할 일이 없는 날엔 돈을 안 받아요','쉼터 벤치가 축제 부스와 겹치지 않게']},
   {v:23,d:'11월 30일',t:'김사장 한마디 · 돈 다시 맞춤',items:['📱 김사장이 하루 한 번쯤 내 상태를 보고 한마디 (50가지)','💰 지난번에 너무 깎은 수입을 다시 올렸어요: 작물 처음 값의 90% · 특가 1.4배 · 골고루 +8%/+15% · 오늘 할 일 250원 · 구경 손님 입장료 올림','🏙️ 서울 아파트: 계약금 60,000원 · 잔금 200,000원 · 시작 돈 1,000원']},
   {v:22,d:'11월 30일',t:'별똥별',items:['🌠 맑은 밤(9시 이후) 바깥에서 가끔 별똥별이 떨어져요 — 3초 안에 화면을 누르면 소원 선물 (하룻밤 한 번)']},
@@ -2873,7 +2888,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130143842';let verShown=false;
+const BUILD='20261130235818';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
