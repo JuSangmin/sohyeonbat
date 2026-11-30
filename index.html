@@ -1571,8 +1571,8 @@ function openBoard(){
     <div class="row"><img src="${icon(q.item)}" alt=""><div class="t"><b>${IT[q.item].n} ${q.n}개</b><span>가진 것 ${S.inv[q.item]||0}개 · 사례금 ${won(q.reward)} + 하트</span></div></div>
     ${q.done?'':`<p style="margin:6px 0;font-weight:700;color:${(q.due||S.day)<=S.day?'#d0452a':'#2f7a3a'}">⏳ 기한: ${reqLeft(q)}${q.days>1?' (총 '+q.days+'일짜리 부탁)':''}</p>`}
     <p class="sub">${q.done?'부탁은 들어줬어요. 내일 새 부탁이 올라와요.':'"'+IT[q.item].n+' '+q.n+'개만 구해 줄 수 있을까? '+(q.days>1?'급하진 않으니 천천히 해 줘. ':'')+'사례는 넉넉히 할게!"'}</p>
-    <div class="acts"><button class="btn plain" id="mNo">닫기</button>${q.done?'':`<button class="btn" id="mYes" ${ok?'':'disabled'}>건네주기</button>`}</div>`);
-  lastSheet='';$('mNo').onclick=closeModal;
+    <div class="acts"><button class="btn plain" id="mFund">🏘️ 마을 발전 기금</button><button class="btn plain" id="mNo">닫기</button>${q.done?'':`<button class="btn" id="mYes" ${ok?'':'disabled'}>건네주기</button>`}</div>`);
+  lastSheet='';$('mNo').onclick=closeModal;$('mFund').onclick=openFund;
   if(!q.done)$('mYes').onclick=()=>{if(!has(q.item,q.n))return;add(q.item,-q.n);S.money+=q.reward;S.rel[q.npc].pt=Math.min(1000,S.rel[q.npc].pt+60);q.done=true;S.stats.req=(S.stats.req||0)+1;sfx('coin');refreshBar();closeModal();toast(n.n+': "고마워! 정말 큰 도움이 됐어." 사례금 '+won(q.reward));};
 }
 function jarPlan(o,x,y,sel){
@@ -1629,6 +1629,33 @@ function fireworks(dt){
   if(fwT<=0){fwT=.5+Math.random()*.7;const x=(11+Math.random()*9)*T,y=(2.5+Math.random()*4)*T,col=['#ff6a8a','#ffd84a','#7ad8ff','#b88aff','#7af0a0','#ffffff'][rnd(6)];
     for(let k=0;k<30;k++){const a=k/30*TAU,sp=26+Math.random()*12;fw.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1.3,col});}sfx('boom');}
   for(let k=fw.length-1;k>=0;k--){const p=fw[k];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=14*dt;p.vx*=.985;p.vy*=.985;if(p.life<=0)fw.splice(k,1);}
+}
+/* ---- 마을 발전 기금: 큰돈을 내면 마을이 바뀐다 ---- */
+const FUND=[
+  {id:'flowers',n:'🌷 광장 꽃길',cost:15000,d:'광장 길가가 꽃밭으로 바뀌어요'},
+  {id:'benches',n:'🪑 쉼터 벤치',cost:12000,d:'광장에 쉬어 갈 벤치가 생겨요'},
+  {id:'lamps',n:'🏮 마을 가로등',cost:25000,d:'밤에도 마을 길이 환해져요'},
+  {id:'carousel',n:'🎠 꼬마 회전목마',cost:60000,d:'다온이가 제일 좋아할 놀이 기구'},
+  {id:'statue',n:'🗿 내 동상',cost:150000,d:'광장에 '+'내 모습 그대로의 동상이 서요. 전설의 농부!'}
+];
+function fundCount(){return FUND.filter(f=>S.fund&&S.fund[f.id]).length;}
+function openFund(){
+  S.fund=S.fund||{};
+  sheet({title:'🏘️ 마을 발전 기금',sub:'돈을 내면 마을이 바뀌어요. 하나 지을 때마다 마을 사람 모두와 조금 더 친해지고, 농장 구경 손님이 10%씩 늘어요. · 가진 돈 '+won(S.money),
+    rows:FUND.map(f=>S.fund[f.id]?{t:f.n+' · 완성!',s:f.d}:{t:f.n,s:won(f.cost)+' · '+f.d,btns:[['기부하기',()=>{if(S.money<f.cost){toast('돈이 '+won(f.cost-S.money)+' 모자라요.');return;}
+      S.money-=f.cost;S.fund[f.id]=S.day;NPCS.forEach(n=>{S.rel[n.id].pt=Math.min(1000,S.rel[n.id].pt+40);});sfx('yay');banner(f.n+' 완성!');toast('마을 사람들이 고마워해요! (모두 호감 +40)');refreshBar();save();openFund();},S.money<f.cost]]})});
+}
+function drawTownFund(c,L){
+  if(MAPID!=='town'||!S.fund)return;const F=S.fund,night=S.time>=18*60;
+  if(F.flowers)[[9,9],[10,9],[13,9],[14,9],[16,9],[19,9],[20,9],[9,11],[10,11],[13,11],[14,11],[20,11]].forEach(([x,y],k)=>L.push([y*T+2,()=>{const X=x*T,Y=y*T;for(let j=0;j<4;j++)flower(c,X+3+(j%2)*8+(k%3),Y+4+Math.floor(j/2)*7,['#ff8aa8','#ffd84a','#ffffff','#c0a8f6'][(j+k)%4]);}]));
+  if(F.benches)[[13,12],[20,12]].forEach(([x,y])=>L.push([y*T+16,()=>drawPlace(c,x*T,y*T,'p:bench',null)]));
+  if(F.lamps)[[11,9],[19,9],[11,12],[22,9],[8,9]].forEach(([x,y])=>L.push([y*T+16,()=>{drawPlace(c,x*T,y*T,'p:glamp',null);if(night)C(c,x*T+8,y*T,10,'rgba(255,236,150,.22)');}]));
+  if(F.carousel){const X=23*T,Y=10*T;L.push([Y+14,()=>{const t=nowMs/900;E(c,X+8,Y+14,14,3,'rgba(40,20,0,.18)');E(c,X+8,Y+12,13,3.6,'#f8e0b0','#c8a070');RR(c,X+7,Y-14,2,26,.8,'#ffd23a');
+    for(let k=0;k<4;k++){const a=t+k*Math.PI/2,px=X+8+Math.cos(a)*10,py=Y+6+Math.sin(a)*2.6,up=Math.sin(t*3+k)*1.5;LN(c,px,Y-10,px,py+up,'#e8d8a0',.5);E(c,px,py+up,3.2,2,['#ffffff','#f8a0c4','#a8d8f8','#ffe080'][k],'#b89070');C(c,px+2.4,py+up-1.6,1.3,['#ffffff','#f8a0c4','#a8d8f8','#ffe080'][k]);}
+    PG(c,[X-6,Y-10,X+8,Y-18,X+22,Y-10],'#ef5a6a',true);for(let k=0;k<4;k++)PG(c,[X-6+k*7,Y-10,X-2.5+k*7,Y-6.5,X+1+k*7,Y-10],k%2?'#ffffff':'#ffd23a');C(c,X+8,Y-19,1.6,'#ffd23a',true);}]);}
+  if(F.statue){const X=14*T,Y=13*T;L.push([Y+16,()=>{RR(c,X+1,Y+8,14,8,1.6,'#b8b4ac','#7a766e');RR(c,X,Y+6,16,3,1,'#cfcac2','#8e8a82');txt(c,'전설의 농부',X+8,Y+12.6,2.6,'#5a5650');
+    const ch=CHARS.find(k=>k.id===S.char)||CHARS[0];c.save();try{c.filter='grayscale(1) sepia(.5) brightness(1.1)';}catch(e){}drawChar(c,ch,X+8,Y+6,'down',null);c.restore();
+    const tw=(Math.sin(nowMs/500)+1)/2;c.globalAlpha=tw;C(c,X+14,Y-10,1,'#fffbe0');c.globalAlpha=1;}]);}
 }
 function drawFestDecor(c){
   const f=festToday();if(!f||MAPID!=='town')return;
@@ -2285,7 +2312,8 @@ function decorScore(){
 function tourism(){
   const pts=decorScore();if(pts<15)return {pts,n:0,money:0};
   const rain=S.rain?.5:1,n=Math.max(1,Math.round(Math.min(40,pts/10)*rain*(.8+Math.random()*.4)));
-  return {pts,n,money:Math.round(pts*1.2*rain*(.85+Math.random()*.3))};
+  const fb=1+.1*fundCount();
+  return {pts,n,money:Math.round(pts*1.2*fb*rain*(.85+Math.random()*.3))};
 }
 /* ---- 판 물건 기록 · 되사기 ---- */
 const SOLD_DAYS=7;
@@ -2367,6 +2395,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:18,d:'11월 30일',t:'마을 발전 기금',items:['🏘️ 마을 게시판 → 마을 발전 기금: 꽃길 · 벤치 · 가로등 · 회전목마 · 내 동상(150,000원)','지을 때마다 마을 사람 모두 호감 +40, 구경 손님 입장료 +10%']},
   {v:17,d:'11월 30일',t:'가격 균형',items:['⚖️ 돈이 너무 빨리 모여서 균형을 맞췄어요','작물·가공품·요리 판매가 약 20% 내림 · 특가 1.3배 · 골고루 보너스 +5%/+10% · 오늘 할 일 150원 · 구경 손님 입장료 절반쯤 · 업적·도감 상금 줄임','집 늘리기·땅·축사·동물·도구 강화·도우미·반려동물 값 올림, 가구·마당 장식 1.5배','🏙️ 서울 아파트: 계약금 80,000원 · 잔금 300,000원','🔧 점검 수정: 이름에 특수문자 막기, 새 버전 창 반복 안 뜨게, 편지 바깥 누르면 빨리 넘기기, 출하 할 일 꺼내도 유지, 새 게임 투명도, 사진 모드 중 알림 미루기']},
   {v:16,d:'11월 30일',t:'돈 쓸 곳',items:['🏠 집 4단계(30,000원) · 5단계(80,000원) — 방이 훨씬 넓어지고 겉모습도 커져요','🧑‍🌾 도우미 고용 (만물상 → 도우미): 물 주기 · 동물 돌보기 · 수확을 매일 대신','✨ 고급 가구: 그랜드 피아노 · 대형 수족관 · 황금 침대 · 샹들리에','✨ 고급 마당: 정원 분수 · 황금 곰 동상 (50,000원)']},
   {v:15,d:'11월 30일',t:'계절 분위기',items:['🌸 봄엔 벚꽃잎, 🍂 가을엔 낙엽이 바깥에서 흩날려요 (비 오는 날은 쉬어요)']},
@@ -2685,7 +2714,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130142009';let verShown=false;
+const BUILD='20261130142232';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -2978,6 +3007,7 @@ function render(){
   const showNpc=MAPID==='town'&&npcOut();
   if(showNpc)NPCS.forEach(n=>{const s=NST[n.id];L.push([s.y,()=>drawChar(c,n.look,s.x,s.y,s.dir,s.mv?s.anim*10:null)]);});
   L.push([S.py,()=>drawPlayerAt(c)]);
+  drawTownFund(c,L);
   L.sort((a,b)=>a[0]-b[0]);
   L.push([1e9,()=>drawFestDecor(c)]);
   if(M.wild)L.push([1e9+1,()=>drawWildFx(c,se)]);
