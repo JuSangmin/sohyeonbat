@@ -423,6 +423,9 @@ const NPCS=[
       ["언니 오빠 농장이 마을에서 제일 예뻐요.","나중에 같이 별 보러 가요!","선물 고마워요. 저 이거 아껴 먹을래요.","저도 텃밭 하나 만들었어요! 따라 했어요.","오늘 일기에 농장 얘기 썼어요.","서울 가셔도 저 잊으면 안 돼요!","제 비밀 노트에 언니 오빠 칸 있어요. 헤헤."]]}
 ];
 const NPC=Object.fromEntries(NPCS.map(n=>[n.id,n]));
+// 생일 [계절, 날] — 축제 날은 피했다
+const BDAY={bongsun:[0,9],eunbi:[1,5],dolsoe:[2,22],bada:[3,15],daon:[0,21],haram:[1,26],seoa:[2,8]};
+const isBday=id=>S&&BDAY[id]&&seasonOf(S.day)===BDAY[id][0]&&domOf(S.day)===BDAY[id][1];
 // 새 구역 물건 취향
 [['bongsun','like','lavender'],['eunbi','like','sunflower'],['dolsoe','like','pinecone'],['bada','love','rainbow'],['bada','like','yamame'],
  ['daon','love','clover'],['daon','like','pebble'],['haram','like','pebble'],['haram','love','c:songi'],['seoa','love','c:lavtea'],['seoa','like','snowflower']]
@@ -544,6 +547,7 @@ function genMine(f){
       if(v<.02+f*.002) ore='amethyst'; else if(f>=10&&v<.13) ore='gold'; else if(f>=5&&v<.27) ore='iron'; else if(v<.42) ore='copper';
       obj[i]={k:'rock',ore,hp:f<5?1:f<10?2:3,col:Math.floor(r()*3)}; n++;}
   }
+  if(f%5===0||r()<.3){for(let t=0;t<60;t++){const x=1+Math.floor(r()*(W-2)),y=2+Math.floor(r()*(H-3)),i=I(x,y);if(g[i]===7&&!obj[i]&&!(x<=3&&y<=4)){obj[i]={k:'chest'};break;}}}
   return {g,obj,total:n,ladder:false,floor:f};
 }
 function houseDims(){return HOUSE_LV[S.house.lvl-1];}
@@ -578,7 +582,7 @@ function solid(x,y){
   if(!inMap(x,y)) return true;
   if(SOLIDG[M.g[I(x,y)]]) return true;
   if(structAt(x,y)) return true;
-  const o=M.obj[I(x,y)]; if(o&&(o.k==='tree'||o.k==='stone'||o.k==='rock'||(o.k==='place'&&!WALK_PLACE[o.id]))) return true;
+  const o=M.obj[I(x,y)]; if(o&&(o.k==='tree'||o.k==='stone'||o.k==='rock'||o.k==='chest'||o.k==='chestOpen'||(o.k==='place'&&!WALK_PLACE[o.id]))) return true;
   const f=furnAt(x,y); if(f&&!FURN[f.id].flat) return true;
   return false;
 }
@@ -611,11 +615,42 @@ function load(){
     if(S.map==='mine'){S.map='town';S.px=15*T+8;S.py=3*T+13;}
     for(let x=0;x<=2;x++){const i=7*32+x;S.farm.g[i]=1;delete S.farm.obj[i];delete S.farm.crop[i];} // 숲 가는 길 (예전 저장)
     wildFix();
+    if(!S.dex){S.dex={};Object.keys(S.inv).forEach(k=>dexMark(k,true));Object.keys(S.ship||{}).forEach(k=>dexMark(k,true));}
     MAPID=S.map; M=buildMap(MAPID); return true;
   }catch(e){return false;}
 }
 function save(){ if(!S) return; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
-const add=(k,n)=>{S.inv[k]=(S.inv[k]||0)+n; if(S.inv[k]<=0) delete S.inv[k];};
+const add=(k,n)=>{S.inv[k]=(S.inv[k]||0)+n; if(S.inv[k]<=0) delete S.inv[k]; if(n>0)dexMark(k);};
+/* ---- 도감: 처음 얻은 것을 적어 두고, 한 갈래를 다 채우면 상을 준다 ---- */
+const DEX_CATS=[['작물','작물',2000],['채집','채집',2500],['낚시','물고기',3000],['광물','광물',1500],['목축','목축',1000],['요리','요리',5000]];
+const dexList=cat=>Object.values(IT).filter(it=>it.cat===cat).map(it=>it.id);
+function dexMark(k,quiet){
+  const it=IT[k];if(!S||!it||!DEX_CATS.some(c=>c[0]===it.cat))return;
+  S.dex=S.dex||{};if(S.dex[k])return;S.dex[k]=S.day;
+  if(quiet)return;
+  const cat=DEX_CATS.find(c=>c[0]===it.cat),all=dexList(it.cat),got=all.filter(x=>S.dex[x]).length;
+  setTimeout(()=>toast('📖 도감에 새로 적었어요: '+it.n+' ('+cat[1]+' '+got+'/'+all.length+')'+(got===all.length?' · 다 모았어요! 도감에서 상을 받으세요':'')),600);
+}
+function dexHint(k){
+  const it=IT[k];
+  if(CROPS[k])return '만물상 씨앗 · '+CROPS[k].s.map(s=>SEASON[s]).join('·');
+  if(FISHES[k]){const w=[];for(const [wn,lab] of [['pond','연못'],['river','마을 강'],['falls','무지개 폭포']]){const f=WATERS[wn].find(f=>f[0]===k);if(f)w.push(lab+'('+f[2].map(s=>SEASON[s]).join('·')+')');}return w.join(' · ');}
+  if(it.cat==='채집'){const w=[];FORAGE.forEach((l,s)=>{if(l.includes(k))w.push('농장·마을 '+SEASON[s]);});for(const id in WILD_FORAGE)WILD_FORAGE[id].forEach((l,s)=>{if(l.includes(k))w.push(WILD[id].n+' '+SEASON[s]);});if(k==='shell')w.push('마을 강가 모래밭');if(k==='pebble')w.push('폭포 돌 깨기');return [...new Set(w)].slice(0,3).join(' · ')||'어딘가에…';}
+  if(it.cat==='광물')return k==='copper'?'광산 1층부터':k==='iron'?'광산 5층부터':k==='gold'?'광산 10층부터':'광산 깊은 곳 (드물게)';
+  if(it.cat==='목축')return k==='egg'?'닭':k==='milk'?'소':'양';
+  if(it.cat==='요리'){const r=COOK.find(r=>r.id===k);return r?'부엌 · '+needText(r.need):'';}
+  return '';
+}
+function openDex(tab){
+  S.dex=S.dex||{};S.dexDone=S.dexDone||{};tab=tab||DEX_CATS[0][0];
+  const total=DEX_CATS.reduce((a,c)=>a+dexList(c[0]).length,0),have=DEX_CATS.reduce((a,c)=>a+dexList(c[0]).filter(x=>S.dex[x]).length,0);
+  const cat=DEX_CATS.find(c=>c[0]===tab),all=dexList(tab),got=all.filter(x=>S.dex[x]).length;
+  const rows=all.map(k=>S.dex[k]?{ico:k,t:IT[k].n,s:'팔면 '+won(IT[k].sell)+' · '+dexHint(k)}:{t:'<span style="color:#a89a88">？？？</span>',s:'힌트: '+dexHint(k)});
+  const done=got===all.length,claimed=S.dexDone[tab];
+  const head={t:`${cat[1]} ${got}/${all.length}`+(claimed?' · 상 받음 ✔':''),s:done?(claimed?'다 모았어요!':'다 모았어요! 상을 받으세요'):'다 모으면 '+won(cat[2]),
+    btns:done&&!claimed?[['상 받기 '+won(cat[2]),()=>{S.dexDone[tab]=1;S.money+=cat[2];sfx('yay');refreshBar();toast('📖 '+cat[1]+' 도감 완성 상 '+won(cat[2])+'!');openDex(tab);}]]:[]};
+  sheet({title:'도감',sub:`모은 것 ${have}/${total} · 처음 손에 넣으면 저절로 적혀요.`,tabs:DEX_CATS.map(c=>[c[0],c[1]+(S.dexDone[c[0]]?'✔':'')]),tab,onTab:openDex,rows:[head].concat(rows)});
+}
 const has=(k,n)=>(S.inv[k]||0)>=n;
 const fishOwned=()=>Object.keys(S.inv).filter(k=>IT[k]&&IT[k].fish);
 function needOk(need){return Object.entries(need).every(([k,n])=>k==='any:fish'?fishOwned().reduce((a,f)=>a+S.inv[f],0)>=n:has(k,n));}
@@ -1168,6 +1203,11 @@ function drawObj(c,o,i,x,y,se){
   else if(o.k==='pick'){const bob=Math.sin(nowMs/300+i)*.8;E(c,X+8,Y+13.6,4,1.2,'rgba(40,20,0,.16)');c.save();c.translate(X+2.4,Y+.6+bob);c.scale(.7,.7);drawIcon(c,o.item);c.restore();}
   else if(o.k==='ladder'){E(c,X+8,Y+9,6.4,5,'#1a120c');RR(c,X+3,Y,2,13,.8,'#a8744a',true);RR(c,X+11,Y,2,13,.8,'#a8744a',true);for(let k=1;k<13;k+=4)RR(c,X+3.4,Y+k,9.2,1.6,.6,'#c08a58');}
   else if(o.k==='place')drawPlace(c,X,Y,o.id,[x,y]);
+  else if(o.k==='chest'||o.k==='chestOpen'){const op=o.k==='chestOpen';E(c,X+8,Y+14.6,6.6,1.6,'rgba(0,0,0,.25)');
+    RR(c,X+1.6,Y+6,12.8,8.6,1.6,'#b87a3a','#7a4a20');R(c,'#e8b040',X+1.6,Y+9,12.8,1.4);
+    if(op){PG(c,[X+1.6,Y+6,X+14.4,Y+6,X+13,Y+1,X+3,Y+1],'#9a6430',true);E(c,X+8,Y+7,5,1.4,'#3a2410');}
+    else{RR(c,X+1.2,Y+2.4,13.6,5,2.6,'#c88a46','#7a4a20');R(c,'#e8b040',X+1.2,Y+5.6,13.6,1.2);RR(c,X+6.6,Y+5,2.8,3.4,.6,'#ffd23a','#a87818');
+      const tw=(Math.sin(nowMs/300+i)+1)/2;c.globalAlpha=tw;C(c,X+13,Y+2,.9,'#fff8c0');C(c,X+3,Y+4,.6,'#fff8c0');c.globalAlpha=1;}}
 }
 
 /* =================== 입자·글자 =================== */
@@ -1472,6 +1512,7 @@ function plan(qx,qy){
   if(o&&o.k==='place'&&o.id==='p:jar'){const jp=jarPlan(o,x,y,sel);if(jp)return jp;}
   if(o&&o.k==='pick') return {l:'줍기',f:()=>{add(o.item,1);delete M.obj[i];burst(x,y,'#fff8c0',5);sfx('pick');pop(x,y,IT[o.item].n+' +1');refreshBar();},hot:1};
   if(o&&o.k==='ladder') return {l:'아래층으로',f:descend,hot:1};
+  if(o&&o.k==='chest') return {l:'보물상자 열기',f:()=>openChest(i,x,y),hot:1};
   if(cr&&!cr.dead&&cr.g>=CROPS[cr.id].d) return {l:'거두기',f:()=>harvest(i,x,y),hot:1};
   if(cr&&cr.dead&&it&&it.tool) return {l:'치우기',f:()=>work('scythe',()=>{delete M.crop[i];burst(x,y,'#9a7a4a');})};
   if(sel==='t:hoe'&&g===0&&!o&&MAPID==='farm') return {l:tlv('hoe')?'땅 갈기 ×'+(1+tlv('hoe')):'땅 갈기',f:()=>work('hoe',()=>{
@@ -1631,6 +1672,18 @@ function enterMine(){
     sheet({title:'광산 승강기',sub:'어느 층부터 내려갈까요? 지금까지 '+S.mineMax+'층까지 갔어요.',rows:opts.map(f=>({ico:f<5?'copper':f<10?'iron':'gold',t:f+'층',s:f<5?'구리 광석, 돌':f<10?'철 광석이 나와요':'금 광석이 나와요',btns:[['내려가기',()=>{closeModal();go(f);}]]}))});
   } else go(1);
 }
+function openChest(i,x,y){
+  const f=MINE?MINE.floor:1,got=[];
+  const money=40+f*25+rnd(60+f*10);S.money+=money;got.push(won(money));
+  const pool=[['copper',3+rnd(4)],['stone',5+rnd(6)]];
+  if(f>=5)pool.push(['iron',2+rnd(3)]);if(f>=10)pool.push(['gold',1+rnd(2)]);
+  pool.push(['c:bibim',1],['c:jeon',1],['scroll:town',1]);
+  for(let k=0;k<2;k++){const [it,n]=pool[rnd(pool.length)];add(it,n);got.push(IT[it].n+' '+n);}
+  if(Math.random()<.12+f*.004){add('amethyst',1);got.push('자수정!');}
+  if(f%5===0&&Math.random()<.4){const deco=YARD[rnd(YARD.length)][0];add(deco,1);got.push(IT[deco].n+'(장식)');}
+  M.obj[i]={k:'chestOpen'};burst(x,y,'#ffd23a',14);sfx('yay');refreshBar();
+  toast('보물상자에서 '+got.join(', ')+'을(를) 찾았어요!');
+}
 function descend(){
   const f=MINE.floor+1;S.mineFloor=f;S.mineMax=Math.max(S.mineMax,f);MINE=genMine(f);goMap('mine',2,3,'down');banner('반짝 광산 '+f+'층'+(f%5===0?' · 승강기가 생겼어요':''));
 }
@@ -1676,6 +1729,7 @@ function talk(n){
   // 지금 단계 말 + 그 아래 단계 말 조금 + 계절·날씨 말 — 방금 한 말은 다시 안 한다
   const pool=lines.concat(tier>0?n.lines[tier-1].slice(0,3):[],SEASON_TALK[seasonOf(S.day)],S.rain?RAIN_TALK:[]);
   let text;do{text=pool[rnd(pool.length)];}while(pool.length>1&&text===r.last);r.last=text;
+  if(isBday(n.id))text=['오늘 내 생일인 거 알아? 헤헤.','생일이라 그런지 기분이 좋아!','오늘 내 생일이야! …선물은 없어도 돼. 진짜로. 아마도.'][rnd(3)];
   if(h>=3&&!r.got){r.got=true;const [k,q]=n.gift;add(k,q);refreshBar();add2=`<p class="sub">${n.n}에게서 ${IT[k].n} ${q}개를 받았어요.</p>`;text='늘 고마워서 준비했어. 받아 줘!';}
   if(!npcOut()) text='벌써 밤이네. 이만 들어가 봐야겠어.';
   dialog(n,text,add2+`<div class="acts" style="margin-top:6px;justify-content:flex-start"><button class="btn plain" id="mBonk" style="font-size:13px;padding:6px 12px">🔨 뿅망치로 콩!</button></div>`);
@@ -1684,10 +1738,11 @@ function talk(n){
 function gift(n,k){
   const r=S.rel[n.id];
   const taste=n.love.includes(k)?'love':n.like.includes(k)?'like':n.hate.includes(k)?'hate':'normal';
-  const pts={love:80,like:45,normal:20,hate:-30}[taste];
+  const bd=isBday(n.id),pts={love:80,like:45,normal:20,hate:-30}[taste]*(bd?(taste==='hate'?2:3):1);
   add(k,-1);refreshBar();r.gifted=true;r.talked=true;r.pt=Math.max(0,Math.min(1000,r.pt+pts));r.known[k]=taste;
   const name=IT[k].n;
   let say={love:`우와! ${name}! 내가 제일 좋아하는 거야. 정말 고마워!`,like:`${name}이구나. 고마워, 잘 쓸게.`,normal:`${name}? 고마워.`,hate:`음… ${name}은 별로야. 마음만 받을게.`}[taste];
+  if(bd)say={love:`내 생일 기억해 줬구나!! 게다가 ${name}!! 평생 잊지 않을게!`,like:`생일 선물이야? ${name}… 너무 고마워!`,normal:`생일 선물이구나! 마음이 따뜻해져. 고마워!`,hate:`생일인데 ${name}…? 하하… 마음만 받을게…`}[taste];
   if(r.mad&&taste!=='hate'){r.mad=false;say='…'+name+'? 흥, 이번만 봐줄게. 다음엔 때리지 마!';}
   if(NST[n.id])burst(Math.floor(NST[n.id].x/T),Math.floor((NST[n.id].y-8)/T),taste==='hate'?'#9a9a9a':'#ef5a7a',taste==='love'?8:4,true);
   dialog(n,say);
@@ -1696,7 +1751,7 @@ function openPeople(){
   sheet({title:'마을 사람들',sub:'하루에 한 번 말을 걸고, 한 번 선물할 수 있어요. 하트 3개가 되면 답례를 받아요. 아직 말 안 건 사람 머리 위엔 말풍선이 떠요.',
     rows:NPCS.map(n=>{const r=S.rel[n.id],kn=Object.entries(r.known);
       const lv=kn.filter(([,t])=>t==='love').map(([k])=>IT[k].n),lk=kn.filter(([,t])=>t==='like').map(([k])=>IT[k].n),ht=kn.filter(([,t])=>t==='hate').map(([k])=>IT[k].n);
-      return {img:npcPortrait(n),t:n.n+' · '+n.role,s:heartsHTML(hearts(n.id))+'<br>'+(lv.length?'좋아함: '+lv.join(', ')+' ':'')+(lk.length?'괜찮음: '+lk.join(', ')+' ':'')+(ht.length?'싫어함: '+ht.join(', '):'')+(kn.length?'':'아직 취향을 몰라요')+(r.talked?' · 오늘 대화함':'')+(r.gifted?' · 오늘 선물함':'')};})});
+      return {img:npcPortrait(n),t:n.n+' · '+n.role+(isBday(n.id)?' 🎂 오늘 생일!':''),s:heartsHTML(hearts(n.id))+'<br>생일: '+SEASON[BDAY[n.id][0]]+' '+BDAY[n.id][1]+'일<br>'+(lv.length?'좋아함: '+lv.join(', ')+' ':'')+(lk.length?'괜찮음: '+lk.join(', ')+' ':'')+(ht.length?'싫어함: '+ht.join(', '):'')+(kn.length?'':'아직 취향을 몰라요')+(r.talked?' · 오늘 대화함':'')+(r.gifted?' · 오늘 선물함':'')};})});
 }
 
 /* =================== 이야기 (서울 아파트 대작전) =================== */
@@ -1860,6 +1915,7 @@ function endDay(passed){
       else if(S.animals.length&&!(S.feed>0))notes.push(['hay','여물통이 비었어요. 건초를 넣어 주세요.']);
       {const nf=FEST[seasonOf(S.day+1)];if(nf&&domOf(S.day+1)===nf.d)notes.push(['p:lantern','내일은 '+nf.n+'! 마을 광장에서 열려요.']);}
       if(ft)notes.push(['p:lantern','오늘은 '+ft.n+'! 마을 광장에서 오전 9시~밤 10시.']);
+      NPCS.forEach(n=>{if(isBday(n.id))notes.push(['c:pudding','오늘은 '+n.n+'의 생일이에요! 선물을 주면 호감이 세 배로 올라요.']);});
       if(petGift)notes.push(['a:'+S.pet.type,S.pet.name+'가 밤새 '+IT[petGift].n+'을(를) 물어 와서 집 앞에 뒀어요.']);
       if(!S.apt&&Math.random()<.35)notes.push(['agent',NEWS[rnd(NEWS.length)]]);
       if(notes.length)setTimeout(()=>{if(!busy())morningNews(notes);else{const w=setInterval(()=>{if(!busy()){clearInterval(w);morningNews(notes);}},400);}},1400);};
@@ -2111,14 +2167,14 @@ let resetArm=0;
 function openMenu(){
   const ch=CHARS.find(c=>c.id===S.char),st=S.stats;
   modal(`<div class="dlg"><img src="${charImg(ch)}" alt=""><div class="t"><b>${esc(S.name)}</b><span class="sub">${S.apt?'서울 아파트 보유자(반지상) · ':''}${ch.d} · ${yearOf(S.day)}년차 ${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일</span><span class="sub">가진 돈 ${won(S.money)} · 광산 ${S.mineMax}층 · 동물 ${S.animals.length}마리</span><span class="sub">거둔 작물 ${st.harvest} · 낚은 물고기 ${st.fish} · 캔 광석 ${st.ore} · 만든 요리 ${st.cook}</span></div></div>
-    <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'소리 켜기':'소리 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
+    <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'소리 켜기':'소리 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
     <label class="field">위쪽 창 바탕 진하기 <span id="hudV">${S.hudA==null?100:S.hudA}%</span><input type="range" id="hudR" min="0" max="100" step="10" value="${S.hudA==null?100:S.hudA}" style="padding:0;accent-color:#6cbf4a"></label>
     <p class="sub">진행은 이 기기 브라우저에 저장돼요. 잠잘 때와 화면을 떠날 때, 그리고 20초마다 저장해요.</p>
     <div class="acts"><button class="btn warn" id="mReset">처음부터</button><button class="btn" id="mClose">계속하기</button></div>`);
   lastSheet='';
   $('m8').onclick=()=>{S.zoom=((S.zoom==null?1:S.zoom)+1)%3;resize();save();$('m8').textContent='화면: '+ZNAME[S.zoom];};
   $('hudR').oninput=e=>{S.hudA=+e.target.value;$('hudV').textContent=S.hudA+'%';applyHud();};$('hudR').onchange=save;
-  $('m6').onclick=openSaveCode;$('m7').onclick=()=>{S.sound=S.sound===false;save();$('m7').textContent=S.sound?'소리 끄기':'소리 켜기';if(S.sound)sfx('pick');};$('m0').onclick=openQuests;$('m1').onclick=openPeople;$('m2').onclick=openBag;$('m3').onclick=openCraft;$('m4').onclick=()=>openChars(false);$('m5').onclick=openHelp;$('mClose').onclick=closeModal;
+  $('m6').onclick=openSaveCode;$('m7').onclick=()=>{S.sound=S.sound===false;save();$('m7').textContent=S.sound?'소리 끄기':'소리 켜기';if(S.sound)sfx('pick');};$('m0').onclick=openQuests;$('m1').onclick=openPeople;$('m9').onclick=()=>openDex();$('m2').onclick=openBag;$('m3').onclick=openCraft;$('m4').onclick=()=>openChars(false);$('m5').onclick=openHelp;$('mClose').onclick=closeModal;
   $('mReset').onclick=()=>{if(nowMs-resetArm<4000){try{localStorage.removeItem(KEY);}catch(e){}S=null;M=null;closeModal();openChars(true);return;}resetArm=nowMs;$('mReset').textContent='한 번 더 누르면 지워져요';};
 }
 let swallowUntil=0;
@@ -2407,6 +2463,7 @@ function render(){
     if(S.rel[n.id].mad){const sh=s.flee>0?Math.sin(nowMs/40)*1.2:0,mx=s.x+6+sh,my=s.y-31+bob;
       for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;LN(c,mx+Math.cos(a)*1.2,my+Math.sin(a)*1.2,mx+Math.cos(a)*3.4,my+Math.sin(a)*3.4,'#e8402a',1.3);}
       if(s.flee>0)for(let k=0;k<3;k++){const a=nowMs/200+k*2.1;txt(c,'★',s.x+Math.cos(a)*6,s.y-24+Math.sin(a)*2,3.6,'#ffd23a');}}
+    if(isBday(n.id)){const cx=s.x-7,cy=s.y-30+bob;RR(c,cx-3.4,cy,6.8,3.6,1,'#fbe8d0','#c8a070');RR(c,cx-3.4,cy-.4,6.8,1.4,.6,'#f8a0c4');LN(c,cx,cy-.4,cx,cy-3,'#7ab0f0',.8);E(c,cx,cy-3.8,.7,1.1,'#ffd23a');}
     if(near)tag(c,n.n,s.x,s.y-27,4.4);
     else if(!S.rel[n.id].talked&&!S.rel[n.id].mad){RR(c,s.x-3.6,s.y-33+bob,7.2,5.6,2.6,'#ffffff','#b8925e');PG(c,[s.x-1,s.y-27.6+bob,s.x+1.4,s.y-27.6+bob,s.x,s.y-25.6+bob],'#ffffff');for(let k=-1;k<=1;k++)C(c,s.x+k*1.8,s.y-30.2+bob,.55,'#8a6a48');}});
   parts.forEach(p=>{if(p.heart)heart(c,p.x,p.y,1.4,p.col);else C(c,p.x,p.y,p.r,p.col);});
