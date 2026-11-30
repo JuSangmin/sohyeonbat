@@ -49,6 +49,7 @@ body.hudclear #clock,body.hudclear #topL .panel{text-shadow:0 0 3px #fff,0 0 3px
 #topL #questTag{font-size:13px;padding:5px 10px;max-width:min(calc(100vw - 196px),240px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(255,251,234,var(--hudA,1))}
 /* 아래 안내문·가운데 알림도 위쪽 창 진하기를 따른다 */
 #toast,#banner{background:rgba(255,246,226,var(--hudA,1))!important;border-color:rgba(138,90,50,var(--hudA,1))!important;box-shadow:0 3px 0 rgba(94,60,34,var(--hudA,1)),0 6px 14px rgba(60,30,10,calc(.18*var(--hudA,1)))!important}
+body.hudclear #abtn{text-shadow:0 0 3px rgba(40,30,10,.9),0 0 6px rgba(40,30,10,.8)}
 body.hudclear #toast,body.hudclear #banner{text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}
 #loc{color:#fffaf0;font-size:15px;text-shadow:0 1px 0 #5e3c22,0 0 6px rgba(0,0,0,.55);pointer-events:none}
 #clock{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:max(10px, calc(env(safe-area-inset-right,0px) + 8px));
@@ -70,10 +71,10 @@ body.hudclear #toast,body.hudclear #banner{text-shadow:0 0 3px #fff,0 0 3px #fff
 .cnt{position:absolute;right:4px;bottom:1px;font-size:13px;color:#fff;text-shadow:0 0 2px #4a2e14,0 0 2px #4a2e14,0 0 2px #4a2e14;font-variant-numeric:tabular-nums}
 
 #abtn{position:fixed;right:max(16px, calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 86px);
-  width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fdc6a,#5fb33e);border:3px solid #fff;box-shadow:0 4px 0 #3f8a2e,0 8px 18px rgba(0,0,0,.25);color:#fff;
+  width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(143,220,106,calc(.22 + .78*var(--hudA,1))),rgba(95,179,62,calc(.22 + .78*var(--hudA,1))));border:3px solid rgba(255,255,255,calc(.22 + .78*var(--hudA,1)));box-shadow:0 4px 0 rgba(63,138,46,calc(.22 + .78*var(--hudA,1))),0 8px 18px rgba(0,0,0,calc(.25*var(--hudA,1)));color:#fff;
   font-size:16px;line-height:1.1;display:grid;place-items:center;text-align:center;padding:6px;text-shadow:0 1px 2px rgba(30,70,20,.7);touch-action:none}
-#abtn.idle{background:radial-gradient(circle at 35% 30%,#d8c8a4,#b4a07a);box-shadow:0 4px 0 #8a7650,0 8px 18px rgba(0,0,0,.2);text-shadow:0 1px 2px rgba(70,50,20,.6)}
-#abtn.hot{background:radial-gradient(circle at 35% 30%,#ffb35c,#ef7d2a);box-shadow:0 4px 0 #b8541a,0 8px 18px rgba(0,0,0,.25)}
+#abtn.idle{background:radial-gradient(circle at 35% 30%,rgba(216,200,164,calc(.22 + .78*var(--hudA,1))),rgba(180,160,122,calc(.22 + .78*var(--hudA,1))));box-shadow:0 4px 0 rgba(138,118,80,calc(.22 + .78*var(--hudA,1))),0 8px 18px rgba(0,0,0,.2);text-shadow:0 1px 2px rgba(70,50,20,.6)}
+#abtn.hot{background:radial-gradient(circle at 35% 30%,rgba(255,179,92,calc(.22 + .78*var(--hudA,1))),rgba(239,125,42,calc(.22 + .78*var(--hudA,1))));box-shadow:0 4px 0 rgba(184,84,26,calc(.22 + .78*var(--hudA,1))),0 8px 18px rgba(0,0,0,.25)}
 #abtn:active{transform:translateY(3px)}
 
 #joy{position:fixed;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:50%;background:rgba(255,250,236,.22);border:3px solid rgba(255,250,236,.6);pointer-events:none;opacity:.6}
@@ -2395,6 +2396,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:19,d:'11월 30일',t:'행동 버튼 투명도',items:['오른쪽 아래 행동 버튼도 "위쪽 창 바탕 진하기"를 따라요']},
   {v:18,d:'11월 30일',t:'마을 발전 기금',items:['🏘️ 마을 게시판 → 마을 발전 기금: 꽃길 · 벤치 · 가로등 · 회전목마 · 내 동상(150,000원)','지을 때마다 마을 사람 모두 호감 +40, 구경 손님 입장료 +10%']},
   {v:17,d:'11월 30일',t:'가격 균형',items:['⚖️ 돈이 너무 빨리 모여서 균형을 맞췄어요','작물·가공품·요리 판매가 약 20% 내림 · 특가 1.3배 · 골고루 보너스 +5%/+10% · 오늘 할 일 150원 · 구경 손님 입장료 절반쯤 · 업적·도감 상금 줄임','집 늘리기·땅·축사·동물·도구 강화·도우미·반려동물 값 올림, 가구·마당 장식 1.5배','🏙️ 서울 아파트: 계약금 80,000원 · 잔금 300,000원','🔧 점검 수정: 이름에 특수문자 막기, 새 버전 창 반복 안 뜨게, 편지 바깥 누르면 빨리 넘기기, 출하 할 일 꺼내도 유지, 새 게임 투명도, 사진 모드 중 알림 미루기']},
   {v:16,d:'11월 30일',t:'돈 쓸 곳',items:['🏠 집 4단계(30,000원) · 5단계(80,000원) — 방이 훨씬 넓어지고 겉모습도 커져요','🧑‍🌾 도우미 고용 (만물상 → 도우미): 물 주기 · 동물 돌보기 · 수확을 매일 대신','✨ 고급 가구: 그랜드 피아노 · 대형 수족관 · 황금 침대 · 샹들리에','✨ 고급 마당: 정원 분수 · 황금 곰 동상 (50,000원)']},
@@ -2714,7 +2716,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130142232';let verShown=false;
+const BUILD='20261130142430';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
