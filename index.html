@@ -329,6 +329,26 @@ const CRAFT=[
   {id:'p:jar',n:'발효 항아리',need:{stone:12,wood:6},make:1,desc:'작물·우유·달걀·양털을 넣으면 다음 날 비싼 가공품이 돼요.'}
 ];
 CRAFT.forEach(r=>def(r.id,r.n,1,{cat:'만든 것',place:true}));
+// 목공소에서 사는 마당 장식
+const YARD=[
+  ['p:mat','현관 매트',300,'집 문 앞에 깔아요. 밟고 지나갈 수 있어요.'],
+  ['p:tulips','튤립 화단',350,'낮은 꽃밭. 밟고 지나갈 수 있어요.'],
+  ['p:shrub','동글 관목',250,'동글동글 다듬은 나무.'],
+  ['p:sign','나무 팻말',400,'농장 이름이 적힌 팻말.'],
+  ['p:table','정원 탁자',1200,'의자 둘 달린 하얀 탁자.'],
+  ['p:parasol','파라솔',1500,'햇빛 가리개. 탁자 옆에 놓으면 딱이에요.'],
+  ['p:birdbath','새 물그릇',1800,'아침마다 참새가 놀러 와요.'],
+  ['p:arch','장미 아치',2000,'아래로 지나갈 수 있는 꽃 아치.'],
+  ['p:swing','나무 그네',2500,'살랑살랑 흔들리는 그네.'],
+  ['p:doghouse','강아지 집',1500,'빨간 지붕 개집.'],
+  ['p:bear','곰돌이 조각',1000,'돌로 깎은 곰돌이.']
+];
+YARD.forEach(([id,n])=>def(id,n,1,{cat:'마당 장식',place:true}));
+const WALK_PLACE={'p:flowerbed':1,'p:mat':1,'p:tulips':1,'p:arch':1};
+// 집 겉모습
+const ROOFS=[['빨간 지붕','#e8705a',0],['파란 지붕','#5a8ad8',0],['초록 지붕','#6cb050',0],['분홍 지붕','#f08ab0',800],['보라 지붕','#9a78d8',800],['초콜릿 지붕','#8a5a3a',800],['노란 지붕','#f2c040',800]];
+const HWALLS=[['크림 벽','#f6dcae',0],['하얀 벽','#fbf8f2',600],['하늘 벽','#cfe6f8',600],['연두 벽','#d8f0c0',600],['분홍 벽','#fbdce4',600],['통나무 벽','#c8925a',900]];
+const DOORS=[['밤색 문','#9a5e38',0],['빨간 문','#d84a3a',300],['파란 문','#3a6ad0',300],['초록 문','#3a9a5a',300],['하얀 문','#f4f0e8',300]];
 const FURN={
   bed:{n:'나무 침대',w:2,h:2,price:0},table:{n:'둥근 탁자',w:2,h:1,price:300},chair:{n:'나무 의자',w:1,h:1,price:120},
   sofa:{n:'포근 소파',w:2,h:1,price:800},shelf:{n:'책장',w:1,h:1,price:450},plant:{n:'몬스테라',w:1,h:1,price:200},
@@ -558,7 +578,7 @@ function solid(x,y){
   if(!inMap(x,y)) return true;
   if(SOLIDG[M.g[I(x,y)]]) return true;
   if(structAt(x,y)) return true;
-  const o=M.obj[I(x,y)]; if(o&&(o.k==='tree'||o.k==='stone'||o.k==='rock'||(o.k==='place'&&o.id!=='p:flowerbed'))) return true;
+  const o=M.obj[I(x,y)]; if(o&&(o.k==='tree'||o.k==='stone'||o.k==='rock'||(o.k==='place'&&!WALK_PLACE[o.id]))) return true;
   const f=furnAt(x,y); if(f&&!FURN[f.id].flat) return true;
   return false;
 }
@@ -1018,6 +1038,25 @@ function drawPlace(c,X,Y,id,pos){
     leaf(c,X+8,Y+7,5,-.8,'#5aae40');leaf(c,X+8,Y+7,5,.8,'#5aae40');flower(c,X+5,Y+3,'#f8a0c4');flower(c,X+11,Y+2.6,'#ffd84a');flower(c,X+8,Y+.6,'#c0a8f6');}
   else if(id==='p:bench'){E(c,X+8,Y+14.6,7,1.4,'rgba(40,20,0,.15)');RR(c,X+.6,Y+1.4,14.8,4,1.6,'#b07a48',true);RR(c,X+.4,Y+7,15.2,4.4,1.6,'#c8925a',true);RR(c,X+2,Y+11,1.8,4,.6,'#6a4426');RR(c,X+12.2,Y+11,1.8,4,.6,'#6a4426');}
   else if(id==='p:mailbox'){E(c,X+8,Y+14.6,3.6,1.2,'rgba(40,20,0,.15)');RR(c,X+7.1,Y+5,1.8,10,.8,'#8a5a32',true);RR(c,X+2.6,Y-1.6,10.8,8,4,'#e85044',true);RR(c,X+4.4,Y+1.6,7.2,1.4,.6,'#fff4e8');RR(c,X+12.6,Y-3,1,4.4,.4,'#ffd23a');}
+  else if(id==='p:mat'){RR(c,X+1.4,Y+4,13.2,8.4,2.6,'#d86a5a','#a84a3a');RR(c,X+3,Y+5.6,10,5.2,1.8,'#f6c86a');heart(c,X+8,Y+8.4,1.5,'#e85a6a');}
+  else if(id==='p:tulips'){RR(c,X+.8,Y+8,14.4,6.4,3,'#8a5a3a','#6a4026');[[3,'#ff6a7a'],[6.5,'#ffd23a'],[10,'#f8a0c4'],[13,'#b89ae8']].forEach(([a,col],k)=>{LN(c,X+a,Y+10,X+a,Y+5-k%2,'#4a9a36',.9);leaf(c,X+a,Y+9,2.4,k%2?.9:-.9,'#6ac050');
+    c.beginPath();c.moveTo(X+a-1.6,Y+4-k%2);c.lineTo(X+a-1.6,Y+1.4-k%2);c.lineTo(X+a-.5,Y+2.4-k%2);c.lineTo(X+a,Y+1-k%2);c.lineTo(X+a+.5,Y+2.4-k%2);c.lineTo(X+a+1.6,Y+1.4-k%2);c.lineTo(X+a+1.6,Y+4-k%2);c.quadraticCurveTo(X+a,Y+6-k%2,X+a-1.6,Y+4-k%2);fl(c,col);out(c,col,true);});}
+  else if(id==='p:shrub'){const se=S?seasonOf(S.day):0,F=FO[se];E(c,X+8,Y+14.6,6,1.6,'rgba(40,20,0,.16)');RR(c,X+6.6,Y+10,2.8,5,1,'#7a4a34');C(c,X+8,Y+5.4,6.6,F[0],true);C(c,X+5.6,Y+3,2.4,F[1]);if(se===3)E(c,X+8,Y,5,2,'#ffffff');}
+  else if(id==='p:sign'){E(c,X+8,Y+14.6,4,1.2,'rgba(40,20,0,.15)');RR(c,X+7,Y+5,2,10,.8,'#7a4a2a',true);RR(c,X-1,Y-2,18,9,2,'#d8a060','#9a6a38');LN(c,X+1,Y+.6,X+15,Y+.6,'#c08a4a',.4);c.save();c.font='bold 4.2px sans-serif';c.textAlign='center';c.fillStyle='#5a3418';c.fillText('소현밭',X+8,Y+4.2);c.restore();}
+  else if(id==='p:table'){E(c,X+8,Y+14.6,7.4,1.8,'rgba(40,20,0,.16)');RR(c,X-1.2,Y+5,3.4,8,1.2,'#f4f0e8','#b8b0a4');RR(c,X+13.8,Y+5,3.4,8,1.2,'#f4f0e8','#b8b0a4');RR(c,X+7.2,Y+7,1.6,7,.6,'#d8d0c4');E(c,X+8,Y+6.6,6.4,3,'#fbf8f2','#b8b0a4');E(c,X+8,Y+5.6,2,1,'#f8a0c4');C(c,X+5,Y+6,.8,'#ffffff','#c8c0b4');}
+  else if(id==='p:parasol'){E(c,X+8,Y+14.6,7,1.8,'rgba(40,20,0,.14)');RR(c,X+7.3,Y-6,1.4,20,.6,'#e8e0d4',true);
+    for(let k=0;k<6;k++){const a0=Math.PI+k*Math.PI/6,a1=a0+Math.PI/6;c.beginPath();c.moveTo(X+8,Y-9);c.lineTo(X+8+Math.cos(a0)*10,Y-3+Math.sin(a0)*1.4);c.lineTo(X+8+Math.cos(a1)*10,Y-3+Math.sin(a1)*1.4);c.closePath();fl(c,k%2?'#ffffff':'#ef5a6a');}
+    c.beginPath();c.moveTo(X-2,Y-3);c.quadraticCurveTo(X+8,Y-13.4,X+18,Y-3);st(c,'#c84a5a',.6);C(c,X+8,Y-9.6,.9,'#e8e0d4');}
+  else if(id==='p:birdbath'){E(c,X+8,Y+14.6,5,1.4,'rgba(40,20,0,.15)');RR(c,X+6,Y+5,4,9.6,1.4,'#c8c4bc',true);RR(c,X+4.4,Y+13,7.2,2,1,'#b8b4ac');E(c,X+8,Y+4.4,7,2.6,'#d8d4cc','#a8a49c');E(c,X+8,Y+4,5.4,1.6,'#8ecaf0');
+    if(S&&S.time>=6*60&&S.time<11*60){const b=Math.abs(Math.sin(nowMs/260))*1.2;E(c,X+11,Y+1.6-b,2,1.6,'#a8784a',true);C(c,X+12.4,Y+.6-b,1.2,'#a8784a',true);PG(c,[X+13.4,Y+.6-b,X+14.8,Y+1-b,X+13.4,Y+1.4-b],'#f2b040');C(c,X+12.6,Y+.3-b,.3,'#222');}}
+  else if(id==='p:arch'){RR(c,X-.4,Y-8,2.6,23,1,'#f4f0e8','#b8b0a4');RR(c,X+13.8,Y-8,2.6,23,1,'#f4f0e8','#b8b0a4');c.beginPath();c.arc(X+8,Y-8,7.8,Math.PI,0);st(c,'#f4f0e8',2.4);
+    for(let k=0;k<9;k++){const a=Math.PI+k/8*Math.PI;leaf(c,X+8+Math.cos(a)*7.8,Y-8+Math.sin(a)*7.8,3,a,'#5aae40');}
+    [[0,-5],[1,2],[15,-3],[16,5],[2,-11],[14,-12],[8,-16.4],[4.6,-15],[11.4,-15.2]].forEach(([a,b2],k)=>{C(c,X+a,Y+b2,1.5,k%3?'#ff6a8a':'#ffffff',true);C(c,X+a,Y+b2,.5,'#ffd23a');});}
+  else if(id==='p:swing'){E(c,X+8,Y+14.6,8,1.6,'rgba(40,20,0,.15)');RR(c,X-1,Y-10,2.4,25,1,'#a8744a',true);RR(c,X+14.6,Y-10,2.4,25,1,'#a8744a',true);RR(c,X-2,Y-11,20,2.6,1.2,'#8a5a32',true);
+    const sw=Math.sin(nowMs/700)*1.8;LN(c,X+4,Y-8.6,X+4+sw,Y+7,'#e8dcc4',.6);LN(c,X+12,Y-8.6,X+12+sw,Y+7,'#e8dcc4',.6);RR(c,X+2.6+sw,Y+6.4,10.8,2.2,1,'#c8925a',true);}
+  else if(id==='p:doghouse'){E(c,X+8,Y+14.6,7.6,1.8,'rgba(40,20,0,.17)');RR(c,X+.6,Y+3.6,14.8,11.2,1.4,'#f0d0a0','#b8925e');PG(c,[X-1.4,Y+5,X+8,Y-3.6,X+17.4,Y+5],'#e05a4a',true);
+    c.beginPath();c.moveTo(X+4.4,Y+14.8);c.lineTo(X+4.4,Y+10);c.arc(X+8,Y+10,3.6,Math.PI,0);c.lineTo(X+11.6,Y+14.8);c.closePath();fl(c,'#4a3424');RR(c,X+4.6,Y+5,6.8,2.6,.8,'#fff4e0');c.save();c.font='bold 2.4px sans-serif';c.textAlign='center';c.fillStyle='#8a4a2a';c.fillText(S&&S.pet?S.pet.name:'멍멍',X+8,Y+7);c.restore();}
+  else if(id==='p:bear'){E(c,X+8,Y+14.6,5.6,1.6,'rgba(40,20,0,.17)');RR(c,X+3,Y+11.6,10,3.2,1,'#a8a49c',true);E(c,X+8,Y+8.4,4.4,4,'#cfcac2','#9a968e');C(c,X+8,Y+2.6,3.6,'#cfcac2','#9a968e');C(c,X+5,Y,1.4,'#cfcac2','#9a968e');C(c,X+11,Y,1.4,'#cfcac2','#9a968e');E(c,X+8,Y+3.6,1.6,1.1,'#e4e0d8');C(c,X+6.8,Y+2,.45,'#5a5650');C(c,X+9.2,Y+2,.45,'#5a5650');C(c,X+8,Y+3.2,.5,'#5a5650');}
   else if(id==='p:sakura'){E(c,X+8,Y+14.4,7.4,2.3,'rgba(40,20,0,.18)');RR(c,X+5.8,Y+2,4.4,13,1.8,'#7a4a34',true);blob(c,[[X+8,Y-6,8.4],[X+2,Y-1,6],[X+14,Y-1,6],[X+4.6,Y-12,6.2],[X+11.8,Y-11.4,6]],'#f8b8d0','#d888a8');
     [[3,-12,2.8],[11,-13,1.8],[1,-3,1.6],[13,-5,1.3]].forEach(([a,b2,r])=>C(c,X+a,Y+b2,r,'#ffe4ee'));[[5,-6],[12,-8],[8,-1]].forEach(([a,b2])=>flower(c,X+a,Y+b2,'#ffffff'));}
   else if(id==='p:lantern'){const on=S&&S.time>=1080;E(c,X+8,Y+14.6,3,1,'rgba(40,20,0,.15)');RR(c,X+7.2,Y-2,1.6,17,.8,'#6a4426',true);LN(c,X+8,Y-2,X+8,Y,'#3a2a1a',.4);
@@ -1087,7 +1126,9 @@ function drawBuilding(c,X,Y,w,h,o,night,label,lights){
 }
 function drawStruct(c,s,night,lights){
   const X=s.x*T,Y=s.y*T,se=seasonOf(S.day);
-  if(s.k==='house'){const roof=S.house.lvl===1?'#e8705a':S.house.lvl===2?'#5a8ad8':'#6cb050';drawBuilding(c,X,Y,80,64,{roof,wall:'#f6dcae',door:'#9a5e38',chimney:true},night,'우리 집',lights);if(S.house.lvl>=2){RR(c,X+28,Y+9,24,10,3,'#fbf0d6',true);windowAt(c,X+31,Y+10.4,7,6.6,night);windowAt(c,X+42,Y+10.4,7,6.6,night);}}
+  if(s.k==='house'){const ex=S.house.ext||{},roof=ex.roof!=null?ROOFS[ex.roof][1]:S.house.lvl===1?'#e8705a':S.house.lvl===2?'#5a8ad8':'#6cb050';
+    drawBuilding(c,X,Y,80,64,{roof,wall:HWALLS[ex.wall||0][1],door:DOORS[ex.door||0][1],chimney:true},night,'우리 집',lights);
+    if(ex.box)[X+8,X+58].forEach(wx=>{RR(c,wx-1,Y+50,16,3.6,1,'#a8744a',true);[[2,'#ff6a8a'],[6,'#ffd23a'],[10,'#ffffff'],[13,'#b89ae8']].forEach(([a,col])=>{leaf(c,wx+a,Y+50,2.4,-1.2,'#5aae40');C(c,wx+a,Y+48.8,1.3,col,true);});});if(S.house.lvl>=2){RR(c,X+28,Y+9,24,10,3,'#fbf0d6',true);windowAt(c,X+31,Y+10.4,7,6.6,night);windowAt(c,X+42,Y+10.4,7,6.6,night);}}
   else if(s.k==='bin'){E(c,X+8,Y+15,7.6,1.8,'rgba(40,20,0,.18)');RR(c,X+.6,Y+4,14.8,11,2.4,'#b07a48',true);LN(c,X+1,Y+9.4,X+15,Y+9.4,'#8a5432',.6);RR(c,X-.4,Y+1,16.8,5,2.4,'#8a5432',true);RR(c,X+5,Y+10.6,6,3,1,'#fff4da');txt(c,'출하',X+8,Y+12.2,2.6,'#8a5432');}
   else if(s.k==='site'){RR(c,X+7.1,Y+3,1.8,12,.8,'#8a5a32',true);RR(c,X-1,Y-3.4,18,8,2.4,'#fff0c8','#c8a46a');txt(c,'축사 터',X+8,Y+.6,3.6,'#8a5432');}
   else if(s.k==='coop')drawBuilding(c,X,Y,64,48,{roof:'#8a8a98',wall:'#ef7a64',door:'#fff4e6'},night,'축사',lights);
@@ -1946,8 +1987,19 @@ function openCoop(){
 }
 function payNeed(price,need){ if(S.money<price){toast('돈이 '+won(price-S.money)+' 모자라요.');return false;} if(need&&!needOk(need)){toast('재료가 모자라요: '+needText(need));return false;} S.money-=price; if(need)needTake(need); refreshBar(); return true; }
 function openCarp(tab){
-  const tabs=[['build','집·축사'],['tools','도구 강화'],['land','땅'],['furn','가구'],['deco','벽지·바닥']];
+  const tabs=[['build','집·축사'],['ext','집 겉모습'],['yard','마당 장식'],['tools','도구 강화'],['land','땅'],['furn','가구'],['deco','벽지·바닥']];
   let rows=[];
+  if(tab==='yard') rows=YARD.map(([id,n,p,d])=>({ico:id,t:n+(S.inv[id]?' · '+S.inv[id]+'개':''),s:won(p)+' · '+d,btns:[['사기',()=>buy(p,()=>add(id,1),()=>openCarp(tab)),S.money<p]]}));
+  if(tab==='ext'){
+    const ex=S.house.ext=S.house.ext||{},own=S.house.extOwn=S.house.extOwn||{};
+    const sw=col=>`<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${col};border:1.5px solid rgba(0,0,0,.25);vertical-align:-2px;margin-right:6px"></span>`;
+    const part=(key,list,label)=>list.map(([n,col,p],i)=>{const id=key+i,have=!p||own[id],on=(ex[key]!=null?ex[key]:(key==='roof'?S.house.lvl-1:0))===i;
+      return {t:sw(col)+n+(on?' · 쓰는 중':''),s:label+' · '+(have?'가지고 있어요':won(p)),
+        btns:[[have?'바꾸기':'사서 바꾸기',()=>{if(!have){if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;own[id]=1;}ex[key]=i;sfx('yay');refreshBar();toast('집 '+label+'을(를) 바꿨어요!');openCarp(tab);},on||(!have&&S.money<p)]]};});
+    rows=part('roof',ROOFS,'지붕').concat(part('wall',HWALLS,'벽'),part('door',DOORS,'문'),
+      [{t:'🌷 창가 꽃상자'+(ex.box?' · 달려 있어요':''),s:'창문 아래 알록달록 꽃상자 · '+(own.box?'가지고 있어요':won(700)),
+        btns:[[ex.box?'떼기':own.box?'달기':'사서 달기',()=>{if(!own.box){if(S.money<700){toast('돈이 모자라요.');return;}S.money-=700;own.box=1;}ex.box=!ex.box;refreshBar();openCarp(tab);},!own.box&&S.money<700]]}]);
+  }
   if(tab==='tools') rows=['hoe','can','axe','pick','rod'].map(k=>{const lv=tlv(k),nx=TUP[lv+1],nm=IT['t:'+k].n;
     if(!nx)return {ico:'t:'+k,t:nm+' · '+TLV[lv],s:'가장 좋은 도구예요.'};
     const need={[nx.ore]:5};
@@ -1973,7 +2025,7 @@ function openCarp(tab){
     .concat(FLOORS.map((f,i)=>({ico:'floor:'+i,t:f.n+(S.house.floor===i?' · 쓰는 중':''),s:S.house.floors.includes(i)?'가지고 있어요':won(f.p),
       btns:[[S.house.floors.includes(i)?'깔기':'사서 깔기',()=>{if(!S.house.floors.includes(i)){if(S.money<f.p){toast('돈이 모자라요.');return;}S.money-=f.p;S.house.floors.push(i);}S.house.floor=i;refreshBar();openCarp(tab);},S.house.floor===i||(!S.house.floors.includes(i)&&S.money<f.p)]]})));
   }
-  sheet({title:'돌쇠 목공소',sub:`가진 돈 ${won(S.money)} · 나무 ${S.inv.wood||0} · 돌 ${S.inv.stone||0}`+(tab==='furn'?' · 산 가구는 가방에 들어가요. 집 안에서 들고 바닥을 보고 누르면 놓여요.':''),tabs,tab,onTab:openCarp,rows});
+  sheet({title:'돌쇠 목공소',sub:`가진 돈 ${won(S.money)} · 나무 ${S.inv.wood||0} · 돌 ${S.inv.stone||0}`+(tab==='furn'?' · 산 가구는 가방에 들어가요. 집 안에서 들고 바닥을 보고 누르면 놓여요.':tab==='yard'?' · 산 장식은 가방에 들어가요. 농장에서 들고 빈 풀밭·길을 보고 누르면 놓여요. 도끼로 누르면 다시 가방으로.':tab==='ext'?' · 바꾼 색은 바로 집에 칠해져요.':''),tabs,tab,onTab:openCarp,rows});
 }
 function openCook(){
   sheet({title:'부엌',sub:'재료를 모아 요리해요. 요리는 먹으면 기운이 많이 차고, 팔거나 선물해도 좋아요.',
@@ -2328,7 +2380,7 @@ function render(){
   for(let y=y0;y<=Math.min(M.H-1,y1+1);y++)for(let x=Math.max(0,x0-1);x<=Math.min(M.W-1,x1+1);x++){
     const i=I(x,y),o=M.obj[i],cr=M.crop[i];
     if(cr)L.push([y*T+9,()=>drawCrop(c,cr,x*T,y*T)]);
-    if(o){L.push([y*T+(o.k==='weed'||o.k==='pick'||o.k==='ladder'||(o.k==='place'&&o.id==='p:flowerbed')?9:16),()=>drawObj(c,o,i,x,y,se)]);if(o.k==='place'&&(o.id==='p:lamp'||o.id==='p:lantern'||o.id==='p:pumpkinlamp'))lights.push(['lamp',x*T+8,y*T-(o.id==='p:lamp'?8:2)]);}
+    if(o){L.push([y*T+(o.k==='weed'||o.k==='pick'||o.k==='ladder'||(o.k==='place'&&(o.id==='p:flowerbed'||o.id==='p:mat'||o.id==='p:tulips'))?9:o.k==='place'&&o.id==='p:arch'?17:16),()=>drawObj(c,o,i,x,y,se)]);if(o.k==='place'&&(o.id==='p:lamp'||o.id==='p:lantern'||o.id==='p:pumpkinlamp'))lights.push(['lamp',x*T+8,y*T-(o.id==='p:lamp'?8:2)]);}
   }
   M.st.forEach(s=>L.push([(s.y+s.h)*T-(s.k==='kitchen'?8:0),()=>drawStruct(c,s,night,lights)]));
   if(M.house)S.house.furn.forEach(f=>{const d=FURN[f.id];L.push([d.flat?-1:(f.y+d.h)*T,()=>drawFurn(c,f.id,f.x*T,f.y*T,night)]);if(f.id==='lamp'||f.id==='fire')lights.push(['lamp',f.x*T+8,f.y*T-6]);});
