@@ -1236,6 +1236,24 @@ const SWING=.24; let swingT=0, swingTool=null, fish=null;
 function swing(tool){swingT=SWING;swingTool='t:'+tool;}
 function ptile(){return[Math.floor(S.px/T),Math.floor((S.py-3)/T)];}
 function target(){const [tx,ty]=ptile(),d={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]}[S.dir];return[tx+d[0],ty+d[1]];}
+// 물 주고 나면 이어진 밭에서 가장 가까운 마른 칸을 다음 칸으로 골라 둔다
+let sug=null;
+const sugOk=()=>sug&&sug.map===MAPID&&S.sel==='t:can'&&S.can>0&&M.g[I(sug.tx,sug.ty)]===3&&!M.wet[I(sug.tx,sug.ty)];
+function waterSug(x,y){
+  sug=null;if(S.can<=0)return;
+  const d={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]}[S.dir];
+  // 같은 방향으로 이어가기를 먼저, 그다음 옆
+  const dirs=[[d[0],d[1]],[d[1],d[0]],[-d[1],-d[0]],[-d[0],-d[1]]];
+  const seen=new Set([I(x,y)]),q=[[x,y,0]];
+  for(let h=0;h<q.length;h++){const [cx,cy,dep]=q[h];
+    if(dep>0&&!M.wet[I(cx,cy)]&&!(cx===ptile()[0]&&cy===ptile()[1])){sug={tx:cx,ty:cy,map:MAPID};break;}
+    if(dep>=8)continue;
+    for(const [dx,dy] of dirs){const nx=cx+dx,ny=cy+dy;if(!inMap(nx,ny))continue;const j=I(nx,ny);if(seen.has(j)||M.g[j]!==3)continue;seen.add(j);q.push([nx,ny,dep+1]);}}
+  if(!sug)return;
+  // 바로 옆이면 그쪽을 바라보게 해서 버튼 한 번에 물 주기
+  const [px,py]=ptile(),ddx=sug.tx-px,ddy=sug.ty-py;
+  if(Math.abs(ddx)+Math.abs(ddy)===1)S.dir=ddx<0?'left':ddx>0?'right':ddy<0?'up':'down';
+}
 function work(tool,fn){
   if(S.energy<COST[tool]){toast('기운이 없어요. 요리를 먹거나 집에서 자면 회복돼요.');return;}
   S.energy-=COST[tool]; swing(tool); fn(); refreshBar();
@@ -1289,7 +1307,7 @@ function plan(qx,qy){
   if(sel==='t:can'){
     if(g===2) return {l:'물 뜨기',f:()=>{S.can=canMax();swing('can');burst(x,y,'#bfe4fa');sfx('water');toast('물뿌리개를 가득 채웠어요.');refreshBar();}};
     if(g===3&&!M.wet[i]) return S.can>0?{l:tlv('can')?'물 주기 ×'+(1+tlv('can')):'물 주기',f:()=>work('can',()=>{
-      [[x,y]].concat(ahead(x,y,tlv('can'))).forEach(([ax,ay])=>{const j=I(ax,ay);if(S.can>0&&M.g[j]===3&&!M.wet[j]){M.wet[j]=1;S.can--;burst(ax,ay,'#9fd4f8',5);}});sfx('water');})}:{l:'물 없음',f:()=>toast('물뿌리개가 비었어요. 연못이나 강을 보고 눌러 채우세요.')};
+      [[x,y]].concat(ahead(x,y,tlv('can'))).forEach(([ax,ay])=>{const j=I(ax,ay);if(S.can>0&&M.g[j]===3&&!M.wet[j]){M.wet[j]=1;S.can--;burst(ax,ay,'#9fd4f8',5);}});sfx('water');waterSug(x,y);})}:{l:'물 없음',f:()=>toast('물뿌리개가 비었어요. 연못이나 강을 보고 눌러 채우세요.')};
   }
   if(sel==='t:scythe'&&o&&o.k==='weed') return {l:'풀 베기',f:()=>work('scythe',()=>{delete M.obj[i];burst(x,y,'#7cc35a');if(S.coop&&Math.random()<.5){add('hay',1);pop(x,y,'건초 +1','#ffe8a0');}})};
   if(sel==='t:pick'){
@@ -1343,6 +1361,7 @@ function doAction(){
   if(swingT>0) return;
   const p=plan();
   if(p) p.f();
+  else if(sugOk()&&!auto&&!tasks.length){tasks.push({tx:sug.tx,ty:sug.ty});sug=null;nextTask();}
   else { if(S.sel.startsWith('t:')) swing(S.sel.slice(2)); const h=hintFor(); if(h) toast(h); }
 }
 function plant(i,x,y,id){
@@ -2128,6 +2147,9 @@ function render(){
   if(!busy()&&!fish){const [tx,ty]=target();if(inMap(tx,ty)){const p=plan();RRp(c,tx*T+.6,ty*T+.6,14.8,14.8,3.4);c.setLineDash(p?[]:[2,2]);st(c,p?'rgba(255,255,255,.95)':'rgba(255,255,255,.45)',p?.9:.6);c.setLineDash([]);}}
   const mk=t=>{RRp(c,t.tx*T+2.2,t.ty*T+2.2,11.6,11.6,3);c.setLineDash([1.6,1.4]);st(c,'rgba(255,236,150,.95)',.8);c.setLineDash([]);};
   tasks.forEach(mk);if(auto)mk(auto.t);
+  if(!auto&&!tasks.length&&sugOk()){const [tx,ty]=target();if(tx!==sug.tx||ty!==sug.ty){const b=Math.sin(nowMs/220)*.8,sx=sug.tx*T+8,sy=sug.ty*T+8;
+    c.globalAlpha=.75+Math.sin(nowMs/220)*.2;RRp(c,sug.tx*T+1.4,sug.ty*T+1.4,13.2,13.2,3.2);c.setLineDash([2.2,1.6]);st(c,'#7cc8f6',1);c.setLineDash([]);
+    C(c,sx,sy-1+b,2.4,'#7cc8f6',true);PG(c,[sx-1.6,sy-1.6+b,sx+1.6,sy-1.6+b,sx,sy-5+b],'#7cc8f6');c.globalAlpha=1;}}
   if(tapFx&&nowMs-tapFx.t<420){const k=(nowMs-tapFx.t)/420;c.globalAlpha=1-k;c.beginPath();c.arc(tapFx.x,tapFx.y,3+k*7,0,TAU);st(c,'#ffffff',.9);c.globalAlpha=1;}
   L.forEach(d=>d[1]());
   if(showNpc)NPCS.forEach(n=>{const s=NST[n.id],near=Math.hypot(S.px-s.x,S.py-s.y)<56,bob=Math.sin(nowMs/300)*.6;
