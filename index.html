@@ -692,7 +692,7 @@ function openDex(tab){
   S.dex=S.dex||{};S.dexDone=S.dexDone||{};tab=tab||DEX_CATS[0][0];
   const total=DEX_CATS.reduce((a,c)=>a+dexList(c[0]).length,0),have=DEX_CATS.reduce((a,c)=>a+dexList(c[0]).filter(x=>S.dex[x]).length,0);
   const cat=DEX_CATS.find(c=>c[0]===tab),all=dexList(tab),got=all.filter(x=>S.dex[x]).length;
-  const rows=all.map(k=>S.dex[k]?{ico:k,t:IT[k].n,s:'팔면 '+won(IT[k].sell)+' · '+dexHint(k)}:{t:'<span style="color:#a89a88">？？？</span>',s:'힌트: '+dexHint(k)});
+  const rows=all.map(k=>S.dex[k]?{ico:k,t:IT[k].n+(S.fishRec&&S.fishRec[k]?' · 🏅 '+S.fishRec[k]+'cm':''),s:'팔면 '+won(IT[k].sell)+' · '+dexHint(k)}:{t:'<span style="color:#a89a88">？？？</span>',s:'힌트: '+dexHint(k)});
   const done=got===all.length,claimed=S.dexDone[tab];
   const head={t:`${cat[1]} ${got}/${all.length}`+(claimed?' · 상 받음 ✔':''),s:done?(claimed?'다 모았어요!':'다 모았어요! 상을 받으세요'):'다 모으면 '+won(cat[2]),
     btns:done&&!claimed?[['상 받기 '+won(cat[2]),()=>{S.dexDone[tab]=1;S.money+=cat[2];sfx('yay');refreshBar();toast('📖 '+cat[1]+' 도감 완성 상 '+won(cat[2])+'!');openDex(tab);}]]:[]};
@@ -1900,7 +1900,7 @@ function fishPress(){
     const z=$('fishZone');z.style.left=((fish.center-fish.zone/2)*100)+'%';z.style.width=(fish.zone*100)+'%';$('fishBar').hidden=false;return;
   }
   if(fish.phase==='reel'){
-    if(Math.abs(fish.pos-fish.center)<=fish.zone/2){add(fish.id,1);pop(fish.tx,fish.ty,IT[fish.id].n+'!','#bfe8ff');toast(IT[fish.id].n+'를 낚았어요!');burst(fish.tx,fish.ty,'#bfe4fa',10);sfx('catch');S.stats.fish++;refreshBar();}
+    if(Math.abs(fish.pos-fish.center)<=fish.zone/2){add(fish.id,1);const fz=fishSize(fish.id);pop(fish.tx,fish.ty,IT[fish.id].n+' '+fz.cm+'cm!','#bfe8ff');toast(eul(IT[fish.id].n)+' 낚았어요! '+fz.cm+'cm'+(fz.rec?' 🏅 최고 기록!':''));burst(fish.tx,fish.ty,'#bfe4fa',10);sfx('catch');S.stats.fish++;refreshBar();}
     else toast('아깝다! 물고기가 도망갔어요.');
     endFish();
   }
@@ -2343,6 +2343,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:14,d:'11월 30일',t:'이름 · 물고기 크기',items:['🐔 동물·반려동물 이름 바꾸기 (축사 / 목장 → 내 동물·반려동물)','📏 낚은 물고기 크기(cm)와 🏅 최고 기록 — 도감 물고기 칸에 남아요']},
   {v:13,d:'11월 30일',t:'날씨 배경음',items:['☔ 비 오는 날엔 "비 오는 날" 곡과 빗소리 (바깥에서)','❄️ 겨울엔 숲·꽃동산·폭포도 "눈 오는 밭" 곡']},
   {v:12,d:'11월 30일',t:'투명도',items:['아래 안내문·가운데 알림·할 일 꼬리표도 "위쪽 창 바탕 진하기"를 따라요']},
   {v:11,d:'11월 30일',t:'실내 화분 텃밭',items:['🪴 집 안에 놓는 화분 (목공소 → 가구, 1,500원)','씨앗을 심으면 계절 상관없이, 물 없이도 매일 자라요 — 겨울에도 딸기!']},
@@ -2413,7 +2414,7 @@ function openRanch(tab){
   const cap=8, n=S.animals.length;
   const tabs=[['animals','동물 사기'],['pet','반려동물'],['hay','건초'],['mine','내 동물']];
   if(tab==='pet'){
-    const rows2=S.pet?[{ico:'a:'+S.pet.type,t:S.pet.name+' · '+PETS[S.pet.type].n,s:'마음 '+heartsHTML(Math.round(S.pet.love/100))+' · 농장에서 졸졸 따라다녀요. 매일 쓰다듬어 주세요.'}]
+    const rows2=S.pet?[{ico:'a:'+S.pet.type,t:S.pet.name+' · '+PETS[S.pet.type].n,s:'마음 '+heartsHTML(Math.round(S.pet.love/100))+' · 농장에서 졸졸 따라다녀요. 매일 쓰다듬어 주세요.',btns:[['이름',()=>renameModal(S.pet,PETS[S.pet.type].n,()=>openRanch('pet')),false,'plain']]}]
       :Object.entries(PETS).map(([id,p])=>({ico:'a:'+id,t:p.n,s:`${won(p.price)} · 농장에서 따라다니고, 친해지면 밤새 나물을 물어 와요`,
         btns:[['데려오기',()=>buy(p.price,()=>{S.pet={type:id,name:p.names[rnd(p.names.length)],love:100,pet:false,x:S.px,y:S.py};sfx('yay');toast(p.n+' '+S.pet.name+'(이)가 가족이 됐어요! 농장에서 기다리고 있어요.');},()=>openRanch(tab)),S.money<p.price]]}));
     sheet({title:'은비네 목장',sub:'반려동물은 한 마리만 키울 수 있어요. 가진 돈 '+won(S.money),tabs,tab,onTab:openRanch,rows:rows2});return;
@@ -2424,12 +2425,21 @@ function openRanch(tab){
       buy(a.price,()=>{const nm=ANAMES[S.animals.length%ANAMES.length];S.animals.push({type:id,name:nm,love:100,pet:false,x:(PEN.x+3)*T,y:(PEN.y+2)*T+8,age:0});toast(a.n+' '+nm+'(이)가 축사에 왔어요!');},()=>openRanch(tab));},!S.coop||S.money<a.price||n>=cap]]}));
   if(tab==='hay') rows=[{ico:'hay',t:'건초',s:'15원 · 여물통에 넣어 동물을 먹여요. 가진 것 '+(S.inv.hay||0)+'개 · 여물통 '+(S.feed||0)+'개',
     btns:[['1개',()=>buy(15,()=>add('hay',1),()=>openRanch(tab)),S.money<15],['10개',()=>buy(150,()=>add('hay',10),()=>openRanch(tab)),S.money<150]]}];
-  if(tab==='mine') rows=S.animals.map(a=>({ico:'a:'+a.type,t:a.name+' · '+ANIM[a.type].n,s:'마음 '+heartsHTML(Math.round(a.love/100))+(a.pet?' · 오늘 쓰다듬음':' · 아직 안 쓰다듬음')}));
+  if(tab==='mine') rows=S.animals.map(a=>({ico:'a:'+a.type,t:a.name+' · '+ANIM[a.type].n,s:'마음 '+heartsHTML(Math.round(a.love/100))+(a.pet?' · 오늘 쓰다듬음':' · 아직 안 쓰다듬음'),btns:[['이름',()=>renameModal(a,ANIM[a.type].n,()=>openRanch('mine')),false,'plain']]}));
   sheet({title:'은비네 목장',sub:(S.coop?`축사 ${n}/${cap}마리`:'축사가 없어요. 목공소에서 먼저 지어 주세요.')+` · 가진 돈 ${won(S.money)}`,tabs,tab,onTab:openRanch,rows,empty:'아직 동물이 없어요.'});
+}
+// 물고기 크기: 종류마다 범위가 있고, 가장 큰 기록을 남긴다
+const FISH_CM={crucian:[12,32],carp:[28,70],catfish:[40,110],trout:[22,55],sweetfish:[14,28],salmon:[50,100],smelt:[7,16],yamame:[18,38],rainbow:[30,70]};
+function fishSize(id){const r=FISH_CM[id]||[10,40],u=Math.random(),cm=Math.round(r[0]+(r[1]-r[0])*u*u*(u>.97?1.15:1));S.fishRec=S.fishRec||{};const rec=cm>(S.fishRec[id]||0);if(rec)S.fishRec[id]=cm;return {cm,rec};}
+// 이름 바꾸기 (동물·반려동물)
+function renameModal(obj,label,back){
+  modal(`<h2>${label} 이름 바꾸기</h2><label class="field">새 이름 (6자까지)<input id="rnIn" maxlength="6" value="${esc(obj.name)}" autocomplete="off"></label><div class="acts"><button class="btn plain" id="mNo">그대로</button><button class="btn" id="mYes">바꾸기</button></div>`);
+  lastSheet='';const inp=$('rnIn');const ok=()=>{const v=inp.value.trim().slice(0,6);if(v){obj.name=v;save();toast('이제 이름은 "'+v+'"예요!');}back?back():closeModal();};
+  $('mNo').onclick=()=>back?back():closeModal();$('mYes').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok();};setTimeout(()=>{try{inp.focus();inp.select();}catch(e){}},550);
 }
 function openCoop(){
   sheet({title:'축사',sub:`동물 ${S.animals.length}/8 · 여물통 건초 ${S.feed||0}개 · 동물을 보고 누르면 쓰다듬어요.`,
-    rows:S.animals.map(a=>({ico:'a:'+a.type,t:a.name+' · '+ANIM[a.type].n,s:'마음 '+heartsHTML(Math.round(a.love/100))+(a.pet?' · 오늘 쓰다듬음':'')})),empty:'아직 동물이 없어요. 마을 은비네 목장에서 사 올 수 있어요.'});
+    rows:S.animals.map(a=>({ico:'a:'+a.type,t:a.name+' · '+ANIM[a.type].n,s:'마음 '+heartsHTML(Math.round(a.love/100))+(a.pet?' · 오늘 쓰다듬음':''),btns:[['이름',()=>renameModal(a,ANIM[a.type].n,openCoop),false,'plain']]})),empty:'아직 동물이 없어요. 마을 은비네 목장에서 사 올 수 있어요.'});
 }
 function payNeed(price,need){ if(S.money<price){toast('돈이 '+won(price-S.money)+' 모자라요.');return false;} if(need&&!needOk(need)){toast('재료가 모자라요: '+needText(need));return false;} S.money-=price; if(need)needTake(need); refreshBar(); return true; }
 function openCarp(tab){
@@ -2623,7 +2633,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130140558';let verShown=false;
+const BUILD='20261130140744';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
