@@ -1655,7 +1655,7 @@ function drawTownFund(c,L){
     for(let k=0;k<4;k++){const a=t+k*Math.PI/2,px=X+8+Math.cos(a)*10,py=Y+6+Math.sin(a)*2.6,up=Math.sin(t*3+k)*1.5;LN(c,px,Y-10,px,py+up,'#e8d8a0',.5);E(c,px,py+up,3.2,2,['#ffffff','#f8a0c4','#a8d8f8','#ffe080'][k],'#b89070');C(c,px+2.4,py+up-1.6,1.3,['#ffffff','#f8a0c4','#a8d8f8','#ffe080'][k]);}
     PG(c,[X-6,Y-10,X+8,Y-18,X+22,Y-10],'#ef5a6a',true);for(let k=0;k<4;k++)PG(c,[X-6+k*7,Y-10,X-2.5+k*7,Y-6.5,X+1+k*7,Y-10],k%2?'#ffffff':'#ffd23a');C(c,X+8,Y-19,1.6,'#ffd23a',true);}]);}
   if(F.statue){const X=14*T,Y=13*T;L.push([Y+16,()=>{RR(c,X+1,Y+8,14,8,1.6,'#b8b4ac','#7a766e');RR(c,X,Y+6,16,3,1,'#cfcac2','#8e8a82');txt(c,'전설의 농부',X+8,Y+12.6,2.6,'#5a5650');
-    const ch=CHARS.find(k=>k.id===S.char)||CHARS[0];c.save();try{c.filter='grayscale(1) sepia(.5) brightness(1.1)';}catch(e){}drawChar(c,ch,X+8,Y+6,'down',null);c.restore();
+    const ch=myChar();c.save();try{c.filter='grayscale(1) sepia(.5) brightness(1.1)';}catch(e){}drawChar(c,ch,X+8,Y+6,'down',null);c.restore();
     const tw=(Math.sin(nowMs/500)+1)/2;c.globalAlpha=tw;C(c,X+14,Y-10,1,'#fffbe0');c.globalAlpha=1;}]);}
 }
 function drawFestDecor(c){
@@ -1749,6 +1749,7 @@ function plan(qx,qy){
     if(isBed) return {l:S.time<18*60?'침대 (저녁 6시~)':'잠자기',f:askSleep};
     if(f.id==='tv') return {l:'TV 보기',f:watchTV};
     if(FURN[f.id].box) return {l:'수납장 열기',f:()=>openBox(f,'수납장'),hot:1};
+    if(f.id==='wardrobe') return {l:'옷 꾸미기',f:()=>openStyle(),hot:1};
     if(FURN[f.id].planter){const pc=f.crop;
       if(pc&&pc.g>=CROPS[pc.id].d) return {l:'화분에서 거두기',hot:1,f:()=>{const c=CROPS[pc.id];add(pc.id,1);S.stats.harvest++;delete f.crop;sfx('pick');burst(x,y,c.c,6);toast('화분에서 '+eul(c.n)+' 거뒀어요!');refreshBar();}};
       if(pc) return {l:'자라는 중',f:()=>toast(CROPS[pc.id].n+' · '+(CROPS[pc.id].d-pc.g)+'일 뒤에 거둘 수 있어요. 물은 안 줘도 돼요.')};
@@ -1854,7 +1855,7 @@ function furnPickup(f){
 }
 function furnMenu(f){
   const d=FURN[f.id],isBed=f.id==='bed'||d.sleep,extra=[];
-  if(isBed)extra.push(['💤 잠자기',askSleep]);if(f.id==='tv')extra.push(['📺 TV 보기',watchTV]);if(d.box)extra.push(['📦 열기',()=>openBox(f,'수납장')]);
+  if(isBed)extra.push(['💤 잠자기',askSleep]);if(f.id==='wardrobe')extra.push(['👗 옷 꾸미기',()=>openStyle()]);if(f.id==='tv')extra.push(['📺 TV 보기',watchTV]);if(d.box)extra.push(['📦 열기',()=>openBox(f,'수납장')]);
   modal(`<h2>${d.n}</h2><div class="row"><img src="${icon('f:'+f.id)}" alt=""><div class="t"><b>어떻게 할까요?</b><span>가방에 넣은 뒤 다시 놓으면 자리를 옮길 수 있어요.</span></div></div>
     <div class="acts" style="flex-wrap:wrap;gap:6px">${extra.map((e,i)=>`<button class="btn plain" id="fx${i}">${e[0]}</button>`).join('')}<button class="btn plain" id="fFlip">↔ 좌우 뒤집기</button><button class="btn plain" id="fBag">🎒 가방에 넣기</button><button class="btn" id="mNo">닫기</button></div>`);
   lastSheet='';
@@ -2239,7 +2240,7 @@ function endDay(passed){
   },1500);
 }
 function showSleep(passed){
-  const el=$('sleep'),ch=CHARS.find(c=>c.id===S.char)||CHARS[0];
+  const el=$('sleep'),ch=myChar();
   el.classList.remove('morning');
   $('slImg').src=charImg(ch);
   $('slText').textContent=passed?'털썩… 그만 쓰러졌어요':'쿨쿨… 좋은 꿈 꿔요';
@@ -2358,6 +2359,28 @@ function openTodo(){
   sheet({title:'✅ 오늘 할 일',sub:`${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일 · 다 하면 보너스 ${won(TODO_REWARD)} + 기운 30`+(S.todo.done?' · <b>오늘 보너스 받음 🎉</b>':''),
     rows:L.map(x=>({t:(x.ok?'✔ ':'☐ ')+x.t,s:x.ok?'다 했어요!':(x.b>1?x.a+'/'+x.b:'아직이에요')}))});
 }
+/* ---- 옷 꾸미기 (원목 옷장) ---- */
+const HATS=[['none','모자 없음',0],['straw','밀짚모자',0],['ribbon','큰 리본',800],['cap','야구모자',800],['band','머리띠',600],['fisher','낚시 모자',1000],['helmet','광부 헬멧',1200],['witch','마녀 모자',3000],['tiara','반짝 티아라',8000]];
+const OUTFITS=[['','평상복'],['sailor','세일러 교복'],['blazer','블레이저 교복']];
+const PAL=['#f06a5a','#ff9ab8','#ffd23a','#7ac860','#5a9ad8','#9a78d8','#ffffff','#3a3a46','#c8925a'];
+const HAIRS=['#2a1e1a','#4a2c26','#7a4424','#c8823a','#f2d06a','#e8e4dc','#d86a8a','#7a9ad8','#9a6ac8'];
+const ACCS=[['','장식 없음',0],['bow','리본',0],['scarf','목도리',600],['bell','방울',600]];
+function openStyle(tab){
+  S.style=S.style||{};S.hatOwn=S.hatOwn||{};const base=CHARS.find(c=>c.id===S.char)||CHARS[0],me=myChar(),st=S.style,human=base.t==='h';
+  tab=tab||(human?'hat':'acc');
+  const set=(k,v)=>{if(v===undefined)delete st[k];else st[k]=v;save();openStyle(tab);};
+  const sw=(col,on)=>'<span style="display:inline-block;width:22px;height:22px;border-radius:7px;background:'+col+';border:'+(on?'3px solid #e0503a':'1.5px solid rgba(0,0,0,.25)')+';vertical-align:middle"></span>';
+  const palRow=(key,list,label)=>({t:label,s:list.map((c,i)=>'<button class="tx" data-sw="'+key+'|'+c+'" style="background:none;border:0;padding:2px;cursor:pointer">'+sw(c,me[key]===c)+'</button>').join('')});
+  let rows=[],tabs;
+  if(human){tabs=[['hat','모자'],['look','옷·머리']];
+    if(tab==='hat')rows=HATS.map(([id,n,p])=>{const have=!p||S.hatOwn[id],on=(me.hat||'none')===id;return {t:n+(on?' · 쓰는 중':''),s:have?'가지고 있어요':won(p),btns:[[on?'쓰는 중':have?'쓰기':'사서 쓰기',()=>{if(!have){if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn[id]=1;refreshBar();}set('hat',id);},on||(!have&&S.money<p)]]};});
+    else rows=[{t:'옷',s:'',btns:OUTFITS.map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},palRow('shirt',PAL,'윗옷 색 (평상복)'),palRow('pants',PAL,'바지 색 (평상복)'),palRow('accent',PAL,'리본·넥타이 색'),palRow('hair',HAIRS,'머리 색'),
+      {t:'머리 길이',s:'',btns:[['짧게',()=>set('long',false),!me.long,'plain'],['길게',()=>set('long',true),!!me.long,'plain']]},{t:'처음 모습으로',s:'고른 캐릭터 원래 모습으로 돌아가요',btns:[['되돌리기',()=>{S.style={};save();openStyle(tab);},false,'plain']]}];
+  }else{tabs=[['acc','장식']];
+    rows=ACCS.map(([id,n,p])=>{const have=!p||S.hatOwn['a_'+id],on=(me.acc||'')===id;return {t:n+(on?' · 하는 중':''),s:have?'가지고 있어요':won(p),btns:[[on?'하는 중':have?'하기':'사서 하기',()=>{if(!have){if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn['a_'+id]=1;refreshBar();}set('acc',id);},on||(!have&&S.money<p)]]};}).concat([palRow('accCol',PAL,'장식 색'),{t:'처음 모습으로',s:'',btns:[['되돌리기',()=>{S.style={};save();openStyle(tab);},false,'plain']]}]);}
+  sheet({title:'👗 옷 꾸미기',sub:'<img src="'+charImg(me)+'" alt="" style="width:64px;height:64px;vertical-align:middle;margin-right:6px">바꾸면 바로 입어요. 모자는 한 번 사면 계속 써요. · 가진 돈 '+won(S.money),tabs,tab,onTab:openStyle,rows});
+  $('modal').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.sw.split('|');set(k,v);});
+}
 /* ---- 업적 · 칭호 ---- */
 const ACH=[
   ['harv1','첫 수확','작물 1개 거두기',()=>S.stats.harvest>=1,50,'새내기 농부'],
@@ -2396,6 +2419,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:20,d:'11월 30일',t:'옷 꾸미기',items:['👗 집에 원목 옷장을 놓고 누르면 옷 꾸미기 (메뉴에서도)','모자 9종 (리본 · 마녀 모자 · 반짝 티아라…), 교복 · 평상복, 옷 · 바지 · 머리 색, 머리 길이','동물 캐릭터는 리본 · 목도리 · 방울과 장식 색']},
   {v:19,d:'11월 30일',t:'행동 버튼 투명도',items:['오른쪽 아래 행동 버튼도 "위쪽 창 바탕 진하기"를 따라요']},
   {v:18,d:'11월 30일',t:'마을 발전 기금',items:['🏘️ 마을 게시판 → 마을 발전 기금: 꽃길 · 벤치 · 가로등 · 회전목마 · 내 동상(150,000원)','지을 때마다 마을 사람 모두 호감 +40, 구경 손님 입장료 +10%']},
   {v:17,d:'11월 30일',t:'가격 균형',items:['⚖️ 돈이 너무 빨리 모여서 균형을 맞췄어요','작물·가공품·요리 판매가 약 20% 내림 · 특가 1.3배 · 골고루 보너스 +5%/+10% · 오늘 할 일 150원 · 구경 손님 입장료 절반쯤 · 업적·도감 상금 줄임','집 늘리기·땅·축사·동물·도구 강화·도우미·반려동물 값 올림, 가구·마당 장식 1.5배','🏙️ 서울 아파트: 계약금 80,000원 · 잔금 300,000원','🔧 점검 수정: 이름에 특수문자 막기, 새 버전 창 반복 안 뜨게, 편지 바깥 누르면 빨리 넘기기, 출하 할 일 꺼내도 유지, 새 게임 투명도, 사진 모드 중 알림 미루기']},
@@ -2591,6 +2615,7 @@ function openBag(){
 
 /* =================== 메뉴·캐릭터 =================== */
 const charCache={};
+function myChar(){const ch=CHARS.find(c=>c.id===S.char)||CHARS[0];if(!S.style||!Object.keys(S.style).length)return ch;return Object.assign({},ch,S.style,{id:ch.id+'~'+JSON.stringify(S.style)});}
 function charImg(ch){return charCache[ch.id]||(charCache[ch.id]=portrait(c=>drawChar(c,ch,10,25,'down',null,true)));}
 function openChars(first){
   let pick=S?S.char:'farmer';
@@ -2649,9 +2674,9 @@ function openSaveCode(){
 function applyHud(){try{const a=(S&&S.hudA!=null?S.hudA:100)/100;document.documentElement.style.setProperty('--hudA',a);document.body.classList.toggle('hudclear',a<.6);}catch(e){}}
 let resetArm=0;
 function openMenu(){
-  const ch=CHARS.find(c=>c.id===S.char),st=S.stats;
+  const ch=myChar(),st=S.stats;
   modal(`<div class="dlg"><img src="${charImg(ch)}" alt=""><div class="t"><b>${S.title?'<span style="color:#c8820a;font-size:13px">['+esc(S.title)+']</span> ':''}${esc(S.name)}</b><span class="sub">${S.apt?'서울 아파트 보유자(반지상) · ':''}${ch.d} · ${yearOf(S.day)}년차 ${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일</span><span class="sub">가진 돈 ${won(S.money)} · 광산 ${S.mineMax}층 · 동물 ${S.animals.length}마리</span><span class="sub">🏡 예쁨 점수 ${decorScore()}점 · 🔥 오늘의 특가 ${S.market?S.market.items.map(k=>IT[k].n).join('·'):'-'}</span><span class="sub">거둔 작물 ${st.harvest} · 낚은 물고기 ${st.fish} · 캔 광석 ${st.ore} · 만든 요리 ${st.cook}</span></div></div>
-    <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m10">📷 사진 모드</button><button class="btn plain" id="m12">✅ 오늘 할 일</button><button class="btn plain" id="m14">🏆 업적</button><button class="btn plain" id="m13">📜 업데이트 기록</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'효과음 켜기':'효과음 끄기'}</button><button class="btn plain" id="m11">${S.music===false?'🎵 배경음 켜기':'🎵 배경음 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
+    <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m10">📷 사진 모드</button><button class="btn plain" id="m12">✅ 오늘 할 일</button><button class="btn plain" id="m14">🏆 업적</button><button class="btn plain" id="m15">👗 옷 꾸미기</button><button class="btn plain" id="m13">📜 업데이트 기록</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'효과음 켜기':'효과음 끄기'}</button><button class="btn plain" id="m11">${S.music===false?'🎵 배경음 켜기':'🎵 배경음 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
     <label class="field">위쪽 창 바탕 진하기 <span id="hudV">${S.hudA==null?100:S.hudA}%</span><input type="range" id="hudR" min="0" max="100" step="10" value="${S.hudA==null?100:S.hudA}" style="padding:0;accent-color:#6cbf4a"></label>
     <p class="sub">진행은 이 기기 브라우저에 저장돼요. 잠잘 때와 화면을 떠날 때, 그리고 20초마다 저장해요.</p>
     <p class="sub" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">게임 버전: ${buildText()} <button class="btn plain" id="mVer" style="padding:4px 10px;font-size:13px">🔄 업데이트 확인</button></p>
@@ -2661,7 +2686,7 @@ function openMenu(){
   $('hudR').oninput=e=>{S.hudA=+e.target.value;$('hudV').textContent=S.hudA+'%';applyHud();};$('hudR').onchange=save;
   $('m6').onclick=openSaveCode;$('m7').onclick=()=>{S.sound=S.sound===false;save();$('m7').textContent=S.sound?'효과음 끄기':'효과음 켜기';if(S.sound)sfx('pick');};
   $('mVer').onclick=manualVerCheck;
-  $('m11').onclick=()=>{S.music=S.music===false;save();audio();$('m11').textContent=S.music?'🎵 배경음 끄기':'🎵 배경음 켜기';const sg=SONGS[bgmPick()||''];toast(S.music?'배경음을 켰어요'+(sg?' · 지금 곡: '+sg.n:''):'배경음을 껐어요');};$('m0').onclick=openQuests;$('m1').onclick=openPeople;$('m9').onclick=()=>openDex();$('m10').onclick=photoMode;$('m12').onclick=openTodo;$('m14').onclick=openAch;$('m13').onclick=()=>openLog();$('m2').onclick=openBag;$('m3').onclick=openCraft;$('m4').onclick=()=>openChars(false);$('m5').onclick=openHelp;$('mClose').onclick=closeModal;
+  $('m11').onclick=()=>{S.music=S.music===false;save();audio();$('m11').textContent=S.music?'🎵 배경음 끄기':'🎵 배경음 켜기';const sg=SONGS[bgmPick()||''];toast(S.music?'배경음을 켰어요'+(sg?' · 지금 곡: '+sg.n:''):'배경음을 껐어요');};$('m0').onclick=openQuests;$('m1').onclick=openPeople;$('m9').onclick=()=>openDex();$('m10').onclick=photoMode;$('m12').onclick=openTodo;$('m14').onclick=openAch;$('m15').onclick=()=>{if(S.house.furn.some(f=>f.id==='wardrobe'))openStyle();else toast('집에 원목 옷장을 놓으면 옷을 갈아입을 수 있어요. (목공소 → 가구)');};$('m13').onclick=()=>openLog();$('m2').onclick=openBag;$('m3').onclick=openCraft;$('m4').onclick=()=>openChars(false);$('m5').onclick=openHelp;$('mClose').onclick=closeModal;
   $('mReset').onclick=()=>{if(nowMs-resetArm<4000){try{localStorage.removeItem(KEY);}catch(e){}S=null;M=null;closeModal();openChars(true);return;}resetArm=nowMs;$('mReset').textContent='한 번 더 누르면 지워져요';};
 }
 let swallowUntil=0;
@@ -2704,7 +2729,7 @@ function bedNag(){
   if(bedNagAt===slot)return;
   if(busy())return; // 다른 창·사진 모드면 끝난 뒤에
   bedNagAt=slot;
-  const nm=S.name||'농부',ch=CHARS.find(c=>c.id===S.char)||CHARS[0];
+  const nm=S.name||'농부',ch=myChar();
   const hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,'0');
   modal(`<div style="text-align:center"><div style="font-size:40px;line-height:1.1">🌙</div>
     <img src="${charImg(ch)}" alt="" style="width:72px;height:72px;margin:4px auto 0;display:block">
@@ -2716,7 +2741,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130142430';let verShown=false;
+const BUILD='20261130142705';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -2966,7 +2991,7 @@ function measurePads(){
 }
 setInterval(measurePads,1500);
 function drawPlayerAt(c){
-  const ch=CHARS.find(k=>k.id===S.char)||CHARS[0];
+  const ch=myChar();
   drawChar(c,ch,S.px,S.py,S.dir,moving?animT*12:null);
   if(swingT>0&&swingTool){
     const ph=1-swingT/SWING,d=S.dir,s=d==='left'?-1:1;
