@@ -251,16 +251,16 @@ function tag(c,s,x,y,size){c.font=size+'px '+FONT;c.textAlign='center';c.textBas
 
 /* =================== 자료 =================== */
 const CROPS={
-  lettuce:{n:'상추',s:[0],d:3,seed:15,sell:40,k:'leaf',c:'#86d860',c2:'#cdf4a0'},
-  potato:{n:'감자',s:[0],d:4,seed:20,sell:58,k:'root',c:'#d4ac74',c2:'#eed4a2'},
-  strawberry:{n:'딸기',s:[0],d:7,seed:60,sell:160,k:'bush',c:'#ef4058',c2:'#ff9aa8'},
-  tomato:{n:'토마토',s:[1],d:6,seed:45,sell:125,k:'bush',c:'#f2503a',c2:'#ffa088'},
-  corn:{n:'옥수수',s:[1,2],d:8,seed:70,sell:170,k:'tall',c:'#f6d040',c2:'#fff4a8'},
-  watermelon:{n:'수박',s:[1],d:10,seed:90,sell:300,k:'big',c:'#46a640',c2:'#a6e07e'},
-  goguma:{n:'고구마',s:[2],d:5,seed:35,sell:98,k:'root',c:'#b8506a',c2:'#de8aa0'},
-  cabbage:{n:'배추',s:[2],d:6,seed:50,sell:145,k:'leaf',c:'#aedc76',c2:'#f2fad0'},
-  pumpkin:{n:'호박',s:[2],d:9,seed:100,sell:330,k:'big',c:'#f08e30',c2:'#ffc070'},
-  spinach:{n:'시금치',s:[3],d:5,seed:30,sell:80,k:'leaf',c:'#349444',c2:'#74d068'}
+  lettuce:{n:'상추',s:[0],d:3,seed:15,sell:30,k:'leaf',c:'#86d860',c2:'#cdf4a0'},
+  potato:{n:'감자',s:[0],d:4,seed:20,sell:45,k:'root',c:'#d4ac74',c2:'#eed4a2'},
+  strawberry:{n:'딸기',s:[0],d:7,seed:60,sell:125,k:'bush',c:'#ef4058',c2:'#ff9aa8'},
+  tomato:{n:'토마토',s:[1],d:6,seed:45,sell:100,k:'bush',c:'#f2503a',c2:'#ffa088'},
+  corn:{n:'옥수수',s:[1,2],d:8,seed:70,sell:135,k:'tall',c:'#f6d040',c2:'#fff4a8'},
+  watermelon:{n:'수박',s:[1],d:10,seed:90,sell:230,k:'big',c:'#46a640',c2:'#a6e07e'},
+  goguma:{n:'고구마',s:[2],d:5,seed:35,sell:75,k:'root',c:'#b8506a',c2:'#de8aa0'},
+  cabbage:{n:'배추',s:[2],d:6,seed:50,sell:115,k:'leaf',c:'#aedc76',c2:'#f2fad0'},
+  pumpkin:{n:'호박',s:[2],d:9,seed:100,sell:255,k:'big',c:'#f08e30',c2:'#ffc070'},
+  spinach:{n:'시금치',s:[3],d:5,seed:30,sell:62,k:'leaf',c:'#349444',c2:'#74d068'}
 };
 const CIDS=Object.keys(CROPS);
 const FISHES={
@@ -295,31 +295,31 @@ def('lavender','라벤더',75,{cat:'채집'});def('sunflower','해바라기',90,
 def('pebble','맑은 조약돌',60,{cat:'채집'});
 def('wood','나무',3,{cat:'재료'});def('stone','돌',3,{cat:'재료'});def('hay','건초',8,{cat:'재료'});
 const COOK=[
-  {id:'c:jeon',n:'감자전',need:{potato:2},sell:180,eat:70,dish:['plate','#eec468','#c99a3a']},
-  {id:'c:eggroll',n:'계란말이',need:{egg:2},sell:150,eat:55,dish:['plate','#f8da52','#fff4a8']},
-  {id:'c:pudding',n:'우유푸딩',need:{milk:1,egg:1},sell:260,eat:75,dish:['cup','#f8eab8','#c98a3a']},
-  {id:'c:mush',n:'버섯볶음',need:{mushroom:2},sell:200,eat:60,dish:['plate','#b07c52','#dcac7c']},
-  {id:'c:fish',n:'생선구이',need:{'any:fish':1},sell:140,eat:70,dish:['fish','#d4944e','#9a6430']},
-  {id:'c:bibim',n:'비빔밥',need:{lettuce:1,fern:1,egg:1},sell:210,eat:100,dish:['bowl','#ef5a3a','#86d860']},
-  {id:'c:matang',n:'고구마맛탕',need:{goguma:2},sell:280,eat:65,dish:['plate','#f0aa40','#b8506a']},
-  {id:'c:berrymilk',n:'딸기우유',need:{strawberry:1,milk:1},sell:400,eat:60,dish:['cup','#ffbccb','#ef4058']},
-  {id:'c:tomatoegg',n:'토마토달걀볶음',need:{tomato:1,egg:1},sell:260,eat:70,dish:['plate','#f2503a','#f8da52']},
-  {id:'c:corn',n:'옥수수버터구이',need:{corn:1,milk:1},sell:420,eat:75,dish:['plate','#f6d040','#fff4a8']},
-  {id:'c:hwachae',n:'수박화채',need:{watermelon:1,milk:1},sell:600,eat:90,dish:['bowl','#ff7a8a','#46a640']},
-  {id:'c:kimchi',n:'배추김치',need:{cabbage:2},sell:420,eat:40,dish:['bowl','#e0503e','#f2fad0']},
-  {id:'c:juk',n:'호박죽',need:{pumpkin:1,milk:1},sell:640,eat:110,dish:['bowl','#f6a838','#ffd88a']},
-  {id:'c:namul',n:'시금치나물',need:{spinach:2},sell:230,eat:55,dish:['plate','#349444','#74d068']},
-  {id:'c:muk',n:'도토리묵',need:{acorn:3},sell:170,eat:50,dish:['plate','#8a5c38','#b47c52']},
-  {id:'c:berryjam',n:'산딸기잼',need:{wildberry:3},sell:200,eat:40,dish:['cup','#c0306a','#f06a98']},
-  {id:'c:rootsoup',n:'겨울뿌리탕',need:{winterroot:1,mushroom:1},sell:210,eat:85,dish:['bowl','#b48ad4','#f0dcb8']},
-  {id:'c:songi',n:'송이구이',need:{songi:1},sell:240,eat:80,dish:['plate','#a8744a','#e8d0a8']},
-  {id:'c:lavtea',n:'라벤더차',need:{lavender:2},sell:220,eat:45,dish:['cup','#b89ae8','#e8dcfa']},
-  {id:'c:troutsteam',n:'산천어찜',need:{yamame:1,fern:1},sell:340,eat:95,dish:['fish','#e0a878','#a87048']}
+  {id:'c:jeon',n:'감자전',need:{potato:2},sell:150,eat:70,dish:['plate','#eec468','#c99a3a']},
+  {id:'c:eggroll',n:'계란말이',need:{egg:2},sell:130,eat:55,dish:['plate','#f8da52','#fff4a8']},
+  {id:'c:pudding',n:'우유푸딩',need:{milk:1,egg:1},sell:220,eat:75,dish:['cup','#f8eab8','#c98a3a']},
+  {id:'c:mush',n:'버섯볶음',need:{mushroom:2},sell:170,eat:60,dish:['plate','#b07c52','#dcac7c']},
+  {id:'c:fish',n:'생선구이',need:{'any:fish':1},sell:120,eat:70,dish:['fish','#d4944e','#9a6430']},
+  {id:'c:bibim',n:'비빔밥',need:{lettuce:1,fern:1,egg:1},sell:180,eat:100,dish:['bowl','#ef5a3a','#86d860']},
+  {id:'c:matang',n:'고구마맛탕',need:{goguma:2},sell:240,eat:65,dish:['plate','#f0aa40','#b8506a']},
+  {id:'c:berrymilk',n:'딸기우유',need:{strawberry:1,milk:1},sell:340,eat:60,dish:['cup','#ffbccb','#ef4058']},
+  {id:'c:tomatoegg',n:'토마토달걀볶음',need:{tomato:1,egg:1},sell:220,eat:70,dish:['plate','#f2503a','#f8da52']},
+  {id:'c:corn',n:'옥수수버터구이',need:{corn:1,milk:1},sell:360,eat:75,dish:['plate','#f6d040','#fff4a8']},
+  {id:'c:hwachae',n:'수박화채',need:{watermelon:1,milk:1},sell:510,eat:90,dish:['bowl','#ff7a8a','#46a640']},
+  {id:'c:kimchi',n:'배추김치',need:{cabbage:2},sell:360,eat:40,dish:['bowl','#e0503e','#f2fad0']},
+  {id:'c:juk',n:'호박죽',need:{pumpkin:1,milk:1},sell:540,eat:110,dish:['bowl','#f6a838','#ffd88a']},
+  {id:'c:namul',n:'시금치나물',need:{spinach:2},sell:200,eat:55,dish:['plate','#349444','#74d068']},
+  {id:'c:muk',n:'도토리묵',need:{acorn:3},sell:140,eat:50,dish:['plate','#8a5c38','#b47c52']},
+  {id:'c:berryjam',n:'산딸기잼',need:{wildberry:3},sell:170,eat:40,dish:['cup','#c0306a','#f06a98']},
+  {id:'c:rootsoup',n:'겨울뿌리탕',need:{winterroot:1,mushroom:1},sell:180,eat:85,dish:['bowl','#b48ad4','#f0dcb8']},
+  {id:'c:songi',n:'송이구이',need:{songi:1},sell:200,eat:80,dish:['plate','#a8744a','#e8d0a8']},
+  {id:'c:lavtea',n:'라벤더차',need:{lavender:2},sell:190,eat:45,dish:['cup','#b89ae8','#e8dcfa']},
+  {id:'c:troutsteam',n:'산천어찜',need:{yamame:1,fern:1},sell:290,eat:95,dish:['fish','#e0a878','#a87048']}
 ];
 COOK.forEach(r=>def(r.id,r.n,r.sell,{cat:'요리',eat:r.eat,dish:r.dish}));
 const FRUITY=['strawberry','tomato','watermelon','pumpkin'];
-CIDS.forEach(id=>{const c=CROPS[id],j=FRUITY.includes(id);def((j?'jam:':'pk:')+id,c.n+(j?' 잼':' 장아찌'),c.sell*2+40,{cat:'가공',jarCol:c.c,pickle:!j});});
-def('jam:wildberry','산딸기 잼',140,{cat:'가공',jarCol:'#c0306a'});def('cheese','치즈',390,{cat:'가공'});def('mayo','마요네즈',160,{cat:'가공'});def('yarn','털실',780,{cat:'가공'});
+CIDS.forEach(id=>{const c=CROPS[id],j=FRUITY.includes(id);def((j?'jam:':'pk:')+id,c.n+(j?' 잼':' 장아찌'),Math.round(c.sell*1.6+20),{cat:'가공',jarCol:c.c,pickle:!j});});
+def('jam:wildberry','산딸기 잼',110,{cat:'가공',jarCol:'#c0306a'});def('cheese','치즈',300,{cat:'가공'});def('mayo','마요네즈',120,{cat:'가공'});def('yarn','털실',600,{cat:'가공'});
 function jarOut(k){if(CROPS[k])return(FRUITY.includes(k)?'jam:':'pk:')+k;return{wildberry:'jam:wildberry',milk:'cheese',egg:'mayo',wool:'yarn'}[k]||null;}
 const CRAFT=[
   {id:'p:tsign',n:'밭 팻말',need:{wood:2},make:2,desc:'글자를 적을 수 있는 작은 나무 팻말. 밭 옆에 꽂아요. 누르면 글자를 바꿔요.'},
@@ -364,6 +364,7 @@ const YARD=[
   ['p:fountain','✨ 정원 분수',15000,'물이 퐁퐁 솟는 3단 분수.'],
   ['p:goldbear','✨ 황금 곰 동상',50000,'번쩍번쩍. 부자 농부의 상징.']
 ];
+YARD.forEach(y=>{y[2]=Math.round(y[2]*1.5/50)*50;});
 YARD.forEach(([id,n])=>def(id,n,1,{cat:'마당 장식',place:true}));
 // 글자를 적는 팻말: 기본 글자
 const SIGNS={'p:tsign':'감자','p:sign':'소현밭'};
@@ -405,16 +406,17 @@ const FURN={
   wreath:{n:'꽃 리스',w:1,h:1,price:300,wall:true},wshelf:{n:'벽 선반',w:2,h:1,price:450,wall:true},mirror:{n:'둥근 거울',w:1,h:1,price:500,wall:true},
   garland:{n:'별 조명줄',w:2,h:1,price:600,wall:true}
 };
+Object.values(FURN).forEach(f=>{if(f.price&&!f.fest)f.price=Math.round(f.price*1.5/50)*50;});
 Object.entries(FURN).forEach(([id,f])=>def('f:'+id,f.n,Math.floor(f.price/4),{cat:'가구',furn:id}));
 const WALLS=[{n:'크림 벽지',a:'#f8ebcf',b:'#efdcb4',p:0},{n:'민트 줄무늬',a:'#d6f2e4',b:'#b4e0cc',p:500},{n:'분홍 꽃무늬',a:'#fbdde6',b:'#f2a8c0',p:500},
   {n:'하늘 체크',a:'#dcebfa',b:'#bcd6f2',p:500},{n:'통나무 벽',a:'#d49e66',b:'#b8824e',p:800},{n:'밤하늘 별',a:'#36437a',b:'#f8dc5a',p:1200}];
 const FLOORS=[{n:'원목 마루',a:'#c88e5a',b:'#b07a4a',k:'plank',p:0},{n:'체크 타일',a:'#f6f2e6',b:'#d8cfb6',k:'check',p:600},
   {n:'민트 카펫',a:'#a6dcc8',b:'#92ceb8',k:'carpet',p:600},{n:'짙은 마루',a:'#86583a',b:'#724a30',k:'plank',p:800},{n:'분홍 카펫',a:'#f8ccda',b:'#f0b8ca',k:'carpet',p:800}];
-const ANIM={chicken:{n:'닭',price:800,prod:'egg',every:1},sheep:{n:'양',price:2000,prod:'wool',every:3},cow:{n:'소',price:2500,prod:'milk',every:1}};
+const ANIM={chicken:{n:'닭',price:1500,prod:'egg',every:1},sheep:{n:'양',price:4500,prod:'wool',every:3},cow:{n:'소',price:5500,prod:'milk',every:1}};
 const ANAMES=['몽이','콩이','두부','보리','호떡','꼬미','망고','찹쌀','누룽지','라떼','깨비','솜사탕'];
 const FORAGE=[['fern','flower','mushroom'],['wildberry','flower'],['mushroom','acorn'],['winterroot']];
-const ZONES={north:{n:'북쪽 언덕',x:11,y:2,w:10,h:5,price:1500},east:{n:'동쪽 밭',x:21,y:9,w:9,h:5,price:3000},ne:{n:'동북 숲터',x:22,y:2,w:8,h:5,price:5000}};
-const HOUSE_LV=[{W:10,H:8},{W:14,H:10,price:3000,need:{wood:60}},{W:18,H:12,price:10000,need:{wood:120,stone:60}},{W:22,H:14,price:30000,need:{wood:200,stone:120,iron:20}},{W:26,H:16,price:80000,need:{wood:300,stone:200,gold:15}}];
+const ZONES={north:{n:'북쪽 언덕',x:11,y:2,w:10,h:5,price:4000},east:{n:'동쪽 밭',x:21,y:9,w:9,h:5,price:8000},ne:{n:'동북 숲터',x:22,y:2,w:8,h:5,price:15000}};
+const HOUSE_LV=[{W:10,H:8},{W:14,H:10,price:6000,need:{wood:60}},{W:18,H:12,price:25000,need:{wood:120,stone:60}},{W:22,H:14,price:70000,need:{wood:200,stone:120,iron:20}},{W:26,H:16,price:180000,need:{wood:300,stone:200,gold:15}}];
 
 const CHARS=[
   {id:'farmer',n:'소현',t:'h',skin:'#fde0c8',hair:'#7a4424',shirt:'#f06a5a',pants:'#4a6ab0',hat:'straw',d:'밀짚모자 농부'},
@@ -643,7 +645,7 @@ function newGame(charId,name){
     farm:genFarm(),town:{obj:{}},house:{lvl:1,furn:[{id:'bed',x:6,y:2}],wall:0,floor:0,walls:[0],floors:[0]},
     zones:{},coop:false,animals:[],feed:0,rel:{},mineMax:0,mineFloor:1,warned:0,stats:{harvest:0,fish:0,ore:0,cook:0,plant:0,ship:0},quest:0,tools:{hoe:0,can:0,axe:0,pick:0,rod:0},sound:true};
   NPCS.forEach(n=>S.rel[n.id]={pt:0,talked:false,gifted:false,known:{},got:false});
-  wildFix();newMarket();
+  wildFix();newMarket();applyHud();
   goMap('house',6,4,'down');
   spawnForage(); genReq(); save();
 }
@@ -673,7 +675,7 @@ function load(){
 function save(){ if(!S) return; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
 const add=(k,n)=>{S.inv[k]=(S.inv[k]||0)+n; if(S.inv[k]<=0) delete S.inv[k]; if(n>0)dexMark(k);};
 /* ---- 도감: 처음 얻은 것을 적어 두고, 한 갈래를 다 채우면 상을 준다 ---- */
-const DEX_CATS=[['작물','작물',2000],['채집','채집',2500],['낚시','물고기',3000],['광물','광물',1500],['목축','목축',1000],['요리','요리',5000]];
+const DEX_CATS=[['작물','작물',1200],['채집','채집',1500],['낚시','물고기',1800],['광물','광물',900],['목축','목축',600],['요리','요리',3000]];
 const dexList=cat=>Object.values(IT).filter(it=>it.cat===cat).map(it=>it.id);
 function dexMark(k,quiet){
   const it=IT[k];if(!S||!it||!DEX_CATS.some(c=>c[0]===it.cat))return;
@@ -1385,7 +1387,7 @@ function animalAt(tx,ty){
 
 /* =================== 도구 강화·소리 =================== */
 const TLV=['기본','구리','철','금'];
-const TUP=[null,{price:1000,ore:'copper'},{price:3000,ore:'iron'},{price:8000,ore:'gold'}];
+const TUP=[null,{price:2500,ore:'copper'},{price:7000,ore:'iron'},{price:18000,ore:'gold'}];
 const TUPDESC={hoe:'한 번에 앞으로 더 많은 칸을 갈아요',can:'한 번에 여러 칸에 물을 주고 물을 더 많이 담아요',axe:'나무를 더 적게 찍어도 넘어가요',pick:'바위를 더 빨리 깨요',rod:'낚시 초록 칸이 넓어져요'};
 const tlv=k=>(S&&S.tools&&S.tools[k])||0;
 const canMax=()=>CAN_MAX+tlv('can')*20;
@@ -1507,7 +1509,7 @@ const NEWS=['오늘 서울 집값 0.3% 올랐습니다 ^^ 고객님 상추값은
   '오늘은 집값 얘기 안 하겠습니다. …0.1% 올랐어요.','김사장의 오늘 운세: 고객님 통장이 웃는 날! (제 수수료도요)'];
 
 /* =================== 반려동물·게시판·항아리 =================== */
-const PETS={dog:{n:'강아지',price:1500,names:['바둑이','콩떡','초코','인절미']},cat:{n:'고양이',price:1500,names:['치즈','까망','모찌','호떡']}};
+const PETS={dog:{n:'강아지',price:3000,names:['바둑이','콩떡','초코','인절미']},cat:{n:'고양이',price:3000,names:['치즈','까망','모찌','호떡']}};
 function drawPet(c,type,x,y,dir,ph,noShadow){
   c.save();c.translate(x,y);if(!noShadow)E(c,0,0,5,1.5,'rgba(40,20,0,.18)');if(dir==='left')c.scale(-1,1);
   const w=ph!=null?Math.sin(ph):0;c.translate(0,ph!=null?-Math.abs(w)*.8:0);
@@ -1880,7 +1882,7 @@ function watchTV(){
 function ship(){
   const keys=sellable(S.sel)?[S.sel]:Object.keys(S.inv).filter(k=>sellable(k)&&IT[k].cat!=='요리'&&IT[k].cat!=='재료');
   if(!keys.length){openBin();toast('팔 것을 들고 누르면 그것만, 도구를 들고 누르면 작물·채집·생선·광물을 한꺼번에 넣어요.');return;}
-  let n=0,v=0;keys.forEach(k=>{const q=S.inv[k];S.ship[k]=(S.ship[k]||0)+q;n+=q;v+=q*priceOf(k);delete S.inv[k];});S.stats.ship+=n;
+  let n=0,v=0;keys.forEach(k=>{const q=S.inv[k];S.ship[k]=(S.ship[k]||0)+q;n+=q;v+=q*priceOf(k);delete S.inv[k];if(S.todo){S.todo.shipped=1;if(S.market&&S.market.items.includes(k))S.todo.mkt=1;}});S.stats.ship+=n;
   burst(BIN.x,BIN.y,'#ffe070');sfx('coin');pop(BIN.x,BIN.y,'+'+won(v),'#ffe070');toast(n+'개를 출하함에 넣었어요. 내일 아침 '+won(v)+' 들어와요. 잘못 넣었으면 빈손으로 출하함을 다시 누르세요.');refreshBar();
 }
 function breakRock(i,x,y,o){
@@ -2038,9 +2040,9 @@ const QUESTS=[
     letter:'시골 집을 넓히셨네요!\n이 정도 평수면 서울에선 아파트 한 동…\n\n은 아니고 지하 주차장 한 칸 값입니다 ^^\n축하 선물로 벽난로 보내요. (중고, 연기 조금 남)'},
   {t:'이웃사촌',d:'누군가와 하트 5개 되기',p:()=>[Math.max(...NPCS.map(n=>hearts(n.id))),5],rw:{money:1000},
     letter:'마을에 단짝이 생기셨군요.\n서울 아파트 가시면 옆집 얼굴은 이사 나갈 때 처음 봅니다.\n\n지금을 즐기세요 고객님. 1,000원.'},
-  {t:'계약금',d:'계약금 30,000원 모아서 내기',p:()=>[Math.min(S.money,30000),30000],rw:{pay:30000},
-    letter:'고객님!!! 계약금 30,000원 입금 확인했습니다!!\n\n그런데요 고객님…\n그새 집값이 올랐습니다 ^^\n\n잔금 100,000원이 더 필요합니다.\n저도 마음이 아픕니다. (수수료는 그대로입니다)'},
-  {t:'잔금 (진짜 마지막)',d:'잔금 100,000원 모아서 내기',p:()=>[Math.min(S.money,100000),100000],rw:{pay:100000,apt:true},
+  {t:'계약금',d:'계약금 80,000원 모아서 내기',p:()=>[Math.min(S.money,80000),80000],rw:{pay:80000},
+    letter:'고객님!!! 계약금 80,000원 입금 확인했습니다!!\n\n그런데요 고객님…\n그새 집값이 올랐습니다 ^^\n\n잔금 300,000원이 더 필요합니다.\n저도 마음이 아픕니다. (수수료는 그대로입니다)'},
+  {t:'잔금 (진짜 마지막)',d:'잔금 300,000원 모아서 내기',p:()=>[Math.min(S.money,300000),300000],rw:{pay:300000,apt:true},
     letter:'축하합니다!!! 서울 아파트 계약 완료!!\n\n위치는… 서울 맞습니다. 서울 끝자락, 경기도랑 딱 1m 차이.\n역까지 마을버스 40분, 반지하 아니고 "반지상"입니다 ^^\n\n어쨌든 이제 고객님도 서울 시민!\n\n…근데 솔직히 소현밭이 더 좋지 않으세요?\n저라면 그냥 거기 살겠습니다.'}
 ];
 const INTRO='[문자] 왕부자 부동산 김사장입니다 ^^\n\n고객님, 서울 원룸 월세 계약이 이번 달로 끝나시죠?\n집주인분이 보증금을 두 배로 올리신답니다 ^^\n\n그래서 제가 강력 추천드린 "소현밭"!\n전 주인이 "농사 너무 힘들다"며 사흘 만에 헐값에 내놓은 시골 땅입니다. 잡초는 덤이에요.\n\n여기서 열심히 농사지어 돈 모으시면…\n서울 아파트, 꿈이 아닙니다!! (아마도)\n\n※ 집값은 고객님 통장 잔고보다 항상 조금 빨리 오릅니다 ^^';
@@ -2134,7 +2136,7 @@ function endDay(passed){
   setTimeout(()=>{
     const lines=[];let total=0;
     for(const k in S.ship){const n=S.ship[k],p=priceOf(k)*n;total+=p;lines.push([k,n,p]);}
-    const vb=lines.length>=10?20:lines.length>=5?10:0,vbAmt=Math.round(total*vb/100);total+=vbAmt;
+    const vb=lines.length>=10?10:lines.length>=5?5:0,vbAmt=Math.round(total*vb/100);total+=vbAmt;
     S.money+=total;S.ship={};
     soldLog(lines,vb);
     let lost=0;if(passed){lost=Math.min(1000,Math.floor(S.money*.1));S.money-=lost;}
@@ -2190,7 +2192,7 @@ function endDay(passed){
       if(ft)notes.push(['p:lantern','오늘은 '+ft.n+'! 마을 광장에서 오전 9시~밤 10시.']);
       NPCS.forEach(n=>{if(isBday(n.id))notes.push(['c:pudding','오늘은 '+n.n+'의 생일이에요! 선물을 주면 호감이 세 배로 올라요.']);});
       if(tour.money)notes.push(['p:sign','농장 구경 온 손님 '+tour.n+'명이 입장료 '+won(tour.money)+'을 내고 갔어요!'+(S.rain?' (비가 와서 손님이 적었어요)':'')+' · 예쁨 점수 '+tour.pts+'점']);
-      if(S.market)notes.push([S.market.items[0],'오늘의 특가: '+S.market.items.map(k=>IT[k].n).join('·')+' — 출하하면 1.5배 값을 쳐 줘요!']);
+      if(S.market)notes.push([S.market.items[0],'오늘의 특가: '+S.market.items.map(k=>IT[k].n).join('·')+' — 출하하면 1.3배 값을 쳐 줘요!']);
       helpNotes.forEach(t=>notes.push(['t:can',t]));
       if(petGift)notes.push(['a:'+S.pet.type,S.pet.name+'가 밤새 '+IT[petGift].n+'을(를) 물어 와서 집 앞에 뒀어요.']);
       if(!S.apt&&Math.random()<.35)notes.push(['agent',NEWS[rnd(NEWS.length)]]);
@@ -2200,7 +2202,7 @@ function endDay(passed){
       modal(`<h2>${passed?'새벽 2시, 그만 쓰러졌어요':'어젯밤 출하'}</h2>
         ${passed?`<p>이웃이 집까지 데려다 줬어요. 치료비로 ${won(lost)}이 나갔고, 오늘은 기운이 반만 찼어요.</p>`:''}
         ${lines.map(([k,n,p])=>`<div class="row"><img src="${icon(k)}" alt=""><div class="t"><b>${IT[k].n} ${n}개${p!==IT[k].sell*n?' <span style="color:#e0503a">특가!</span>':''}</b><span>개당 ${won(Math.round(p/n))}</span></div><span>${won(p)}</span></div>`).join('')}
-        ${vb?`<div class="row"><div class="t"><b>🎁 골고루 출하 보너스 +${vb}%</b><span>${lines.length}가지를 팔았어요${vb<20?' · 10가지면 +20%':''}</span></div><span>${won(vbAmt)}</span></div>`:lines.length?`<p class="sub">5가지 넘게 골고루 팔면 보너스 +10%, 10가지면 +20%!</p>`:''}
+        ${vb?`<div class="row"><div class="t"><b>🎁 골고루 출하 보너스 +${vb}%</b><span>${lines.length}가지를 팔았어요${vb<10?' · 10가지면 +10%':''}</span></div><span>${won(vbAmt)}</span></div>`:lines.length?`<p class="sub">5가지 넘게 골고루 팔면 보너스 +5%, 10가지면 +10%!</p>`:''}
         ${lines.length?`<div class="total"><span>합계</span><b>${won(total)}</b></div>`:''}
         <div class="acts"><button class="btn" id="mOk">좋아요</button></div>`);
       $('mOk').onclick=()=>{closeModal();after();};
@@ -2260,7 +2262,7 @@ function sheet(o){
 }
 function buy(price,fn,again){ if(S.money<price){toast('돈이 '+won(price-S.money)+' 모자라요.');return;} S.money-=price;fn();refreshBar();again(); }
 /* ---- 돈 벌기: 오늘의 특가 · 꾸민 농장 구경 손님 ---- */
-const priceOf=k=>Math.round(IT[k].sell*(S&&S.market&&S.market.items.includes(k)?1.5:1));
+const priceOf=k=>Math.round(IT[k].sell*(S&&S.market&&S.market.items.includes(k)?1.3:1));
 function newMarket(){
   const se=seasonOf(S.day);
   const fish=Object.keys(FISHES).filter(f=>Object.values(WATERS).some(w=>w.some(e=>e[0]===f&&e[2].includes(se))));
@@ -2283,17 +2285,17 @@ function decorScore(){
 function tourism(){
   const pts=decorScore();if(pts<15)return {pts,n:0,money:0};
   const rain=S.rain?.5:1,n=Math.max(1,Math.round(Math.min(40,pts/10)*rain*(.8+Math.random()*.4)));
-  return {pts,n,money:Math.round(pts*2.2*rain*(.85+Math.random()*.3))};
+  return {pts,n,money:Math.round(pts*1.2*rain*(.85+Math.random()*.3))};
 }
 /* ---- 판 물건 기록 · 되사기 ---- */
 const SOLD_DAYS=7;
 /* ---- 오늘 할 일: 아침마다 4~5개를 골라 두고, 다 하면 보너스 ---- */
-const TODO_REWARD=300;
+const TODO_REWARD=150;
 function liveCrops(){return Object.keys(S.farm.crop).filter(k=>{const c=S.farm.crop[k];return !c.dead&&c.g<CROPS[c.id].d;});}
 const TODOS={
   water:{t:()=>'밭에 물 다 주기',ok:()=>!S.rain&&liveCrops().length>0,prog:()=>{const l=liveCrops();return [l.filter(k=>S.farm.wet[k]).length,l.length];}},
-  ship:{t:()=>'출하함에 물건 넣기',ok:()=>true,prog:()=>[Object.keys(S.ship||{}).length?1:0,1]},
-  market:{t:()=>'특가 물건 출하하기 ('+S.market.items.map(k=>IT[k].n).join('·')+')',ok:()=>!!S.market,prog:()=>[S.market.items.some(k=>S.ship&&S.ship[k])?1:0,1]},
+  ship:{t:()=>'출하함에 물건 넣기',ok:()=>true,prog:()=>[S.todo.shipped||Object.keys(S.ship||{}).length?1:0,1]},
+  market:{t:()=>'특가 물건 출하하기 ('+S.market.items.map(k=>IT[k].n).join('·')+')',ok:()=>!!S.market,prog:()=>[S.todo.mkt||S.market.items.some(k=>S.ship&&S.ship[k])?1:0,1]},
   talk:{t:()=>'마을 사람 3명과 이야기하기',ok:()=>true,prog:()=>[Math.min(3,NPCS.filter(n=>S.rel[n.id].talked).length),3]},
   gift:{t:()=>'누군가에게 선물하기',ok:()=>true,prog:()=>[NPCS.some(n=>S.rel[n.id].gifted)?1:0,1]},
   bday:{t:()=>{const n=NPCS.find(n=>isBday(n.id));return (n?n.n:'')+' 생일 선물 주기 🎂';},ok:()=>NPCS.some(n=>isBday(n.id)),prog:()=>{const n=NPCS.find(n=>isBday(n.id));return [n&&S.rel[n.id].gifted?1:0,1];}},
@@ -2329,26 +2331,26 @@ function openTodo(){
 }
 /* ---- 업적 · 칭호 ---- */
 const ACH=[
-  ['harv1','첫 수확','작물 1개 거두기',()=>S.stats.harvest>=1,100,'새내기 농부'],
-  ['harv100','감자 장인','작물 100개 거두기',()=>S.stats.harvest>=100,800,'감자 장인'],
-  ['harv500','농사왕','작물 500개 거두기',()=>S.stats.harvest>=500,3000,'농사왕'],
-  ['fish10','낚시 입문','물고기 10마리 낚기',()=>S.stats.fish>=10,300,'낚시 새내기'],
-  ['fish100','강태공','물고기 100마리 낚기',()=>S.stats.fish>=100,2000,'강태공'],
-  ['rainbow','무지개를 낚다','무지개송어 낚기',()=>!!(S.dex&&S.dex.rainbow),800,'무지개 낚시꾼'],
-  ['mine10','광부','광산 10층 가기',()=>S.mineMax>=10,600,'광부'],
-  ['mine20','깊은 곳으로','광산 20층 가기',()=>S.mineMax>=20,2000,'두더지'],
-  ['cook20','요리사','요리 20번 하기',()=>S.stats.cook>=20,800,'요리사'],
-  ['anim4','동물 친구','동물 4마리 키우기',()=>S.animals.length>=4,600,'목장 주인'],
-  ['heart8','인기쟁이','누군가와 하트 8개',()=>NPCS.some(n=>hearts(n.id)>=8),1000,'인기쟁이'],
-  ['heartall','마을의 단짝','모든 마을 사람과 하트 5개',()=>NPCS.every(n=>hearts(n.id)>=5),3000,'마을의 단짝'],
-  ['deco200','꾸미기 장인','예쁨 점수 200점',()=>decorScore()>=200,1000,'꾸미기 장인'],
-  ['deco600','인테리어 고수','예쁨 점수 600점',()=>decorScore()>=600,3000,'인테리어 고수'],
-  ['explore','탐험가','숲·꽃동산·폭포 모두 가 보기',()=>S.seen&&S.seen.forest&&S.seen.meadow&&S.seen.falls,500,'탐험가'],
-  ['dex30','수집가','도감 30칸 채우기',()=>Object.keys(S.dex||{}).length>=30,1500,'수집가'],
-  ['todo10','성실왕','오늘 할 일 10번 끝내기',()=>(S.todoCnt||0)>=10,1500,'성실왕'],
+  ['harv1','첫 수확','작물 1개 거두기',()=>S.stats.harvest>=1,50,'새내기 농부'],
+  ['harv100','감자 장인','작물 100개 거두기',()=>S.stats.harvest>=100,400,'감자 장인'],
+  ['harv500','농사왕','작물 500개 거두기',()=>S.stats.harvest>=500,1500,'농사왕'],
+  ['fish10','낚시 입문','물고기 10마리 낚기',()=>S.stats.fish>=10,150,'낚시 새내기'],
+  ['fish100','강태공','물고기 100마리 낚기',()=>S.stats.fish>=100,1000,'강태공'],
+  ['rainbow','무지개를 낚다','무지개송어 낚기',()=>!!(S.dex&&S.dex.rainbow),400,'무지개 낚시꾼'],
+  ['mine10','광부','광산 10층 가기',()=>S.mineMax>=10,300,'광부'],
+  ['mine20','깊은 곳으로','광산 20층 가기',()=>S.mineMax>=20,1000,'두더지'],
+  ['cook20','요리사','요리 20번 하기',()=>S.stats.cook>=20,400,'요리사'],
+  ['anim4','동물 친구','동물 4마리 키우기',()=>S.animals.length>=4,300,'목장 주인'],
+  ['heart8','인기쟁이','누군가와 하트 8개',()=>NPCS.some(n=>hearts(n.id)>=8),500,'인기쟁이'],
+  ['heartall','마을의 단짝','모든 마을 사람과 하트 5개',()=>NPCS.every(n=>hearts(n.id)>=5),1500,'마을의 단짝'],
+  ['deco200','꾸미기 장인','예쁨 점수 200점',()=>decorScore()>=200,500,'꾸미기 장인'],
+  ['deco600','인테리어 고수','예쁨 점수 600점',()=>decorScore()>=600,1500,'인테리어 고수'],
+  ['explore','탐험가','숲·꽃동산·폭포 모두 가 보기',()=>S.seen&&S.seen.forest&&S.seen.meadow&&S.seen.falls,250,'탐험가'],
+  ['dex30','수집가','도감 30칸 채우기',()=>Object.keys(S.dex||{}).length>=30,750,'수집가'],
+  ['todo10','성실왕','오늘 할 일 10번 끝내기',()=>(S.todoCnt||0)>=10,750,'성실왕'],
   ['rich','부자 농부','가진 돈 50,000원',()=>S.money>=50000,0,'부자 농부'],
   ['bonk10','장난꾸러기','뿅망치로 10번 콩!',()=>(S.stats.bonk||0)>=10,0,'동네 말썽꾼'],
-  ['apt','서울 시민','서울 아파트 사기',()=>!!S.apt,5000,'서울 시민 (반지상)']
+  ['apt','서울 시민','서울 아파트 사기',()=>!!S.apt,2500,'서울 시민 (반지상)']
 ];
 let achAcc=0;
 function achTick(dt){
@@ -2365,6 +2367,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:17,d:'11월 30일',t:'가격 균형',items:['⚖️ 돈이 너무 빨리 모여서 균형을 맞췄어요','작물·가공품·요리 판매가 약 20% 내림 · 특가 1.3배 · 골고루 보너스 +5%/+10% · 오늘 할 일 150원 · 구경 손님 입장료 절반쯤 · 업적·도감 상금 줄임','집 늘리기·땅·축사·동물·도구 강화·도우미·반려동물 값 올림, 가구·마당 장식 1.5배','🏙️ 서울 아파트: 계약금 80,000원 · 잔금 300,000원','🔧 점검 수정: 이름에 특수문자 막기, 새 버전 창 반복 안 뜨게, 편지 바깥 누르면 빨리 넘기기, 출하 할 일 꺼내도 유지, 새 게임 투명도, 사진 모드 중 알림 미루기']},
   {v:16,d:'11월 30일',t:'돈 쓸 곳',items:['🏠 집 4단계(30,000원) · 5단계(80,000원) — 방이 훨씬 넓어지고 겉모습도 커져요','🧑‍🌾 도우미 고용 (만물상 → 도우미): 물 주기 · 동물 돌보기 · 수확을 매일 대신','✨ 고급 가구: 그랜드 피아노 · 대형 수족관 · 황금 침대 · 샹들리에','✨ 고급 마당: 정원 분수 · 황금 곰 동상 (50,000원)']},
   {v:15,d:'11월 30일',t:'계절 분위기',items:['🌸 봄엔 벚꽃잎, 🍂 가을엔 낙엽이 바깥에서 흩날려요 (비 오는 날은 쉬어요)']},
   {v:14,d:'11월 30일',t:'이름 · 물고기 크기',items:['🐔 동물·반려동물 이름 바꾸기 (축사 / 목장 → 내 동물·반려동물)','📏 낚은 물고기 크기(cm)와 🏅 최고 기록 — 도감 물고기 칸에 남아요']},
@@ -2389,9 +2392,9 @@ function openLog(){
 }
 /* ---- 도우미: 돈을 내면 매일 아침 대신 해 준다 ---- */
 const HELPERS={
-  water:{n:'💧 물 주기 도우미',cost:400,d:'매일 아침 갈아 둔 밭 전체에 물을 줘요'},
-  animal:{n:'🐔 동물 돌보미',cost:300,d:'매일 동물을 쓰다듬고 여물통 건초를 채워요 (건초값 포함)'},
-  harvest:{n:'🧺 수확 도우미',cost:600,d:'매일 아침 다 자란 작물을 거둬 가방에 넣어 줘요'}
+  water:{n:'💧 물 주기 도우미',cost:900,d:'매일 아침 갈아 둔 밭 전체에 물을 줘요'},
+  animal:{n:'🐔 동물 돌보미',cost:700,d:'매일 동물을 쓰다듬고 여물통 건초를 채워요 (건초값 포함)'},
+  harvest:{n:'🧺 수확 도우미',cost:1300,d:'매일 아침 다 자란 작물을 거둬 가방에 넣어 줘요'}
 };
 function runHelpers(){
   const out=[];S.help=S.help||{};const F=S.farm;
@@ -2440,7 +2443,7 @@ function soldRows(again){
 }
 function openBin(){
   const ag=openBin,r1=shipRows(ag),r2=soldRows(ag);
-  sheet({title:'출하함',sub:(S.market?'🔥 오늘의 특가: '+S.market.items.map(k=>IT[k].n).join('·')+' (1.5배) · ':'')+'오늘 넣은 건 밤사이 팔려요. 그 전엔 공짜로 꺼낼 수 있고, 판 뒤 '+SOLD_DAYS+'일 안에는 같은 값에 되살 수 있어요. · 가진 돈 '+won(S.money),
+  sheet({title:'출하함',sub:(S.market?'🔥 오늘의 특가: '+S.market.items.map(k=>IT[k].n).join('·')+' (1.3배) · ':'')+'오늘 넣은 건 밤사이 팔려요. 그 전엔 공짜로 꺼낼 수 있고, 판 뒤 '+SOLD_DAYS+'일 안에는 같은 값에 되살 수 있어요. · 가진 돈 '+won(S.money),
     rows:r1.concat(r2.length?[{t:'<span style="color:#8a6a48">— 최근에 판 것 —</span>'}]:[],r2),empty:'출하함이 비어 있고, 최근에 판 것도 없어요.'});
 }
 function openStore(tab){
@@ -2483,7 +2486,7 @@ function fishSize(id){const r=FISH_CM[id]||[10,40],u=Math.random(),cm=Math.round
 // 이름 바꾸기 (동물·반려동물)
 function renameModal(obj,label,back){
   modal(`<h2>${label} 이름 바꾸기</h2><label class="field">새 이름 (6자까지)<input id="rnIn" maxlength="6" value="${esc(obj.name)}" autocomplete="off"></label><div class="acts"><button class="btn plain" id="mNo">그대로</button><button class="btn" id="mYes">바꾸기</button></div>`);
-  lastSheet='';const inp=$('rnIn');const ok=()=>{const v=inp.value.trim().slice(0,6);if(v){obj.name=v;save();toast('이제 이름은 "'+v+'"예요!');}back?back():closeModal();};
+  lastSheet='';const inp=$('rnIn');const ok=()=>{const v=inp.value.replace(/[<>&"'`]/g,'').trim().slice(0,6);if(v){obj.name=v;save();toast('이제 이름은 "'+v+'"예요!');}back?back():closeModal();};
   $('mNo').onclick=()=>back?back():closeModal();$('mYes').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok();};setTimeout(()=>{try{inp.focus();inp.select();}catch(e){}},550);
 }
 function openCoop(){
@@ -2516,9 +2519,9 @@ function openCarp(tab){
       btns:[['짓기',()=>{if(payNeed(L.price,L.need)){S.house.lvl++;if(MAPID==='house')M=buildMap('house');toast('집이 넓어졌어요!');openCarp(tab);}},S.money<L.price||!needOk(L.need)]]});}
     else rows.push({ico:'b:house',t:'집 늘리기',s:'가장 큰 집이에요.'});
     const cn={wood:40,stone:20};
-    rows.push(S.coop?{ico:'b:coop',t:'축사',s:'다 지었어요. 은비네 목장에서 동물을 사 오세요.'}:{ico:'b:coop',t:'축사 짓기',s:`${won(2500)} · ${needText(cn)} · 닭, 양, 소를 8마리까지 키워요`,
-      btns:[['짓기',()=>{if(coopAreaCrops()){toast('축사 자리(농장 왼쪽 아래)에 심은 작물이 있어요. 먼저 거두거나 치워 주세요.');return;}if(payNeed(2500,cn)){coopClearArea();S.coop=true;S.feed=5;for(let x=PEN.x;x<PEN.x+PEN.w;x++)for(let y=PEN.y;y<PEN.y+PEN.h;y++){const i=y*32+x;if(x===PEN.x||x===PEN.x+PEN.w-1||y===PEN.y||y===PEN.y+PEN.h-1){if(x===8&&y===PEN.y){delete S.farm.obj[i];continue;}if(S.farm.g[i]!==4)S.farm.obj[i]={k:'place',id:'p:fence',fixed:true};}else delete S.farm.obj[i];}
-        if(MAPID==='farm')M=buildMap('farm');toast('축사를 지었어요! 여물통에 건초 5개를 덤으로 넣어 뒀어요.');openCarp(tab);}},S.money<2500||!needOk(cn)]]});
+    rows.push(S.coop?{ico:'b:coop',t:'축사',s:'다 지었어요. 은비네 목장에서 동물을 사 오세요.'}:{ico:'b:coop',t:'축사 짓기',s:`${won(6000)} · ${needText(cn)} · 닭, 양, 소를 8마리까지 키워요`,
+      btns:[['짓기',()=>{if(coopAreaCrops()){toast('축사 자리(농장 왼쪽 아래)에 심은 작물이 있어요. 먼저 거두거나 치워 주세요.');return;}if(payNeed(6000,cn)){coopClearArea();S.coop=true;S.feed=5;for(let x=PEN.x;x<PEN.x+PEN.w;x++)for(let y=PEN.y;y<PEN.y+PEN.h;y++){const i=y*32+x;if(x===PEN.x||x===PEN.x+PEN.w-1||y===PEN.y||y===PEN.y+PEN.h-1){if(x===8&&y===PEN.y){delete S.farm.obj[i];continue;}if(S.farm.g[i]!==4)S.farm.obj[i]={k:'place',id:'p:fence',fixed:true};}else delete S.farm.obj[i];}
+        if(MAPID==='farm')M=buildMap('farm');toast('축사를 지었어요! 여물통에 건초 5개를 덤으로 넣어 뒀어요.');openCarp(tab);}},S.money<6000||!needOk(cn)]]});
   }
   if(tab==='land') rows=Object.entries(ZONES).map(([id,z])=>S.zones[id]?{ico:'b:zone',t:z.n,s:'내 땅이에요.'}:{ico:'b:zone',t:z.n+' 사기',s:`${won(z.price)} · ${z.w}×${z.h}칸 · 덤불을 걷어 농장이 넓어져요`,
     btns:[['사기',()=>buy(z.price,()=>{S.zones[id]=true;const r=rng(z.price);for(let y=z.y;y<z.y+z.h;y++)for(let x=z.x;x<z.x+z.w;x++){const i=y*32+x;S.farm.g[i]=0;const v=r();if(v<.06)S.farm.obj[i]={k:'tree',hp:3};else if(v<.13)S.farm.obj[i]={k:'stone'};else if(v<.25)S.farm.obj[i]={k:'weed'};}
@@ -2531,7 +2534,7 @@ function openCarp(tab){
       btns:[[S.house.floors.includes(i)?'깔기':'사서 깔기',()=>{if(!S.house.floors.includes(i)){if(S.money<f.p){toast('돈이 모자라요.');return;}S.money-=f.p;S.house.floors.push(i);}S.house.floor=i;refreshBar();openCarp(tab);},S.house.floor===i||(!S.house.floors.includes(i)&&S.money<f.p)]]})));
   }
   const dp=decorScore();
-  sheet({title:'돌쇠 목공소',sub:`가진 돈 ${won(S.money)} · 나무 ${S.inv.wood||0} · 돌 ${S.inv.stone||0}<br>🏡 예쁨 점수 ${dp}점 → `+(dp<15?'15점부터 농장 구경 손님이 와요':`매일 아침 구경값 약 ${won(Math.round(dp*2.2))}`)+`<br>`+(tab==='furn'?' · 산 가구는 가방에 들어가요. 집 안에서 들고 바닥을 보고 누르면 놓여요. 놓은 가구는 도구를 들고 누르면 가방으로 (침대는 도끼로).':tab==='wallf'?' · 집 안에서 들고 위쪽 벽을 보고 누르면 걸려요. 도구를 들고 누르면 떼어져요.':tab==='yard'?' · 산 장식은 가방에 들어가요. 농장에서 들고 빈 풀밭·길을 보고 누르면 놓여요. 도끼로 누르면 다시 가방으로.':tab==='ext'?' · 바꾼 색은 바로 집에 칠해져요.':''),tabs,tab,onTab:openCarp,rows});
+  sheet({title:'돌쇠 목공소',sub:`가진 돈 ${won(S.money)} · 나무 ${S.inv.wood||0} · 돌 ${S.inv.stone||0}<br>🏡 예쁨 점수 ${dp}점 → `+(dp<15?'15점부터 농장 구경 손님이 와요':`매일 아침 구경값 약 ${won(Math.round(dp*1.2))}`)+`<br>`+(tab==='furn'?' · 산 가구는 가방에 들어가요. 집 안에서 들고 바닥을 보고 누르면 놓여요. 놓은 가구는 도구를 들고 누르면 가방으로 (침대는 도끼로).':tab==='wallf'?' · 집 안에서 들고 위쪽 벽을 보고 누르면 걸려요. 도구를 들고 누르면 떼어져요.':tab==='yard'?' · 산 장식은 가방에 들어가요. 농장에서 들고 빈 풀밭·길을 보고 누르면 놓여요. 도끼로 누르면 다시 가방으로.':tab==='ext'?' · 바꾼 색은 바로 집에 칠해져요.':''),tabs,tab,onTab:openCarp,rows});
 }
 function openCook(){
   sheet({title:'부엌',sub:'재료를 모아 요리해요. 요리는 먹으면 기운이 많이 차고, 팔거나 선물해도 좋아요.',
@@ -2612,7 +2615,7 @@ function openSaveCode(){
       localStorage.setItem(KEY,JSON.stringify(s));if(load()){npcInit();refreshBar();closeModal();dayBanner();applyHud();toast('불러왔어요!');}else throw 0;}
     catch(e){toast('코드가 올바르지 않아요. 처음부터 끝까지 다 붙여 넣었는지 확인해 주세요.');}};
 }
-function applyHud(){const a=(S&&S.hudA!=null?S.hudA:100)/100;document.documentElement.style.setProperty('--hudA',a);document.body.classList.toggle('hudclear',a<.6);}
+function applyHud(){try{const a=(S&&S.hudA!=null?S.hudA:100)/100;document.documentElement.style.setProperty('--hudA',a);document.body.classList.toggle('hudclear',a<.6);}catch(e){}}
 let resetArm=0;
 function openMenu(){
   const ch=CHARS.find(c=>c.id===S.char),st=S.stats;
@@ -2637,8 +2640,8 @@ function closeModal(){$('modalWrap').hidden=true;lastSheet='';}
 // 창 바깥(어두운 곳)을 누르면 닫는다 — 확인/닫기 버튼이 있는 창만 (버튼을 누른 것과 똑같이)
 $('modalWrap').addEventListener('click',e=>{
   if(e.target!==$('modalWrap')||!S)return;
-  const m=$('modal'),b=m.querySelector('#mOk')||m.querySelector('[data-close]')||m.querySelector('#mNo');
-  if(b)b.click();
+  const m=$('modal'),b=[m.querySelector('#mOk'),m.querySelector('[data-close]'),m.querySelector('#mNo')].find(x=>x&&x.offsetParent);
+  if(b)b.click();else{const st=m.querySelector('#cskip');if(st&&st.offsetParent)st.click();}
 });
 let photoOn=false;
 const busy=()=>!S||!$('modalWrap').hidden||sleeping||photoOn;
@@ -2668,7 +2671,7 @@ function bedNag(){
   // 실제 시계의 15분 칸(정각·15분·30분·45분)마다 한 번
   const slot=d.toDateString()+'-'+Math.floor(m/15);
   if(bedNagAt===slot)return;
-  if(!$('modalWrap').hidden||sleeping)return; // 다른 창이 열려 있으면 닫힌 뒤에
+  if(busy())return; // 다른 창·사진 모드면 끝난 뒤에
   bedNagAt=slot;
   const nm=S.name||'농부',ch=CHARS.find(c=>c.id===S.char)||CHARS[0];
   const hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,'0');
@@ -2682,12 +2685,13 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130141531';let verShown=false;
+const BUILD='20261130142009';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
     if(!v||v===BUILD||verShown)return;
-    const show=()=>{if(busy()){setTimeout(show,3000);return;}verShown=true;save();
+    if(checkVer.pending)return;checkVer.pending=true;
+    const show=()=>{if(verShown)return;if(busy()){setTimeout(show,3000);return;}verShown=true;save();
       modal(`<h2>✨ 새 버전이 나왔어요!</h2><p>더 좋아진 소현밭으로 바꿀게요. 진행은 그대로 저장돼 있어요.</p><div class="acts"><button class="btn plain" id="mNo">나중에</button><button class="btn" id="mYes">지금 새로고침</button></div>`);
       lastSheet='';$('mNo').onclick=closeModal;$('mYes').onclick=hardReload;};
     show();}).catch(()=>{});
@@ -2697,8 +2701,8 @@ function hardReload(){save();try{location.replace(location.pathname+'?v='+Date.n
 function manualVerCheck(){
   if(BUILD.startsWith('__')||!location.protocol.startsWith('http')){toast('여기서는 업데이트 확인을 못 해요.');return;}
   toast('최신 버전을 확인하는 중…');
-  fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{v=(v||'').trim();
-    if(v&&v!==BUILD){toast('새 버전이 있어요! 바꾸는 중…');setTimeout(hardReload,600);}else toast('지금이 최신 버전이에요 ✨');}).catch(()=>toast('인터넷 연결을 확인해 주세요.'));
+  fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
+    if(v&&/^d{10,}$/.test(v)&&v!==BUILD){toast('새 버전이 있어요! 바꾸는 중…');setTimeout(hardReload,600);}else toast('지금이 최신 버전이에요 ✨');}).catch(()=>toast('인터넷 연결을 확인해 주세요.'));
 }
 const buildText=()=>BUILD.startsWith('__')?'미리보기':BUILD.slice(4,6)+'월 '+BUILD.slice(6,8)+'일 '+BUILD.slice(8,10)+':'+BUILD.slice(10,12);
 setTimeout(checkVer,4000);setInterval(checkVer,5*60*1000);
