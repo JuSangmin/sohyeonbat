@@ -1587,8 +1587,11 @@ function plan(qx,qy){
   }
   const f=furnAt(x,y);
   if(f&&!(it&&it.furn&&FURN[f.id].flat)){
+    const isBed=f.id==='bed'||FURN[f.id].sleep;
+    if(it&&it.tool&&(!isBed||sel==='t:axe')) return {l:isBed?'침대 옮기기':'가구 치우기',f:()=>{S.house.furn.splice(S.house.furn.indexOf(f),1);add('f:'+f.id,1);
+      const bedLeft=S.house.furn.some(g=>g.id==='bed'||FURN[g.id].sleep);
+      toast(FURN[f.id].n+'를 가방에 넣었어요.'+((f.id==='bed'||FURN[f.id].sleep)&&!bedLeft?' 잠을 자려면 침대를 다시 놓아 주세요! (가방에서 들고 바닥을 보고 누르기)':''));refreshBar();}};
     if(f.id==='bed'||FURN[f.id].sleep) return {l:S.time<18*60?'침대 (저녁 6시~)':'잠자기',f:askSleep};
-    if(it&&it.tool) return {l:'가구 치우기',f:()=>{S.house.furn.splice(S.house.furn.indexOf(f),1);add('f:'+f.id,1);toast(FURN[f.id].n+'를 가방에 넣었어요.');refreshBar();}};
     if(f.id==='tv') return {l:'TV 보기',f:watchTV};
   }
   const i=I(x,y), g=M.g[i], o=M.obj[i], cr=M.crop[i];
@@ -1996,7 +1999,7 @@ function endDay(passed){
       if(S.pet.love>=150&&Math.random()<.35){const it=FORAGE[ns][rnd(FORAGE[ns].length)];for(let t=0;t<20;t++){const x=6+rnd(6),y=6+rnd(3),i=y*32+x;if(F.g[i]===0&&!F.obj[i]){F.obj[i]={k:'pick',item:it};petGift=it;break;}}}}
     spawnForage();MINE=null;
     S.time=360;S.energy=passed?Math.round(MAXE/2):MAXE;S.warned=0;
-    const bed=S.house.furn.find(f=>f.id==='bed');
+    const bed=S.house.furn.find(f=>f.id==='bed'||FURN[f.id].sleep);
     goMap('house',bed?bed.x:2,bed?Math.min(bed.y+2,houseDims().H-2):3,'down');
     save();refreshBar();morningSleep();
     const after=()=>{dayBanner();const ft=festToday();if(ft)setTimeout(()=>banner('오늘은 '+ft.n+'! 마을 광장 (오전 9시~밤 10시)'),2600);
@@ -2202,7 +2205,7 @@ function openCarp(tab){
       btns:[[S.house.floors.includes(i)?'깔기':'사서 깔기',()=>{if(!S.house.floors.includes(i)){if(S.money<f.p){toast('돈이 모자라요.');return;}S.money-=f.p;S.house.floors.push(i);}S.house.floor=i;refreshBar();openCarp(tab);},S.house.floor===i||(!S.house.floors.includes(i)&&S.money<f.p)]]})));
   }
   const dp=decorScore();
-  sheet({title:'돌쇠 목공소',sub:`가진 돈 ${won(S.money)} · 나무 ${S.inv.wood||0} · 돌 ${S.inv.stone||0}<br>🏡 예쁨 점수 ${dp}점 → `+(dp<15?'15점부터 농장 구경 손님이 와요':`매일 아침 구경값 약 ${won(Math.round(dp*2.2))}`)+`<br>`+(tab==='furn'?' · 산 가구는 가방에 들어가요. 집 안에서 들고 바닥을 보고 누르면 놓여요.':tab==='wallf'?' · 집 안에서 들고 위쪽 벽을 보고 누르면 걸려요. 도구를 들고 누르면 떼어져요.':tab==='yard'?' · 산 장식은 가방에 들어가요. 농장에서 들고 빈 풀밭·길을 보고 누르면 놓여요. 도끼로 누르면 다시 가방으로.':tab==='ext'?' · 바꾼 색은 바로 집에 칠해져요.':''),tabs,tab,onTab:openCarp,rows});
+  sheet({title:'돌쇠 목공소',sub:`가진 돈 ${won(S.money)} · 나무 ${S.inv.wood||0} · 돌 ${S.inv.stone||0}<br>🏡 예쁨 점수 ${dp}점 → `+(dp<15?'15점부터 농장 구경 손님이 와요':`매일 아침 구경값 약 ${won(Math.round(dp*2.2))}`)+`<br>`+(tab==='furn'?' · 산 가구는 가방에 들어가요. 집 안에서 들고 바닥을 보고 누르면 놓여요. 놓은 가구는 도구를 들고 누르면 가방으로 (침대는 도끼로).':tab==='wallf'?' · 집 안에서 들고 위쪽 벽을 보고 누르면 걸려요. 도구를 들고 누르면 떼어져요.':tab==='yard'?' · 산 장식은 가방에 들어가요. 농장에서 들고 빈 풀밭·길을 보고 누르면 놓여요. 도끼로 누르면 다시 가방으로.':tab==='ext'?' · 바꾼 색은 바로 집에 칠해져요.':''),tabs,tab,onTab:openCarp,rows});
 }
 function openCook(){
   sheet({title:'부엌',sub:'재료를 모아 요리해요. 요리는 먹으면 기운이 많이 차고, 팔거나 선물해도 좋아요.',
