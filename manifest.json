@@ -1,0 +1,17 @@
+{
+ "name": "소현밭 농장",
+ "short_name": "소현밭",
+ "start_url": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#8ed06a",
+ "theme_color": "#8ed06a",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
