@@ -315,6 +315,7 @@ CIDS.forEach(id=>{const c=CROPS[id],j=FRUITY.includes(id);def((j?'jam:':'pk:')+i
 def('jam:wildberry','산딸기 잼',140,{cat:'가공',jarCol:'#c0306a'});def('cheese','치즈',390,{cat:'가공'});def('mayo','마요네즈',160,{cat:'가공'});def('yarn','털실',780,{cat:'가공'});
 function jarOut(k){if(CROPS[k])return(FRUITY.includes(k)?'jam:':'pk:')+k;return{wildberry:'jam:wildberry',milk:'cheese',egg:'mayo',wool:'yarn'}[k]||null;}
 const CRAFT=[
+  {id:'p:tsign',n:'밭 팻말',need:{wood:2},make:2,desc:'글자를 적을 수 있는 작은 나무 팻말. 밭 옆에 꽂아요. 누르면 글자를 바꿔요.'},
   {id:'p:fence',n:'나무 울타리',need:{wood:2},make:2,desc:'농장에 세워요. 도끼로 치워요.'},
   {id:'p:path',n:'돌길',need:{stone:1},make:2,desc:'풀밭에 깔아요. 곡괭이로 걷어요.'},
   {id:'p:scarecrow',n:'허수아비',need:{wood:5,hay:3},make:1,desc:'둘레 8칸 작물을 까마귀에게서 지켜요.'},
@@ -326,12 +327,12 @@ const CRAFT=[
   {id:'p:sprk1',n:'구리 스프링클러',need:{copper:3,stone:2},make:1,desc:'아침마다 위아래양옆 4칸에 물을 줘요. 밭 사이에 놓아요.'},
   {id:'p:sprk2',n:'철 스프링클러',need:{iron:3,copper:2},make:1,desc:'아침마다 둘레 8칸에 물을 줘요.'},
   {id:'p:sprk3',n:'금 스프링클러',need:{gold:2,iron:3},make:1,desc:'아침마다 둘레 24칸에 물을 줘요.'},
-  {id:'p:tsign',n:'밭 팻말',need:{wood:2},make:2,desc:'글자를 적을 수 있는 작은 나무 팻말. 밭 옆에 꽂아요. 누르면 글자를 바꿔요.'},
   {id:'p:jar',n:'발효 항아리',need:{stone:12,wood:6},make:1,desc:'작물·우유·달걀·양털을 넣으면 다음 날 비싼 가공품이 돼요.'}
 ];
 CRAFT.forEach(r=>def(r.id,r.n,1,{cat:'만든 것',place:true}));
 // 목공소에서 사는 마당 장식
 const YARD=[
+  ['p:tsign','밭 팻말',100,'2개 묶음. 꽂으면 글자(예: 감자)를 적을 수 있어요.',2],
   ['p:mat','현관 매트',300,'집 문 앞에 깔아요. 밟고 지나갈 수 있어요.'],
   ['p:tulips','튤립 화단',350,'낮은 꽃밭. 밟고 지나갈 수 있어요.'],
   ['p:shrub','동글 관목',250,'동글동글 다듬은 나무.'],
@@ -624,7 +625,7 @@ function solid(x,y){
 let S=null;
 function newGame(charId,name){
   S={v:2,char:charId,name,day:1,time:360,money:500,energy:MAXE,can:CAN_MAX,
-    inv:{'seed:potato':12,'seed:lettuce':6},sel:'t:hoe',map:'house',px:0,py:0,dir:'down',ship:{},rain:false,
+    inv:{'seed:potato':12,'seed:lettuce':6,'p:tsign':3},gotTsign:1,sel:'t:hoe',map:'house',px:0,py:0,dir:'down',ship:{},rain:false,
     farm:genFarm(),town:{obj:{}},house:{lvl:1,furn:[{id:'bed',x:6,y:2}],wall:0,floor:0,walls:[0],floors:[0]},
     zones:{},coop:false,animals:[],feed:0,rel:{},mineMax:0,mineFloor:1,warned:0,stats:{harvest:0,fish:0,ore:0,cook:0,plant:0,ship:0},quest:0,tools:{hoe:0,can:0,axe:0,pick:0,rod:0},sound:true};
   NPCS.forEach(n=>S.rel[n.id]={pt:0,talked:false,gifted:false,known:{},got:false});
@@ -649,6 +650,7 @@ function load(){
     for(let x=0;x<=2;x++){const i=7*32+x;S.farm.g[i]=1;delete S.farm.obj[i];delete S.farm.crop[i];} // 숲 가는 길 (예전 저장)
     wildFix();
     if(!S.market)newMarket();
+    if(!S.gotTsign){S.gotTsign=1;S.inv['p:tsign']=(S.inv['p:tsign']||0)+3;setTimeout(()=>toast('🪧 선물: 밭 팻말 3개를 가방에 넣어 드렸어요! 들고 밭 옆 풀밭을 보고 누르면 꽂혀요.'),2500);}
     if(!S.dex){S.dex={};Object.keys(S.inv).forEach(k=>dexMark(k,true));Object.keys(S.ship||{}).forEach(k=>dexMark(k,true));}
     MAPID=S.map; M=buildMap(MAPID); return true;
   }catch(e){return false;}
