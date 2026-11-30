@@ -2312,7 +2312,9 @@ const busy=()=>!S||!$('modalWrap').hidden||sleeping;
 /* ---- 진짜 시계로 밤 10시 30분이 넘으면 15분마다 자라고 한다 ---- */
 const batchim=s=>{const c=(s||'').charCodeAt((s||'').length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;};
 let bedNagAt=0;
-const BED_NAG=['내일 해라!','밭은 도망 안 간다. 이제 자라!','감자도 자는 시간이야. 내일 하자!','눈 나빠진다~ 내일 또 하자!','서울 아파트는 내일 사도 된다. 얼른 자!'];
+const BED_NAG=['내일 해라!','밭은 도망 안 간다. 이제 자라!','감자도 자는 시간이야. 내일 하자!','눈 나빠진다~ 내일 또 하자!','서울 아파트는 내일 사도 된다. 얼른 자!',
+  '닭들도 다 잔다. 너만 안 잔다!','폰 내려놓고 이불 덮어라~','내일 아침에 못 일어난다?!','딸기도 밤엔 쉬어야 달아진대. 너도 자!','김사장도 자는 시간이다. 얼른 자라!'];
+let bedNagLast=-1;
 function bedNag(){
   if(!S||document.hidden)return;
   const d=new Date(),m=d.getHours()*60+d.getMinutes();
@@ -2328,7 +2330,7 @@ function bedNag(){
     <img src="${charImg(ch)}" alt="" style="width:72px;height:72px;margin:4px auto 0;display:block">
     <h2 style="margin:6px 0 4px">${esc(nm)}${batchim(nm)?'아':'야'} 이제 잘 시간이다</h2>
     <p style="font-size:18px;font-weight:800;margin:4px 0;color:#d0452a">벌써 ${hh%12||12}시 ${+mm}분이야!!</p>
-    <p class="sub">${BED_NAG[rnd(BED_NAG.length)]} · 게임은 자동으로 저장돼요.</p></div>
+    <p class="sub">${(()=>{let k;do{k=rnd(BED_NAG.length);}while(k===bedNagLast);bedNagLast=k;return BED_NAG[k];})()} · 게임은 자동으로 저장돼요.</p></div>
     <div class="acts"><button class="btn" id="mOk">알겠어요, 잘게요 💤</button></div>`);
   lastSheet='';$('mOk').onclick=()=>{save();closeModal();};
 }
