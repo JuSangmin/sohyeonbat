@@ -2343,6 +2343,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:15,d:'11월 30일',t:'계절 분위기',items:['🌸 봄엔 벚꽃잎, 🍂 가을엔 낙엽이 바깥에서 흩날려요 (비 오는 날은 쉬어요)']},
   {v:14,d:'11월 30일',t:'이름 · 물고기 크기',items:['🐔 동물·반려동물 이름 바꾸기 (축사 / 목장 → 내 동물·반려동물)','📏 낚은 물고기 크기(cm)와 🏅 최고 기록 — 도감 물고기 칸에 남아요']},
   {v:13,d:'11월 30일',t:'날씨 배경음',items:['☔ 비 오는 날엔 "비 오는 날" 곡과 빗소리 (바깥에서)','❄️ 겨울엔 숲·꽃동산·폭포도 "눈 오는 밭" 곡']},
   {v:12,d:'11월 30일',t:'투명도',items:['아래 안내문·가운데 알림·할 일 꼬리표도 "위쪽 창 바탕 진하기"를 따라요']},
@@ -2633,7 +2634,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130140744';let verShown=false;
+const BUILD='20261130141028';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -2952,6 +2953,12 @@ function render(){
   c.setTransform(1,0,0,1,0,0);
   if(M.out&&S.rain){c.fillStyle='rgba(40,60,100,.14)';c.fillRect(0,0,cv.width,cv.height);c.strokeStyle='rgba(210,230,255,.7)';c.lineWidth=1.4*scale/4;c.beginPath();
     for(const d of drops){d.y+=.016*d.s;d.x-=.003;if(d.y>1){d.y-=1;d.x=Math.random();}if(d.x<0)d.x+=1;const x=d.x*cv.width,y=d.y*cv.height;c.moveTo(x,y);c.lineTo(x-scale*.6,y+scale*2.4);}c.stroke();}
+  // 봄 꽃잎 · 가을 낙엽 (비 오는 날엔 쉰다) — 눈보다 훨씬 적게, 천천히 흔들리며
+  if(M.out&&(se===0||se===2)&&!S.rain){const t=nowMs/1000;for(let k=0;k<18;k++){const d=drops[k*5],fx=((d.x+t*.012*d.s+Math.sin(t*.7+k)*.03+1)%1)*cv.width,fy=((d.y+t*.035*d.s)%1)*cv.height,rot=t*1.6*d.s+k;
+    c.save();c.translate(fx,fy);c.rotate(rot);c.scale(scale*.95,scale*.95*(.35+.65*Math.abs(Math.cos(t*2+k))));
+    if(se===0){c.fillStyle=k%3?'rgba(255,190,214,.9)':'rgba(255,236,244,.95)';c.beginPath();c.ellipse(0,0,2.2,1.4,0,0,TAU);c.fill();}
+    else{c.fillStyle=['#e88a38','#d0602a','#f2b040'][k%3];c.beginPath();c.moveTo(-2.6,0);c.quadraticCurveTo(0,-2,2.6,0);c.quadraticCurveTo(0,2,-2.6,0);c.fill();}
+    c.restore();}}
   if(M.out&&se===3){c.fillStyle='rgba(255,255,255,.9)';for(const d of drops){const y=((d.y+nowMs/12000*d.s)%1)*cv.height,x=((d.x+Math.sin(nowMs/1500+d.y*9)*.02+1)%1)*cv.width;c.beginPath();c.arc(x,y,scale*.35*d.s,0,TAU);c.fill();}}
   const m=S.time;
   let dark=0;
