@@ -366,6 +366,16 @@ const YARD=[
   ['p:minipond','꼬마 연못',900,'금붕어가 헤엄쳐요.'],
   ['p:well','돌 우물',2500,'두레박 달린 우물.'],
   ['p:windmill','꼬마 풍차',3000,'바람개비가 빙글빙글.'],
+  ['p:stepstone','징검돌',300,'5개 묶음. 밟고 지나갈 수 있어요.',5],
+  ['p:hedge','생울타리',500,'5개 묶음. 옆에 놓으면 초록 담장으로 이어져요.',5],
+  ['p:picnic','피크닉 돗자리',700,'바구니 올린 체크 돗자리. 밟고 지나갈 수 있어요.'],
+  ['p:pinwheel','바람개비',500,'바람 불면 뱅글뱅글.'],
+  ['p:snowman','눈사람',800,'녹지 않는 신기한 눈사람.'],
+  ['p:bbq','바비큐 그릴',1600,'모락모락 연기가 나요.'],
+  ['p:rocker','흔들의자',1400,'살랑살랑 저절로 흔들려요.'],
+  ['p:lilypond','연꽃 연못',2000,'연잎 위에 개구리가 폴짝.'],
+  ['p:hammock','해먹',2200,'나무 둘 사이에 걸린 낮잠 자리.'],
+  ['p:telescope','✨ 별 망원경',6000,'밤이면 렌즈가 반짝여요.'],
   ['p:fountain','✨ 정원 분수',15000,'물이 퐁퐁 솟는 3단 분수.'],
   ['p:goldbear','✨ 황금 곰 동상',50000,'번쩍번쩍. 부자 농부의 상징.']
 ];
@@ -386,8 +396,8 @@ function editSign(o){
   $('mYes').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok();};
   setTimeout(()=>{try{inp.focus();inp.select();}catch(e){}},550);
 }
-const WALK_PLACE={'p:flowerbed':1,'p:mat':1,'p:tulips':1,'p:arch':1,'p:brick':1,'p:deck':1};
-const FLAT_PLACE={'p:flowerbed':1,'p:mat':1,'p:tulips':1,'p:brick':1,'p:deck':1};
+const WALK_PLACE={'p:flowerbed':1,'p:mat':1,'p:tulips':1,'p:arch':1,'p:brick':1,'p:deck':1,'p:stepstone':1,'p:picnic':1};
+const FLAT_PLACE={'p:flowerbed':1,'p:mat':1,'p:tulips':1,'p:brick':1,'p:deck':1,'p:stepstone':1,'p:picnic':1};
 // 집 겉모습
 const ROOFS=[['빨간 지붕','#e8705a',0],['파란 지붕','#5a8ad8',0],['초록 지붕','#6cb050',0],['분홍 지붕','#f08ab0',800],['보라 지붕','#9a78d8',800],['초콜릿 지붕','#8a5a3a',800],['노란 지붕','#f2c040',800]];
 const HWALLS=[['크림 벽','#f6dcae',0],['하얀 벽','#fbf8f2',600],['하늘 벽','#cfe6f8',600],['연두 벽','#d8f0c0',600],['분홍 벽','#fbdce4',600],['통나무 벽','#c8925a',900]];
@@ -666,7 +676,7 @@ function load(){
     if(S.sound==null)S.sound=true;
     if(S.zoom==null)S.zoom=1;
     if(!S.req)genReq();
-    ['plant','ship'].forEach(k=>{if(S.stats[k]==null)S.stats[k]=0;});
+    ['plant','ship'].forEach(k=>{if(S.stats[k]==null)S.stats[k]=0;});if(S.apt&&!S.aptLv)S.aptLv=1;
     if(S.map==='mine'){S.map='town';S.px=15*T+8;S.py=3*T+13;}
     if(!S.mig1){S.mig1=1;for(let x=0;x<=2;x++){const i=7*32+x;S.farm.g[i]=1;delete S.farm.obj[i];delete S.farm.crop[i];}} // 숲 가는 길 (예전 저장, 한 번만)
     wildFix();
@@ -1179,6 +1189,39 @@ function drawPlace(c,X,Y,id,pos){
     const t=nowMs/180;for(let k=0;k<6;k++){const a=k/6*TAU+t*.2,h=(t+k)%3;C(c,X+8+Math.cos(a)*(1+h*1.3),Y-6+h*h*1.3,.7,'rgba(200,235,255,.9)');}C(c,X+8,Y-6.4,1,'#ffffff');}
   else if(id==='p:goldbear'){E(c,X+8,Y+14.6,6.6,1.8,'rgba(40,20,0,.2)');RR(c,X+2,Y+11,12,4,1.2,'#8a6a2a',true);RR(c,X+2.6,Y+11.6,10.8,1,.4,'#c8a050');const G='#f2c84a',GD='#b88a18';E(c,X+8,Y+6.8,4.8,4.4,G,GD);C(c,X+8,Y,4,G,GD);C(c,X+4.6,Y-2.8,1.6,G,GD);C(c,X+11.4,Y-2.8,1.6,G,GD);E(c,X+8,Y+1.2,1.8,1.2,'#ffe48a');C(c,X+6.6,Y-.6,.5,GD);C(c,X+9.4,Y-.6,.5,GD);C(c,X+8,Y+.8,.55,GD);
     E(c,X+5.6,Y-1.6,1.2,2,'rgba(255,255,255,.55)');const tw=(Math.sin(nowMs/400)+1)/2;c.globalAlpha=tw;PG(c,[X+13,Y-6,X+13.6,Y-4.6,X+15,Y-4,X+13.6,Y-3.4,X+13,Y-2,X+12.4,Y-3.4,X+11,Y-4,X+12.4,Y-4.6],'#ffffff');c.globalAlpha=1;}
+  else if(id==='p:stepstone'){[[4.6,4.6,3.4,2.6],[11.4,8,3.6,2.8],[5.4,12.4,3.2,2.4]].forEach(([a,b2,rx,ry])=>{E(c,X+a,Y+b2+.7,rx,ry,'#7a766e');E(c,X+a,Y+b2,rx,ry,'#d8d2c6','#9a948a');E(c,X+a-1,Y+b2-.8,rx*.4,ry*.3,'rgba(255,255,255,.45)');});}
+  else if(id==='p:hedge'){
+    let l=true,r=true,u=false,d=false;const fa=(a,b)=>fenceAt(a,b,'p:hedge');
+    if(pos){l=fa(pos[0]-1,pos[1]);r=fa(pos[0]+1,pos[1]);u=fa(pos[0],pos[1]-1);d=fa(pos[0],pos[1]+1);}
+    const G='#4f9a3e',GL='#6cbc52';E(c,X+8,Y+14.6,7,1.6,'rgba(40,20,0,.16)');
+    if(u)RR(c,X+2.4,Y-3,11.2,10,4,G,true);if(d)RR(c,X+2.4,Y+8,11.2,8,4,G,true);
+    RR(c,X+(l?-.6:1.4),Y+2,(l?8.6:6.6)+(r?8.6:6.6),12.6,5,G,true);
+    for(const [a,b2] of [[3,5],[8,3.6],[13,5],[5.4,9],[10.6,9.4]])C(c,X+a,Y+b2,2.2,GL);
+    C(c,X+5,Y+5.6,.6,'#f8a0c4');C(c,X+11.6,Y+8.6,.6,'#ffffff');}
+  else if(id==='p:picnic'){RR(c,X+.4,Y+3,15.2,11,1.4,'#f4f0e8','#c86a6a');for(let k=0;k<4;k++){R(c,'rgba(222,80,80,.55)',X+.4+k*4,Y+3,1.9,11);R(c,'rgba(222,80,80,.45)',X+.4,Y+3+k*3,15.2,1.4);}
+    RR(c,X+8.6,Y+4.6,5.6,4.4,1.2,'#d8a060','#9a6a38');c.beginPath();c.arc(X+11.4,Y+4.8,2.4,Math.PI,0);st(c,'#9a6a38',.6);C(c,X+10.2,Y+4.4,.9,'#e85a4a');C(c,X+12.2,Y+4.2,.9,'#7ac860');
+    C(c,X+4,Y+10,1.6,'#ffffff','#c8c0b4');C(c,X+4,Y+10,.9,'#a0603a');}
+  else if(id==='p:pinwheel'){E(c,X+8,Y+14.6,2.6,.9,'rgba(40,20,0,.15)');RR(c,X+7.4,Y+1,1.2,14,.5,'#c8a070',true);
+    const a0=nowMs/260,cols=['#ff6a7a','#ffd23a','#5ab4f4','#7ac860'];for(let k=0;k<4;k++){c.save();c.translate(X+8,Y+.6);c.rotate(a0+k*Math.PI/2);PG(c,[0,0,0,-5.4,3.6,-2.2],cols[k],true);c.restore();}C(c,X+8,Y+.6,.9,'#ffffff',true);}
+  else if(id==='p:snowman'){E(c,X+8,Y+14.6,5.6,1.5,'rgba(40,20,0,.15)');C(c,X+8,Y+10.4,5,'#ffffff','#b8c8d8');C(c,X+8,Y+3.4,3.6,'#ffffff','#b8c8d8');
+    RR(c,X+4.8,Y+5.6,6.4,1.6,.7,'#e85a4a');RR(c,X+9.4,Y+5.8,1.6,3.4,.6,'#e85a4a');C(c,X+6.8,Y+2.8,.5,'#2a2a3a');C(c,X+9.2,Y+2.8,.5,'#2a2a3a');PG(c,[X+8,Y+3.6,X+11,Y+4.2,X+8,Y+4.6],'#f6a038');
+    RR(c,X+5.2,Y-2.6,5.6,3.4,.8,'#3a3a46');RR(c,X+4,Y,8,1.2,.5,'#3a3a46');C(c,X+8,Y+9,.55,'#3a3a46');C(c,X+8,Y+11.6,.55,'#3a3a46');LN(c,X+3.4,Y+8.6,X,Y+5.6,'#7a4a2a',.7);LN(c,X+12.6,Y+8.6,X+15.6,Y+6,'#7a4a2a',.7);}
+  else if(id==='p:bbq'){E(c,X+8,Y+14.6,5.6,1.5,'rgba(40,20,0,.16)');LN(c,X+4.4,Y+8,X+3,Y+15,'#3a3a46',1);LN(c,X+11.6,Y+8,X+13,Y+15,'#3a3a46',1);LN(c,X+8,Y+9,X+8,Y+15,'#3a3a46',1);
+    c.beginPath();c.arc(X+8,Y+5.4,6,0,Math.PI);c.closePath();fl(c,'#3a3a46');out(c,'#3a3a46',true);RR(c,X+1.6,Y+4.6,12.8,1.4,.6,'#8a8a96');
+    E(c,X+5.6,Y+4.2,1.8,.9,'#c8603a');E(c,X+10,Y+4.2,1.8,.9,'#c8603a');C(c,X+7.8,Y+4,1,'#7ac860');
+    const t=nowMs/900;for(let k=0;k<3;k++){const h=((t+k/3)%1);c.globalAlpha=(1-h)*.6;C(c,X+7+k*1.2+Math.sin(h*6+k)*1.4,Y+2-h*12,1.4+h*2,'#e8e8ec');}c.globalAlpha=1;}
+  else if(id==='p:rocker'){E(c,X+8,Y+14.6,6,1.5,'rgba(40,20,0,.15)');const r=Math.sin(nowMs/700)*.12;c.save();c.translate(X+8,Y+14);c.rotate(r);
+    c.beginPath();c.moveTo(-7,-.4);c.quadraticCurveTo(0,1.8,7,-.4);st(c,'#7a4a2a',1.4);RR(c,-5,-14,2,13,.8,'#a8744a',true);RR(c,-5,-6.4,10,2.4,.9,'#c8925a',true);RR(c,3,-6,1.6,5.6,.6,'#a8744a');RR(c,-5,-3,1.6,2.8,.6,'#a8744a');
+    for(const yy of [-12.6,-10.2,-7.8])LN(c,-4.6,yy,-3.4,yy,'#7a4a2a',.5);RR(c,-4.4,-9.6,7,3.4,1.4,'#f0a0b4','#c8708a');c.restore();}
+  else if(id==='p:lilypond'){E(c,X+8,Y+9.4,9,6,'#a8a49c','#7a766e');E(c,X+8,Y+9.4,7.4,4.6,'#4aa0d8');E(c,X+6,Y+8,3,1.2,'rgba(255,255,255,.25)');
+    const pad=(a,b2,rr)=>{c.beginPath();c.moveTo(X+a,Y+b2);c.arc(X+a,Y+b2,rr,.4,TAU-.1);c.closePath();fl(c,'#5aae40');out(c,'#5aae40',true);};pad(4.6,10.4,2.4);pad(11.6,8.4,2.2);pad(9,11.8,1.6);
+    flower(c,4.8+X,9.8+Y,'#f8a0c4');const hop=Math.max(0,Math.sin(nowMs/450))*.0;const fy=Y+7.2-Math.max(0,Math.sin(nowMs/600))*1.4;
+    E(c,X+11.6,fy,1.8,1.3,'#7ac860','#3a8a2a');C(c,X+10.8,fy-1.1,.6,'#ffffff','#3a8a2a');C(c,X+12.4,fy-1.1,.6,'#ffffff','#3a8a2a');C(c,X+10.8,fy-1.1,.25,'#222');C(c,X+12.4,fy-1.1,.25,'#222');}
+  else if(id==='p:hammock'){E(c,X+8,Y+14.6,8.6,1.6,'rgba(40,20,0,.16)');for(const a of [-1,14.6]){RR(c,X+a,Y-1,2.4,16,1,'#8a5a32',true);C(c,X+a+1.2,Y-3,3.4,'#5aae40',true);C(c,X+a+.2,Y-4.4,1.6,'#7ac860');}
+    const sw=Math.sin(nowMs/900)*.6;c.beginPath();c.moveTo(X+1.6,Y+3);c.quadraticCurveTo(X+8+sw,Y+15.6,X+14.4,Y+3);c.quadraticCurveTo(X+8+sw,Y+6.4,X+1.6,Y+3);fl(c,'#f2c26a');out(c,'#f2c26a',true);for(const [k,col] of [[.3,'#e8705a'],[.62,'#5ab4f4']]){c.beginPath();c.moveTo(X+1.6+k*2,Y+3+k*2.4);c.quadraticCurveTo(X+8+sw,Y+6.4+k*8.6,X+14.4-k*2,Y+3+k*2.4);st(c,col,.9);}E(c,X+4.6,Y+6,2.2,1.3,'#ffffff','#d8c8b0');}
+  else if(id==='p:telescope'){E(c,X+8,Y+14.6,5,1.4,'rgba(40,20,0,.16)');LN(c,X+8,Y+6,X+4,Y+15,'#6a5a4a',.9);LN(c,X+8,Y+6,X+12,Y+15,'#6a5a4a',.9);LN(c,X+8,Y+6,X+8,Y+15,'#6a5a4a',.9);
+    c.save();c.translate(X+8,Y+5);c.rotate(-.6);RR(c,-6,-2,12,4,1.6,'#3a4a8a','#22305a');RR(c,4.6,-2.6,2.4,5.2,.8,'#ffd23a','#b88a18');RR(c,-7,-1.4,1.4,2.8,.4,'#22305a');c.restore();
+    const on=S&&S.time>=1080;if(on){const tw=(Math.sin(nowMs/300)+1)/2;c.globalAlpha=.4+tw*.6;PG(c,[X+13,Y-4.6,X+13.6,Y-3.2,X+15,Y-2.6,X+13.6,Y-2,X+13,Y-.6,X+12.4,Y-2,X+11,Y-2.6,X+12.4,Y-3.2],'#fff6a0');c.globalAlpha=1;}}
   else if(id==='p:mat'){RR(c,X+1.4,Y+4,13.2,8.4,2.6,'#d86a5a','#a84a3a');RR(c,X+3,Y+5.6,10,5.2,1.8,'#f6c86a');heart(c,X+8,Y+8.4,1.5,'#e85a6a');}
   else if(id==='p:tulips'){RR(c,X+.8,Y+8,14.4,6.4,3,'#8a5a3a','#6a4026');[[3,'#ff6a7a'],[6.5,'#ffd23a'],[10,'#f8a0c4'],[13,'#b89ae8']].forEach(([a,col],k)=>{LN(c,X+a,Y+10,X+a,Y+5-k%2,'#4a9a36',.9);leaf(c,X+a,Y+9,2.4,k%2?.9:-.9,'#6ac050');
     c.beginPath();c.moveTo(X+a-1.6,Y+4-k%2);c.lineTo(X+a-1.6,Y+1.4-k%2);c.lineTo(X+a-.5,Y+2.4-k%2);c.lineTo(X+a,Y+1-k%2);c.lineTo(X+a+.5,Y+2.4-k%2);c.lineTo(X+a+1.6,Y+1.4-k%2);c.lineTo(X+a+1.6,Y+4-k%2);c.quadraticCurveTo(X+a,Y+6-k%2,X+a-1.6,Y+4-k%2);fl(c,col);out(c,col,true);});}
@@ -2186,6 +2229,56 @@ function gift(n,k){
   if(NST[n.id])burst(Math.floor(NST[n.id].x/T),Math.floor((NST[n.id].y-8)/T),taste==='hate'?'#9a9a9a':'#ef5a7a',taste==='love'?8:4,true);
   dialog(n,say);
 }
+/* ---- 📬 우편함 — 친해지면 마을 사람이 편지와 작은 선물을 보낸다 ({N} = 내 이름) ---- */
+const MAIL={
+  bongsun:[[2,'{N} 씨, 요즘 밭 지나가다 보니 감자 잎이 아주 반들반들하더구먼.\n\n씨앗 몇 개 넣었어요. 덤이에요, 덤.',['seed:potato',5]],
+    [4,'우리 가게 단골 중에 제일 예의 바른 사람이 누군지 알아요?\n{N} 씨예요.\n\n두 번째는 다온이. 사탕을 외상으로 사 가서 2등.\n달걀 넣었어요.',['egg',3]],
+    [7,'옛날에 서울 사는 아들이 "엄마, 서울 와서 살아" 했는데 안 갔어요. 이 마을이 좋아서.\n\n{N} 씨도 그럴 것 같아요.\n딸기 우유 하나 넣었어요. 차갑게 마셔요.',['c:berrymilk',1]]],
+  eunbi:[[2,'야 {N}! 우리 누렁이가 네 이름만 들으면 귀를 쫑긋해. 진짜야.\n\n우유 두 병 보낸다! 신선할 때 마셔.',['milk',2]],
+    [4,'어제 양털 깎다가 미끄러져서 털 더미에 파묻혔어.\n폭신해서 그냥 거기서 잤어… 비밀이다?\n\n털실 하나 줄게.',['wool',1]],
+    [7,'나 사실 서울에서 대학 다니다가 소 때문에 돌아왔거든. 후회 안 해.\n\n너도 여기 오래 있어라.\n내가 만든 푸딩이야.',['c:pudding',1]]],
+  dolsoe:[[2,'자네 집 지붕, 지나가다 봤네. 튼튼하게 잘 섰더군.\n\n남는 나무 좀 보내네. 버리긴 아깝고 해서.',['wood',20]],
+    [4,'망치질하다 손가락을 찧었네. 괜찮네.\n사나이는 울지 않… 좀 울었네.\n\n돌 좀 보내네. 담 쌓을 때 쓰게.',['stone',20]],
+    [7,'솔직히 말하네. 자네 같은 이웃은 처음이네.\n서울 가서 집 고칠 일 있으면 날 부르게. 출장비는 받네.\n\n철 좀 넣었네.',['iron',3]]],
+  bada:[[2,'허허, 젊은이. 어제 폭포에서 송어가 내 바늘을 물고 도망갔다네.\n오늘은 꼭 잡을 걸세. 잡으면 자랑하러 가지.\n\n붕어 한 마리 넣었네.',['carp',1]],
+    [4,'낚시는 기다림이라네.\n집값도 기다리면… 아니, 그건 기다리면 더 오르지. 허허.\n\n연어 한 마리 보내네.',['salmon',1]],
+    [7,'내 비밀 낚시 자리를 알려 주지.\n…폭포 왼쪽 바위 아래라네. 아무한테도 말하지 말게.\n\n메기 넣었네. 내가 잡은 것 중에 제일 못생긴 놈이야.',['catfish',1]]],
+  daon:[[2,'{N}님 안녕!!\n나 오늘 개미 100마리 셌어!! 101마리째에서 졸려서 잤어.\n\n조개 줄게!! 바닷가에서 주웠어!!',['shell',2]],
+    [4,'{N}님!! 엄마가 편지는 예쁜 글씨로 쓰래서 3시간 걸렸어!!!\n\n도토리 줄게. 다람쥐한테 뺏은 거 아니야. 진짜야.',['acorn',3]],
+    [7,'{N}님 나 커서 농부 될래!! 그리고 서울 아파트도 살 거야!!\n엄마가 둘 중에 하나만 하래.\n\n산딸기 줄게!!',['wildberry',3]]],
+  haram:[[2,'광산 3층 오른쪽 벽, 소리가 좀 달라. 거기 파 봐.\n…아님 말고.\n\n구리 좀 넣었어.',['copper',5]],
+    [4,'어두운 데 오래 있으면 햇빛이 고마워.\n너네 밭 보면 그런 기분이야.\n\n버섯 보내. 광산 입구에서 땄어. 먹어도 돼… 아마.',['mushroom',2]],
+    [7,'이거 내가 처음 캔 자수정이야. 10년 갖고 있었는데 너 줄게.\n\n대신 서울 가도 가끔 와.',['amethyst',1]]],
+  seoa:[[2,'{N}님 안녕하세요!\n학교 숙제로 "우리 마을 사람 인터뷰"를 하는데요,\n질문 1. 서울 아파트는 왜 사려고 하세요?\n\n(답장 안 하셔도 돼요 ㅎㅎ) 꽃 드릴게요.',['flower',3]],
+    [4,'인터뷰 숙제 A 받았어요!!\n선생님이 "농부님 답이 제일 웃겼다"고 하셨어요.\n제가 지어낸 건 비밀이에요 ㅎㅎ\n\n딸기 드려요.',['strawberry',2]],
+    [7,'저 나중에 서울로 대학 가면 {N}님 아파트 놀러 가도 돼요?\n반지하여도 괜찮아요!\n\n딸기 우유 드려요.',['c:berrymilk',1]]]
+};
+// 아침마다: 보낼 수 있는 편지 중 하나 (하루 최대 한 통)
+function mailMorning(){
+  S.mail=S.mail||[];S.mailSent=S.mailSent||{};
+  const can=NPCS.filter(n=>{const L=MAIL[n.id],k=S.mailSent[n.id]||0;return L&&L[k]&&hearts(n.id)>=L[k][0];});
+  if(!can.length||Math.random()>.7)return null;
+  const n=can[rnd(can.length)],k=S.mailSent[n.id]||0,L=MAIL[n.id][k];
+  S.mailSent[n.id]=k+1;S.mail.unshift({from:n.id,k,day:S.day,read:false,got:false});if(S.mail.length>40)S.mail.length=40;
+  return n;
+}
+function mailUnread(){return (S.mail||[]).filter(m=>!m.read).length;}
+function mailText(m){return MAIL[m.from][m.k][1].split('{N}').join(S.name||'농부');}
+function readMail(i){
+  const m=S.mail[i],n=NPCS.find(x=>x.id===m.from),g=MAIL[m.from][m.k][2];m.read=true;
+  const paras=mailText(m).split(/\n\n+/).map(p=>'<p style="margin:0 0 10px;line-height:1.65">'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
+  modal('<div style="background:#fffaf0;border:1.5px dashed #d8b88a;border-radius:14px;padding:14px 14px 4px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><img src="'+npcPortrait(n)+'" alt="" style="width:44px;height:44px"><b style="font-size:17px">'+n.n+'의 편지</b></div>'+paras+'<p style="text-align:right;color:#8a7a66;margin:0 0 8px">— '+n.n+'</p></div>'+
+    (g?'<div class="row"><img src="'+icon(g[0])+'" alt=""><div class="t"><b>'+(m.got?'받은 선물':'동봉된 선물')+'</b><span>'+IT[g[0]].n+' '+g[1]+'개</span></div></div>':'')+
+    '<div class="acts"><button class="btn plain" id="mNo">우편함</button><button class="btn" id="mOk">'+(g&&!m.got?'선물 받기':'확인')+'</button></div>',true);
+  lastSheet='';
+  const take=()=>{if(g&&!m.got){m.got=true;add(g[0],g[1]);sfx('coin');toast(IT[g[0]].n+' '+g[1]+'개를 받았어요!');refreshBar();}save();};
+  $('mOk').onclick=()=>{take();closeModal();};$('mNo').onclick=()=>{take();openMail();};
+}
+function openMail(){
+  S.mail=S.mail||[];
+  sheet({title:'📬 우편함',sub:S.mail.length?'안 읽은 편지 '+mailUnread()+'통 · 마을 사람과 친해지면(하트 2·4·7개) 아침에 편지가 와요.':'아직 편지가 없어요. 마을 사람과 하트 2개가 되면 아침에 편지가 오기 시작해요.',
+    rows:S.mail.map((m,i)=>{const n=NPCS.find(x=>x.id===m.from);return {img:npcPortrait(n),t:(m.read?'':'🔴 ')+n.n+'의 편지',s:SEASON[seasonOf(m.day)]+' '+domOf(m.day)+'일 · '+esc(mailText(m).split('\n')[0].slice(0,24))+'…',btns:[[m.read?'다시 읽기':'읽기',()=>readMail(i),false,m.read?'plain':'']]};})});
+}
 function openPeople(){
   sheet({title:'마을 사람들',sub:'하루에 한 번 말을 걸고, 한 번 선물할 수 있어요. 하트 3개가 되면 답례를 받아요. 아직 말 안 건 사람 머리 위엔 말풍선이 떠요.',
     rows:NPCS.map(n=>{const r=S.rel[n.id],kn=Object.entries(r.known);
@@ -2217,8 +2310,88 @@ const QUESTS=[
   {t:'계약금',d:'계약금 60,000원 모아서 내기',p:()=>[Math.min(S.money,60000),60000],rw:{pay:60000},
     letter:'고객님!!! 계약금 60,000원 입금 확인했습니다!!\n\n그런데요 고객님…\n그새 집값이 올랐습니다 ^^\n\n잔금 200,000원이 더 필요합니다.\n저도 마음이 아픕니다. (수수료는 그대로입니다)'},
   {t:'잔금 (진짜 마지막)',d:'잔금 200,000원 모아서 내기',p:()=>[Math.min(S.money,200000),200000],rw:{pay:200000,apt:true},
-    letter:'축하합니다!!! 서울 아파트 계약 완료!!\n\n위치는… 서울 맞습니다. 서울 끝자락, 경기도랑 딱 1m 차이.\n역까지 마을버스 40분, 반지하 아니고 "반지상"입니다 ^^\n\n어쨌든 이제 고객님도 서울 시민!\n\n…근데 솔직히 소현밭이 더 좋지 않으세요?\n저라면 그냥 거기 살겠습니다.'}
+    letter:'축하합니다!!! 서울 아파트 계약 완료!!\n\n위치는… 서울 맞습니다. 서울 끝자락, 경기도랑 딱 1m 차이.\n역까지 마을버스 40분, 반지하 아니고 "반지상"입니다 ^^\n\n어쨌든 이제 고객님도 서울 시민!\n\n…근데 솔직히 소현밭이 더 좋지 않으세요?\n저라면 그냥 거기 살겠습니다.'},
+  // ===== 2부: 반지하의 진실 =====
+  {t:'충격 고백',d:'김사장의 문자 확인하기',p:()=>[1,1],rw:{},
+    letter:'고객님… 정말 죄송합니다.\n\n계약서를 다시 보니까 "반지상"이 아니라 "반지하"였습니다 ^^;\n창문 밖으로 지나가는 사람 발목 보이시죠? 그게 뷰입니다.\n\n대신 좋은 매물을 또 알아 왔습니다!\n같은 건물 지상층, 250,000원.\n이번엔 진짜 지상입니다. 제 명함 걸고요.'},
+  {t:'햇빛 드는 집',d:'지상층 이사비 250,000원 모아서 내기',p:()=>[Math.min(S.money,250000),250000],rw:{pay:250000,apt:2},
+    letter:'이사 완료!! 이제 창문으로 하늘이 보입니다 고객님.\n\n…옆 건물 벽도 보이지만요. 하늘은 한 30cm?\n\n그래서 말인데요, 한강뷰 매물이 나왔습니다.\n500,000원. 라면 먹으며 한강 보는 삶, 어떠세요 ^^'},
+  {t:'한강뷰 라면',d:'한강뷰 아파트 500,000원 모아서 내기',p:()=>[Math.min(S.money,500000),500000],rw:{pay:500000,apt:3},
+    letter:'한강뷰 입성 축하드립니다!!!\n베란다에서 한강이 보입니다. 까치발 들면요.\n\n고객님… 이제 마지막 꿈 하나 남았습니다.\n강남 펜트하우스. 900,000원.\n제 인생 최대 수수료… 아니, 고객님 인생 최대 꿈입니다 ^^'},
+  {t:'강남 건물주',d:'강남 펜트하우스 900,000원 모아서 내기',p:()=>[Math.min(S.money,900000),900000],rw:{pay:900000,apt:4},
+    letter:'고객님…………\n\n강남 펜트하우스 계약서에 도장 찍었습니다.\n부동산 30년 하면서 농사로 펜트하우스 산 분은 처음 봅니다.\n\n이제 진짜 엔딩입니다. 정말 수고 많으셨어요.\n\n…근데 고객님, 솔직히 그래도 소현밭이 더 좋지 않으세요? ^^'}
 ];
+const APT_LV=[null,{n:'서울 반지하',b:'서울 아파트 보유자 (반지상)'},{n:'서울 지상층 빌라',b:'🏠 햇빛 드는 지상층으로 이사!'},{n:'한강뷰 아파트',b:'🌉 한강뷰 아파트 입성!'},{n:'강남 펜트하우스',b:'👑 강남 펜트하우스 주인!'}];
+/* ---- 서울 집 그림 (엔딩 · 이사 카드) ---- */
+function seoulImg(lv){
+  const cv=document.createElement('canvas');cv.width=320;cv.height=200;const c=cv.getContext('2d');c.scale(2,2);c.lineJoin='round';c.lineCap='round';
+  const sky=(a,b)=>{const g=c.createLinearGradient(0,0,0,100);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,160,100);};
+  const win=(x,y,w,h,lit)=>{RR(c,x,y,w,h,.8,lit?'#ffe9a0':'#9cc8e8','#5a4a40');LN(c,x+w/2,y,x+w/2,y+h,'#5a4a40',.5);};
+  if(lv===1){
+    // 반지하 방 안 — 높은 창문 밖으로 지나가는 발목만 보인다
+    R(c,'#cbbf9e',0,0,160,100);for(let x=0;x<160;x+=12)LN(c,x,0,x,78,'rgba(120,100,70,.12)',.6);
+    E(c,22,20,7,5,'rgba(90,110,70,.35)');E(c,28,25,4,3,'rgba(90,110,70,.3)');E(c,140,60,6,4,'rgba(90,110,70,.3)');
+    RR(c,38,6,84,30,2,'#8a7a66','#5a4a3a');R(c,'#b8c4d0',41,9,78,24);R(c,'#8a8a92',41,25,78,8);R(c,'#a4a4ac',41,24,78,2);
+    const legs=(x,col,sh)=>{RR(c,x,9,3.4,16,1.4,col,true);RR(c,x+5,11,3.4,14,1.4,col,true);E(c,x+1.6,25,3,1.5,sh,true);E(c,x+6.8,25,3,1.5,sh,true);};
+    legs(52,'#4a6ab0','#3a2a2a');legs(94,'#e86a7a','#ffffff');
+    for(let x=48;x<120;x+=8)LN(c,x,9,x,33,'#5a4a3a',.9);
+    R(c,'#a88a68',0,78,160,22);LN(c,0,78,160,78,'#7a6248',.8);
+    RR(c,8,62,46,20,3,'#f4f0e8','#9a8a7a');RR(c,10,58,14,8,3,'#ffffff','#9a8a7a');RR(c,26,64,28,18,2,'#8ab4e0','#5a7aa0');
+    RR(c,120,56,22,26,2,'#c89a6a','#7a5a3a');C(c,131,54,4,'#7ac860',true);
+    txt(c,'반지하…?',80,92,8,'#fff','#4a3a30');
+  }else if(lv===2){
+    sky('#8ad0f6','#d8f0ff');C(c,134,18,8,'#ffe070');E(c,30,18,12,4,'#fff');E(c,38,15,8,4,'#fff');
+    R(c,'#e8d8c0',34,22,92,62);PG(c,[30,24,80,10,130,24],'#c86a5a',true);
+    for(let y=30;y<76;y+=14)for(let x=42;x<120;x+=20)win(x,y,11,8,false);
+    RR(c,74,64,12,20,1,'#7a5a40',true);R(c,'#8ed06a',0,84,160,16);
+    // 내 창문 — 반짝
+    RR(c,41,57,13,10,1,'rgba(255,240,150,.6)');win(42,58,11,8,true);heart(c,47.5,54,2.4,'#f06a7a');
+    txt(c,'지상층!',80,94,8,'#fff','#4a6a30');
+  }else if(lv===3){
+    sky('#f6a868','#ffe0a8');C(c,80,58,14,'#ffd070');
+    R(c,'#5aa0d8',0,66,160,34);for(let i=0;i<8;i++)LN(c,8+i*20,74+(i%3)*7,20+i*20,74+(i%3)*7,'rgba(255,255,255,.6)',.8);
+    // 다리
+    R(c,'#8a6a8a',0,62,160,3);for(let x=6;x<160;x+=16){LN(c,x,62,x+8,52,'#8a6a8a',1);LN(c,x+8,52,x+16,62,'#8a6a8a',1);}
+    const tower=(x,w,h,col)=>{R(c,col,x,64-h,w,h);c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=.6;c.strokeRect(x,64-h,w,h);for(let y=64-h+4;y<60;y+=6)for(let xx=x+3;xx<x+w-3;xx+=5)R(c,(xx+y)%4?'#ffe9a0':'#d8c8b8',xx,y,2.6,3);};
+    tower(6,22,40,'#d8c0b0');tower(30,26,52,'#c8b0a8');tower(118,24,46,'#d0bcb0');tower(138,20,34,'#c0aca0');
+    txt(c,'한강뷰',80,90,9,'#fff','#2a5a8a');
+  }else{
+    sky('#1a1a4a','#4a3a8a');for(let i=0;i<22;i++){const h=Math.sin(i*12.9898)*43758.5453,f=h-Math.floor(h),g=Math.sin(i*78.233)*12543.13;C(c,f*160,(g-Math.floor(g))*56+3,.6,'#fff');}
+    const fw=(x,y,col)=>{for(let a=0;a<12;a++){const t=a/12*TAU;LN(c,x+Math.cos(t)*3,y+Math.sin(t)*3,x+Math.cos(t)*9,y+Math.sin(t)*9,col,1);}};
+    fw(26,22,'#ff7ab0');fw(136,16,'#ffd23a');fw(120,40,'#7ad0ff');
+    R(c,'#3a3a5a',60,16,40,84);c.strokeStyle='#22223a';c.lineWidth=.8;c.strokeRect(60,16,40,84);
+    for(let y=28;y<96;y+=6)for(let x=64;x<98;x+=6)R(c,(x*y)%7<4?'#ffe9a0':'#5a5a7a',x,y,3.4,3.4);
+    // 꼭대기 펜트하우스
+    RR(c,56,6,48,12,2,'#ffd23a','#c89a20');for(let x=60;x<102;x+=7)R(c,'#fff6c8',x,9,4.6,6);
+    PG(c,[72,6,76,-1,80,4,84,-1,88,6],'#ffd23a',true);
+    R(c,'#2a2a44',0,92,160,8);R(c,'#4a4a6a',20,60,30,40);R(c,'#4a4a6a',110,52,34,48);
+    for(let y=64;y<92;y+=6){R(c,'#ffe9a0',26,y,3,3);R(c,'#ffe9a0',38,y,3,3);R(c,'#ffe9a0',118,y-4,3,3);R(c,'#ffe9a0',132,y-4,3,3);}
+    txt(c,'강남 펜트하우스',80,95,8,'#ffd23a','#2a1a4a');
+  }
+  return cv.toDataURL();
+}
+let seoulPending=false;
+function seoulRecords(){
+  const best=NPCS.slice().sort((a,b)=>hearts(b.id)-hearts(a.id))[0];
+  const rows=[['📅 함께한 날',S.day+'일'],['🌱 거둔 작물',(S.stats.harvest||0)+'개'],['🐟 낚은 물고기',(S.stats.fish||0)+'마리'],['📦 출하한 물건',(S.stats.ship||0)+'개'],
+    ['⛏️ 광산 최고',(S.mineMax||0)+'층'],['🍳 요리',(S.stats.cook||0)+'번'],['🐔 키운 동물',S.animals.length+'마리'],['🏡 시골 집',S.house.lvl+'단계'],
+    ['💕 제일 친한 사람',best?best.n+' (하트 '+hearts(best.id)+'개)':'-'],['🏆 업적',ACH.filter(a=>S.ach&&S.ach[a[0]]).length+'/'+ACH.length]];
+  return rows.map(([a,b])=>'<div class="row"><div class="t"><b>'+a+'</b></div><span>'+esc(String(b))+'</span></div>').join('');
+}
+function seoulScene(lv,then){
+  const pages=lv===1?[{img:1,h:'🏙️ 드디어 서울 시민!',p:'잔금까지 다 냈어요. 이제 서울에 내 집이 생겼어요!'},{rec:1,h:'📒 지금까지의 기록'},{h:'📱 김사장',p:'고객님 정말 고생 많으셨습니다.<br><br>…근데 계약서를 다시 보는데 뭔가 이상하네요.<br>잠시만요 ^^;'}]
+    :lv===2?[{img:2,h:'🏠 지상층으로 이사!',p:'창문으로 하늘이 보여요. 발목 말고요!'}]
+    :lv===3?[{img:3,h:'🌉 한강뷰 입성!',p:'창밖으로 한강이 보여요. 라면 끓여 먹기 딱 좋은 뷰.'}]
+    :[{img:4,h:'👑 강남 펜트하우스!',p:'시골 농사로 강남 꼭대기 층까지 왔어요.'},{rec:1,h:'📒 지금까지의 기록'},{h:'🎉 THE END',p:'김사장: "이제 진짜 끝입니다. 수수료는 넉넉히 받았습니다 ^^<br>그래도 저는 소현밭이 더 좋다고 생각해요."<br><br>농장은 계속할 수 있어요. 여기까지 와 줘서 고마워요!'}];
+  let k=0;
+  const show=()=>{const pg=pages[k],last=k===pages.length-1;
+    modal('<h2>'+pg.h+'</h2>'+(pg.img?'<img src="'+seoulImg(pg.img)+'" alt="" style="width:100%;max-width:320px;display:block;margin:6px auto 10px;border-radius:14px">':'')+(pg.rec?seoulRecords():'')+(pg.p?'<p style="line-height:1.6">'+pg.p+'</p>':'')+
+      '<div class="acts"><button class="btn" id="mOk">'+(last?'좋아요':'다음 ('+(k+1)+'/'+pages.length+')')+'</button></div>',true);
+    lastSheet='';$('mOk').onclick=()=>{k++;if(k<pages.length)show();else{closeModal();then&&then();}};};
+  sfx('yay');show();
+}
+function openSeoul(){const lv=S.aptLv||0;if(!lv)return;
+  modal('<h2>🏙️ 내 서울 집</h2><img src="'+seoulImg(lv)+'" alt="" style="width:100%;max-width:320px;display:block;margin:6px auto 10px;border-radius:14px"><p class="sub" style="text-align:center">'+APT_LV[lv].n+'</p>'+seoulRecords()+'<div class="acts"><button class="btn" id="mOk">닫기</button></div>',true);lastSheet='';$('mOk').onclick=closeModal;}
 const INTRO='[문자] 왕부자 부동산 김사장입니다 ^^\n\n고객님, 서울 원룸 월세 계약이 이번 달로 끝나시죠?\n집주인분이 보증금을 두 배로 올리신답니다 ^^\n\n그래서 제가 강력 추천드린 "소현밭"!\n전 주인이 "농사 너무 힘들다"며 사흘 만에 헐값에 내놓은 시골 땅입니다. 잡초는 덤이에요.\n\n여기서 열심히 농사지어 돈 모으시면…\n서울 아파트, 꿈이 아닙니다!! (아마도)\n\n※ 집값은 고객님 통장 잔고보다 항상 조금 빨리 오릅니다 ^^';
 let chatT=null;
 function letterModal(title,body,extra,then,btn){
@@ -2264,6 +2437,7 @@ $('tipX').onclick=hideTip;
 let questAcc=0;
 function questTick(dt){
   questAcc+=dt;if(questAcc<.8)return;questAcc=0;
+  if(seoulPending)return;
   const q=QUESTS[S.quest];if(!q)return;
   const [a,b]=q.p();if(a<b)return;
   S.quest++;
@@ -2271,17 +2445,20 @@ function questTick(dt){
   if(q.rw.money){S.money+=q.rw.money;rw='선물: '+won(q.rw.money);}
   if(q.rw.item){add(q.rw.item[0],q.rw.item[1]);rw='선물: '+IT[q.rw.item[0]].n+' '+q.rw.item[1]+'개';refreshBar();}
   if(q.rw.pay){S.money-=q.rw.pay;rw=won(q.rw.pay)+'을 냈어요';}
-  if(q.rw.apt)S.apt=true;
+  const alv=q.rw.apt?(q.rw.apt===true?1:q.rw.apt):0;
+  if(alv){S.apt=true;S.aptLv=Math.max(S.aptLv||0,alv);}
   save();sfx('yay');
   const next=QUESTS[S.quest];
-  letterModal(AGENT+'의 문자',q.letter,`<p class="sub">${rw}${next?' · 다음 할 일: '+next.t:' · 서울 시민 등극! 엔딩을 봤어요. 농장은 계속 할 수 있어요.'}</p>`,()=>{if(q.rw.apt){banner('서울 아파트 보유자 (반지상)');burst(Math.floor(S.px/T),Math.floor(S.py/T)-1,'#ffd23a',20);}});
+  const tail=alv===1?' · 서울 시민 등극! 엔딩을 봤어요.':alv===4?' · 진짜 엔딩! 농장은 계속할 수 있어요.':next?' · 다음 할 일: '+next.t:'';
+if(alv)seoulPending=true;
+  letterModal(AGENT+'의 문자',q.letter,`<p class="sub">${rw}${tail}</p>`,()=>{if(alv){banner(APT_LV[alv].b);burst(Math.floor(S.px/T),Math.floor(S.py/T)-1,'#ffd23a',20);setTimeout(()=>seoulScene(alv,()=>{seoulPending=false;}),900);}});
 }
-function questText(){const q=QUESTS[S.quest];if(!q)return '서울 시민 (반지상) 달성';const [a,b]=q.p();return '할 일 · '+q.t+' '+(b>=1000?Math.floor(a/b*100)+'%':Math.min(a,b)+'/'+b);}
+function questText(){const q=QUESTS[S.quest];if(!q)return '👑 강남 펜트하우스 주인';const [a,b]=q.p();return '할 일 · '+q.t+' '+(b>=1000?Math.floor(a/b*100)+'%':Math.min(a,b)+'/'+b);}
 function openQuests(){
-  sheet({title:'서울 아파트 대작전',sub:'목표: 서울 아파트 사기. 김사장이 시키는 걸 하나씩 해 보세요. 집값은… 아무튼 화이팅.',
-    rows:QUESTS.map((q,i)=>{const done=i<S.quest,cur=i===S.quest;const [a,b]=cur?q.p():[0,0];
+  sheet({title:'서울 아파트 대작전',sub:S.aptLv?'지금 사는 서울 집: <b>'+APT_LV[S.aptLv].n+'</b>':'목표: 서울 아파트 사기. 김사장이 시키는 걸 하나씩 해 보세요. 집값은… 아무튼 화이팅.',
+    rows:(S.aptLv?[{ico:'b:house',t:'🏙️ 내 서울 집 보기',s:APT_LV[S.aptLv].n+' · 지금까지의 기록',btns:[['보기',openSeoul,false,'plain']]}]:[]).concat(QUESTS.map((q,i)=>{if(i>10&&i>S.quest)return null;const done=i<S.quest,cur=i===S.quest;const [a,b]=cur?q.p():[0,0];
       return {ico:done?'flower':cur?'b:house':'b:zone',t:(done?'✔ ':cur?'▶ ':'')+q.t,s:i>S.quest?'아직 비밀이에요':q.d+(cur?` · ${b>=1000?Math.floor(a/b*100)+'%':Math.min(a,b)+'/'+b}`:''),
-        btns:done?[['문자 다시 보기',()=>letterModal(AGENT+'의 문자',q.letter,'',openQuests),false,'plain']]:[]};})
+        btns:done?[['문자 다시 보기',()=>letterModal(AGENT+'의 문자',q.letter,'',openQuests),false,'plain']]:[]};}).filter(Boolean))
       .concat([{ico:'b:house',t:'첫 문자',s:'소현밭을 사던 날',btns:[['보기',()=>letterModal(AGENT+'의 첫 문자',INTRO,'',openQuests),false,'plain']]}])});
 }
 
@@ -2349,6 +2526,7 @@ function endDay(passed){
     if(S.pet){S.pet.love=Math.max(0,Math.min(1000,S.pet.love+(S.pet.pet?10:-5)));S.pet.pet=false;
       if(S.pet.love>=150&&Math.random()<.35){const it=FORAGE[ns][rnd(FORAGE[ns].length)];for(let t=0;t<20;t++){const x=6+rnd(6),y=6+rnd(3),i=y*32+x;if(F.g[i]===0&&!F.obj[i]){F.obj[i]={k:'pick',item:it};petGift=it;break;}}}}
     const helpNotes=runHelpers();
+    const mailN=mailMorning();
     spawnForage();MINE=null;
     S.time=360;S.energy=passed?Math.round(MAXE/2):MAXE;S.warned=0;
     const bed=S.house.furn.find(f=>f.id==='bed'||FURN[f.id].sleep);
@@ -2370,6 +2548,7 @@ function endDay(passed){
       helpNotes.forEach(t=>notes.push(['t:can',t]));
       if(petGift)notes.push(['a:'+S.pet.type,S.pet.name+'가 밤새 '+IT[petGift].n+'을(를) 물어 와서 집 앞에 뒀어요.']);
       if(!S.apt&&Math.random()<.35)notes.push(['agent',NEWS[rnd(NEWS.length)]]);
+      if(mailN){const g=MAIL[mailN.id][S.mailSent[mailN.id]-1][2];notes.push([g?g[0]:'flower','📬 '+mailN.n+'에게서 편지가 왔어요! 메뉴 → 📬 우편함에서 읽어 보세요.']);}
       if(notes.length)setTimeout(()=>{if(!busy())morningNews(notes);else{const w=setInterval(()=>{if(!busy()){clearInterval(w);morningNews(notes);}},400);}},1400);};
     setTimeout(()=>{hideSleep();sleeping=false;
     if(lines.length||passed){
@@ -2555,7 +2734,10 @@ const ACH=[
   ['todo10','성실왕','오늘 할 일 10번 끝내기',()=>(S.todoCnt||0)>=10,750,'성실왕'],
   ['rich','부자 농부','가진 돈 50,000원',()=>S.money>=50000,0,'부자 농부'],
   ['bonk10','장난꾸러기','뿅망치로 10번 콩!',()=>(S.stats.bonk||0)>=10,0,'동네 말썽꾼'],
-  ['apt','서울 시민','서울 아파트 사기',()=>!!S.apt,2500,'서울 시민 (반지상)']
+  ['apt','서울 시민','서울 아파트 사기',()=>!!S.apt,2500,'서울 시민 (반지상)'],
+  ['apt2','햇빛 드는 집','서울 지상층으로 이사',()=>(S.aptLv||0)>=2,0,'서울 시민 (지상)'],
+  ['apt3','한강뷰','한강뷰 아파트 사기',()=>(S.aptLv||0)>=3,0,'한강뷰 보유자'],
+  ['apt4','강남 건물주','강남 펜트하우스 사기',()=>(S.aptLv||0)>=4,0,'강남 건물주']
 ];
 let achAcc=0;
 function achTick(dt){
@@ -2572,6 +2754,8 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:27,d:'12월 1일',t:'우편함 · 새 마당 장식',items:['📬 우편함: 마을 사람과 하트 2·4·7개가 되면 아침에 편지와 작은 선물이 와요 (7명 × 3통) · 메뉴 → 📬 우편함','🌳 마당 장식 10가지 추가 (목공소 → 마당): 징검돌 · 생울타리 · 피크닉 돗자리 · 바람개비 · 눈사람 · 바비큐 그릴 · 흔들의자 · 연꽃 연못 · 해먹 · ✨ 별 망원경']},
+  {v:26,d:'12월 1일',t:'엔딩 장면 · 2부',items:['🏙️ 서울 아파트 잔금을 내면 엔딩 장면: 서울 집 그림 · 지금까지의 기록 · 김사장 인사','😱 2부: "사실 반지하였습니다 ^^" — 지상층(250,000원) → 한강뷰(500,000원) → 강남 펜트하우스(900,000원)','🏆 새 칭호 셋: 서울 시민 (지상) · 한강뷰 보유자 · 강남 건물주','📜 할 일 목록 → 🏙️ 내 서울 집 보기 (그림 + 기록)']},
   {v:25,d:'12월 1일',t:'빨간 큰 리본 · 입어 보기',items:['🎀 새 모자 「빨간 큰 리본」 (1,500원, 원목 옷장) — 앞에선 머리 뒤 리본이 귀처럼 쏙, 뒤에선 허리까지 내려오는 긴 리본 꼬리','👗 옷장: 안 가진 모자·장식은 [입어 보기]로 먼저 써 보고 [사기]로 사요 (입어 보기는 공짜)','👗 옷장 미리보기에 앞모습 · 뒷모습이 같이 나와요']},
   {v:24,d:'11월 30일',t:'3차 점검 수정',items:['🔧 하린·도윤 평상복, 일부 동물 캐릭터 장식에서 화면이 멈추던 문제 고침','떡빵도 장식(리본 · 목도리 · 방울 · 없음)이 바뀌어요','캐릭터가 원래 가진 모자·장식은 공짜','도우미는 할 일이 없는 날엔 돈을 안 받아요','쉼터 벤치가 축제 부스와 겹치지 않게']},
   {v:23,d:'11월 30일',t:'김사장 한마디 · 돈 다시 맞춤',items:['📱 김사장이 하루 한 번쯤 내 상태를 보고 한마디 (50가지)','💰 지난번에 너무 깎은 수입을 다시 올렸어요: 작물 처음 값의 90% · 특가 1.4배 · 골고루 +8%/+15% · 오늘 할 일 250원 · 구경 손님 입장료 올림','🏙️ 서울 아파트: 계약금 60,000원 · 잔금 200,000원 · 시작 돈 1,000원']},
@@ -2836,7 +3020,7 @@ let resetArm=0;
 function openMenu(){
   const ch=myChar(),st=S.stats;
   modal(`<div class="dlg"><img src="${charImg(ch)}" alt=""><div class="t"><b>${S.title?'<span style="color:#c8820a;font-size:13px">['+esc(S.title)+']</span> ':''}${esc(S.name)}</b><span class="sub">${S.apt?'서울 아파트 보유자(반지상) · ':''}${ch.d} · ${yearOf(S.day)}년차 ${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일</span><span class="sub">가진 돈 ${won(S.money)} · 광산 ${S.mineMax}층 · 동물 ${S.animals.length}마리</span><span class="sub">🏡 예쁨 점수 ${decorScore()}점 · 🔥 오늘의 특가 ${S.market?S.market.items.map(k=>IT[k].n).join('·'):'-'}</span><span class="sub">거둔 작물 ${st.harvest} · 낚은 물고기 ${st.fish} · 캔 광석 ${st.ore} · 만든 요리 ${st.cook}</span></div></div>
-    <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m10">📷 사진 모드</button><button class="btn plain" id="m12">✅ 오늘 할 일</button><button class="btn plain" id="m14">🏆 업적</button><button class="btn plain" id="m15">👗 옷 꾸미기</button><button class="btn plain" id="m13">📜 업데이트 기록</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'효과음 켜기':'효과음 끄기'}</button><button class="btn plain" id="m11">${S.music===false?'🎵 배경음 켜기':'🎵 배경음 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
+    <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m10">📷 사진 모드</button><button class="btn plain" id="m12">✅ 오늘 할 일</button><button class="btn plain" id="m16">📬 우편함${mailUnread()?' ('+mailUnread()+')':''}</button><button class="btn plain" id="m14">🏆 업적</button><button class="btn plain" id="m15">👗 옷 꾸미기</button><button class="btn plain" id="m13">📜 업데이트 기록</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'효과음 켜기':'효과음 끄기'}</button><button class="btn plain" id="m11">${S.music===false?'🎵 배경음 켜기':'🎵 배경음 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
     <label class="field">위쪽 창 바탕 진하기 <span id="hudV">${S.hudA==null?100:S.hudA}%</span><input type="range" id="hudR" min="0" max="100" step="10" value="${S.hudA==null?100:S.hudA}" style="padding:0;accent-color:#6cbf4a"></label>
     <p class="sub">진행은 이 기기 브라우저에 저장돼요. 잠잘 때와 화면을 떠날 때, 그리고 20초마다 저장해요.</p>
     <p class="sub" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">게임 버전: ${buildText()} <button class="btn plain" id="mVer" style="padding:4px 10px;font-size:13px">🔄 업데이트 확인</button></p>
@@ -2846,7 +3030,7 @@ function openMenu(){
   $('hudR').oninput=e=>{S.hudA=+e.target.value;$('hudV').textContent=S.hudA+'%';applyHud();};$('hudR').onchange=save;
   $('m6').onclick=openSaveCode;$('m7').onclick=()=>{S.sound=S.sound===false;save();$('m7').textContent=S.sound?'효과음 끄기':'효과음 켜기';if(S.sound)sfx('pick');};
   $('mVer').onclick=manualVerCheck;
-  $('m11').onclick=()=>{S.music=S.music===false;save();audio();$('m11').textContent=S.music?'🎵 배경음 끄기':'🎵 배경음 켜기';const sg=SONGS[bgmPick()||''];toast(S.music?'배경음을 켰어요'+(sg?' · 지금 곡: '+sg.n:''):'배경음을 껐어요');};$('m0').onclick=openQuests;$('m1').onclick=openPeople;$('m9').onclick=()=>openDex();$('m10').onclick=photoMode;$('m12').onclick=openTodo;$('m14').onclick=openAch;$('m15').onclick=()=>{if(S.house.furn.some(f=>f.id==='wardrobe'))openStyle();else toast('집에 원목 옷장을 놓으면 옷을 갈아입을 수 있어요. (목공소 → 가구)');};$('m13').onclick=()=>openLog();$('m2').onclick=openBag;$('m3').onclick=openCraft;$('m4').onclick=()=>openChars(false);$('m5').onclick=openHelp;$('mClose').onclick=closeModal;
+  $('m11').onclick=()=>{S.music=S.music===false;save();audio();$('m11').textContent=S.music?'🎵 배경음 끄기':'🎵 배경음 켜기';const sg=SONGS[bgmPick()||''];toast(S.music?'배경음을 켰어요'+(sg?' · 지금 곡: '+sg.n:''):'배경음을 껐어요');};$('m0').onclick=openQuests;$('m1').onclick=openPeople;$('m9').onclick=()=>openDex();$('m10').onclick=photoMode;$('m12').onclick=openTodo;$('m14').onclick=openAch;$('m16').onclick=openMail;$('m15').onclick=()=>{if(S.house.furn.some(f=>f.id==='wardrobe'))openStyle();else toast('집에 원목 옷장을 놓으면 옷을 갈아입을 수 있어요. (목공소 → 가구)');};$('m13').onclick=()=>openLog();$('m2').onclick=openBag;$('m3').onclick=openCraft;$('m4').onclick=()=>openChars(false);$('m5').onclick=openHelp;$('mClose').onclick=closeModal;
   $('mReset').onclick=()=>{if(nowMs-resetArm<4000){try{localStorage.removeItem(KEY);}catch(e){}S=null;M=null;closeModal();openChars(true);return;}resetArm=nowMs;$('mReset').textContent='한 번 더 누르면 지워져요';};
 }
 let swallowUntil=0;
@@ -2901,7 +3085,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201001752';let verShown=false;
+const BUILD='20261201003107';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
