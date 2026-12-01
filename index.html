@@ -2355,9 +2355,16 @@ function doAction(){
   else if(sugOk()&&!auto&&!tasks.length){tasks.push({tx:sug.tx,ty:sug.ty});sug=null;nextTask();}
   else { if(S.sel.startsWith('t:')) swing(S.sel.slice(2)); const h=hintFor(); if(h) toast(h); }
 }
+const daysLeftSeason=()=>28-domOf(S.day);
+function cropFits(id,g){const c=CROPS[id],ns=(seasonOf(S.day)+1)%4;return c.s.includes(ns)||c.d-(g||0)<=daysLeftSeason();}
 function plant(i,x,y,id){
   const c=CROPS[id],se=seasonOf(S.day);
   if(!c.s.includes(se)){toast(c.n+' 씨앗은 '+c.s.map(s=>SEASON[s]).join('·')+'에 심어요.');return;}
+  if(!cropFits(id)&&S.lateOk!==S.day){const left=daysLeftSeason(),ns=SEASON[(se+1)%4];
+    modal(`<h2>⚠️ 다 자라기 전에 시들어요</h2><div class="row"><img src="${icon('seed:'+id)}" alt=""><div class="t"><b>${c.n}는 ${c.d}일 걸려요</b><span>${SEASON[se]}이 ${left}일 남았어요. ${ns}이 오면 ${SEASON[se]} 작물은 시들어요.</span></div></div>
+      <p class="sub">씨앗은 남겨 두었다가 다음 ${SEASON[se]}에 심거나, 집 안 <b>실내 화분 텃밭</b>에 심으면 계절 상관없이 자라요.</p>
+      <div class="acts"><button class="btn plain" id="mNo">안 심을래요</button><button class="btn warn" id="mYes">그래도 심기 (오늘은 안 물어봐요)</button></div>`);
+    lastSheet='';$('mNo').onclick=closeModal;$('mYes').onclick=()=>{S.lateOk=S.day;closeModal();plant(i,x,y,id);};return;}
   add('seed:'+id,-1);M.crop[i]={id,g:0};burst(x,y,'#8a5a36');sfx('plant');S.stats.plant++;refreshBar();
   waterSug(x,y);
 }
@@ -3150,6 +3157,8 @@ function endDay(passed){
       if(tour.money)notes.push(['p:sign','농장 구경 온 손님 '+tour.n+'명이 입장료 '+won(tour.money)+'을 내고 갔어요!'+(S.rain?' (비가 와서 손님이 적었어요)':'')+' · 예쁨 점수 '+tour.pts+'점']);
       helpNotes.forEach(t=>notes.push(['t:can',t]));
       if(petGift)notes.push(['a:'+S.pet.type,S.pet.name+'가 밤새 '+IT[petGift].n+'을(를) 물어 와서 집 앞에 뒀어요.']);
+      {const left=28-domOf(S.day);if(left<=3){const nsx=(seasonOf(S.day)+1)%4,F2=S.farm;let late=0,ready=0;for(const k in F2.crop){const cr=F2.crop[k],cc=CROPS[cr.id];if(cr.dead||!cc||cc.s.includes(nsx))continue;if(cr.g>=cc.d)ready++;else if(cc.d-cr.g>left)late++;}
+        notes.push(['seed:'+(Object.keys(CROPS).find(k=>CROPS[k].s.includes(nsx))||'potato'),(left===0?'오늘이 '+SEASON[seasonOf(S.day)]+' 마지막 날이에요! 오늘 밤 '+SEASON[nsx]+'이 와요.':SEASON[seasonOf(S.day)]+'이 '+left+'일 남았어요.')+(ready?' 다 자란 작물 '+ready+'개는 꼭 거두세요.':'')+(late?' 작물 '+late+'개는 '+SEASON[nsx]+' 전까지 다 못 자라요.':'')+' 만물상에 '+SEASON[nsx]+' 씨앗은 '+SEASON[nsx]+' 첫날부터 나와요 (장터에선 미리 팔아요).']);}}
       if(!S.apt&&S.day>3&&Math.random()<.35)notes.push(['agent',NEWS[rnd(NEWS.length)]]);
       invNews.forEach(t=>notes.push(['agent',t]));
       if(mailN){const g=MAIL[mailN.id][S.mailSent[mailN.id]-1][2];notes.push([g?g[0]:'flower','📬 '+mailN.n+'에게서 편지가 왔어요! 메뉴 → 📬 우편함에서 읽어 보세요.']);}
@@ -3422,6 +3431,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:57,d:'12월 1일',t:'계절 끝 알림',items:['⚠️ 계절이 끝나기 전에 다 못 자라는 씨앗을 심으려 하면 먼저 물어봐요 (실내 화분 텃밭은 계절 상관없어요)','🌱 씨앗 심기 도우미도 다 못 자랄 씨앗은 안 심어요','📅 계절 끝 사흘 전부터 아침 소식으로 "며칠 남았는지 · 꼭 거둘 작물 · 못 자랄 작물"을 알려 줘요','만물상 씨앗 목록에 이번 계절 안에 못 자라는 씨앗은 ⚠️ 표시']},
   {v:56,d:'12월 1일',t:'⛏️ 깊은 광산',items:['광산 깊은 층에 새 광물: 20층 백금 광석(150원) · 25층 루비(260원) · 30층 사파이어(360원) · 35층 에메랄드(480원) · 40층 다이아몬드(750원)','보석이 든 바위는 반짝반짝 빛나요 · 깊을수록 바위가 단단해져요 (20층 4번, 30층 5번)','깊은 층 보물상자에서도 보석이 나와요 · 대장간에서 백금 주괴(1,000원)도 만들어요','업적: 땅속 탐험가(40층) · 반짝반짝(다이아몬드)']},
   {v:55,d:'12월 1일',t:'🏡 친구 농장 놀러 가기',items:['메뉴 → 🏘️ 생활 → 🏡 놀러 가기: 친구가 보내 준 저장 코드를 넣으면 친구 농장과 집을 구경해요 (내 저장은 그대로)','구경하다가 📝 방명록을 남기면 「쪽지 코드」가 나와요. 친구에게 보내면 친구가 같은 칸에 넣어서 받아요','쪽지에 내 가방 물건을 선물로 5개까지 담을 수 있어요 · 받은 쪽지는 📖 받은 쪽지에 모여요']},
   {v:54,d:'12월 1일',t:'지도 꾸미기 2',items:['⛰️ 산 정상: 망원경 · 벤치 · 돌탑 · 이정표','🌾 장터: 가로등 · 줄무늬 테이블 · 술통 · 풍선','🌲 숲: 쓰러진 통나무 · 그루터기 · 버섯 동그라미 · 이정표','🌸 꽃동산: 꿀벌 통(벌이 날아다녀요) · 그네 · 벤치']},
@@ -3492,7 +3502,7 @@ const HELPERS={
 };
 // 심을 씨앗: 고른 게 있으면 그것, 없으면 비싸게 팔리는 것부터
 function plantSeeds(){const se=seasonOf(S.day),pick=S.help&&S.help.seed;
-  const ok=k=>k.startsWith('seed:')&&(S.inv[k]||0)>0&&CROPS[k.slice(5)]&&CROPS[k.slice(5)].s.includes(se);
+  const ok=k=>k.startsWith('seed:')&&(S.inv[k]||0)>0&&CROPS[k.slice(5)]&&CROPS[k.slice(5)].s.includes(se)&&cropFits(k.slice(5));
   const L=Object.keys(S.inv).filter(ok).sort((a,b)=>CROPS[b.slice(5)].sell-CROPS[a.slice(5)].sell);
   return pick&&ok(pick)?[pick].concat(L.filter(k=>k!==pick)):L;}
 function emptyPlots(){const F=S.farm,a=[];for(let i=0;i<F.g.length;i++)if(F.g[i]===3&&!F.crop[i]&&!F.obj[i])a.push(i);return a;}
@@ -3563,7 +3573,7 @@ function openStore(tab){
     sheet({title:'봉순네 만물상',sub:'"판 물건도 '+SOLD_DAYS+'일 안이면 판 값 그대로 돌려드려요." · 가진 돈 '+won(S.money),tabs,tab,onTab:openStore,
       rows:r1.concat(r2),empty:'최근에 판 게 없어요. 출하함에 넣은 건 다음 날 아침에 팔려요.'});return;}
   sheet({title:'봉순네 만물상',sub:`"어서 와요! ${SEASON[se]}에는 이 씨앗들이 잘 자라요." · 가진 돈 ${won(S.money)}`,tabs,tab:'buy',onTab:openStore,
-    rows:list.map(id=>{const c=CROPS[id];return {ico:'seed:'+id,t:c.n+' 씨앗',s:`${won(c.seed)} · 물 주며 ${c.d}일 · 팔면 ${won(c.sell)}`+(c.s.length>1?' · '+c.s.map(s=>SEASON[s]).join('·'):''),
+    rows:list.map(id=>{const c=CROPS[id];return {ico:'seed:'+id,t:c.n+' 씨앗'+(cropFits(id)?'':' <span style="color:#c8503a;font-size:12px">⚠️ 이번 계절 안에 못 자라요</span>'),s:`${won(c.seed)} · 물 주며 ${c.d}일 · 팔면 ${won(c.sell)}`+(c.s.length>1?' · '+c.s.map(s=>SEASON[s]).join('·'):''),
       btns:[['1개',()=>buy(c.seed,()=>add('seed:'+id,1),openStore),S.money<c.seed],['5개',()=>buy(c.seed*5,()=>add('seed:'+id,5),openStore),S.money<c.seed*5]]};})
       .concat([{ico:'egg',t:'달걀',s:'요리 재료 · '+won(150),btns:[['1개',()=>buy(150,()=>add('egg',1),openStore),S.money<150]]},
         {ico:'milk',t:'우유',s:'요리 재료 · '+won(350),btns:[['1개',()=>buy(350,()=>add('milk',1),openStore),S.money<350]]},
@@ -3890,7 +3900,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201070248';let verShown=false;
+const BUILD='20261201072955';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
