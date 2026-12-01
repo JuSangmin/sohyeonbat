@@ -674,7 +674,7 @@ function newGame(charId,name){
   S={v:2,char:charId,name,day:1,time:360,money:1000,energy:MAXE,can:CAN_MAX,
     inv:{'seed:potato':12,'seed:lettuce':6,'p:tsign':3},gotTsign:1,mig1:1,logSeen:CHANGELOG[0].v,sel:'t:hoe',map:'house',px:0,py:0,dir:'down',ship:{},rain:false,
     farm:genFarm(),town:{obj:{}},house:{lvl:1,furn:[{id:'bed',x:6,y:2}],wall:0,floor:0,walls:[0],floors:[0]},
-    zones:{},coop:false,animals:[],feed:0,rel:{},mineMax:0,mineFloor:1,warned:0,stats:{harvest:0,fish:0,ore:0,cook:0,plant:0,ship:0},quest:0,tools:{hoe:0,can:0,axe:0,pick:0,rod:0},sound:true};
+    zones:{},coop:false,animals:[],feed:0,rel:{},mineMax:0,mineFloor:1,warned:0,stats:{harvest:0,fish:0,ore:0,cook:0,plant:0,ship:0},quest:0,qv:2,tools:{hoe:0,can:0,axe:0,pick:0,rod:0},sound:true};
   NPCS.forEach(n=>S.rel[n.id]={pt:0,talked:false,gifted:false,known:{},got:false});
   wildFix();newMarket();applyHud();
   goMap('house',6,4,'down');
@@ -692,7 +692,7 @@ function load(){
     if(S.sound==null)S.sound=true;
     if(S.zoom==null)S.zoom=1;
     if(!S.req)genReq();
-    ['plant','ship'].forEach(k=>{if(S.stats[k]==null)S.stats[k]=0;});if(S.apt&&!S.aptLv)S.aptLv=1;
+    ['plant','ship'].forEach(k=>{if(S.stats[k]==null)S.stats[k]=0;});if(S.apt&&!S.aptLv)S.aptLv=1;if(S.qv==null){if(S.quest>=9)S.quest+=4;S.qv=2;}
     if(S.map==='mine'){S.map='town';S.px=15*T+8;S.py=3*T+13;}
     if(!S.mig1){S.mig1=1;for(let x=0;x<=2;x++){const i=7*32+x;S.farm.g[i]=1;delete S.farm.obj[i];delete S.farm.crop[i];}} // 숲 가는 길 (예전 저장, 한 번만)
     wildFix();
@@ -2183,8 +2183,8 @@ function watchTV(){
   $('mOk').onclick=closeModal;
 }
 function ship(){
-  const keys=sellable(S.sel)?[S.sel]:Object.keys(S.inv).filter(k=>sellable(k)&&IT[k].cat!=='요리'&&IT[k].cat!=='재료');
-  if(!keys.length){openBin();toast('팔 것을 들고 누르면 그것만, 도구를 들고 누르면 작물·채집·생선·광물을 한꺼번에 넣어요.');return;}
+  const keys=sellable(S.sel)?[S.sel]:Object.keys(S.inv).filter(k=>sellable(k)&&IT[k].cat!=='요리'&&IT[k].cat!=='재료'&&IT[k].cat!=='광물'&&!(S.req&&!S.req.done&&S.req.item===k));
+  if(!keys.length){openBin();toast('팔 것을 들고 누르면 그것만, 도구를 들고 누르면 작물·채집·생선을 한꺼번에 넣어요. (광석·게시판 부탁 물건은 들고 넣어야 팔려요)');return;}
   let n=0,v=0;keys.forEach(k=>{const q=S.inv[k];S.ship[k]=(S.ship[k]||0)+q;n+=q;v+=q*priceOf(k);delete S.inv[k];if(S.todo){S.todo.shipped=1;if(S.market&&S.market.items.includes(k))S.todo.mkt=1;}});S.stats.ship+=n;
   burst(BIN.x,BIN.y,'#ffe070');sfx('coin');pop(BIN.x,BIN.y,'+'+won(v),'#ffe070');toast(n+'개를 출하함에 넣었어요. 내일 아침 '+won(v)+' 들어와요. 잘못 넣었으면 빈손으로 출하함을 다시 누르세요.');refreshBar();
 }
@@ -2269,7 +2269,7 @@ const KIM=[
   [()=>S.money>=50000&&S.money<100000,()=>'벌써 '+won(S.money)+'이나 모았네? 그래도 이 정도론 서울 아파트는 택도 없다고 ^^'],
   [()=>S.money>=100000&&S.money<200000,()=>won(S.money)+'! 고객님 슬슬 부자 냄새가 나요. 근데 강남은 아직이에요 ^^'],
   [()=>S.money>=200000,()=>won(S.money)+'이요?? 고객님… 저랑 동업하실래요?'],
-  [()=>!S.apt&&S.quest>=9,()=>'계약금 모으시는 중이죠? 집값은 오늘도 열심히 오르는 중입니다 ^^'],
+  [()=>!S.apt&&QUESTS[S.quest]&&QUESTS[S.quest].rw.pay,()=>'계약금 모으시는 중이죠? 집값은 오늘도 열심히 오르는 중입니다 ^^'],
   [()=>!!S.apt,()=>'서울 시민 되신 거 축하드려요! …근데 그 동네 집값 떨어졌대요. 농담입니다 ^^'],
   [()=>S.house.lvl===1&&S.day>5,()=>'아직도 원룸 같은 집이세요? 목공소 돌쇠 씨한테 한번 가 보세요. 비싸긴 해요 ^^'],
   [()=>S.house.lvl>=3&&S.house.lvl<5,()=>'집이 꽤 커졌네요! 서울 원룸 열 개는 들어가겠어요.'],
@@ -2315,7 +2315,7 @@ const KIM=[
   [()=>S.day>112,()=>'벌써 1년이 넘었네요! 그동안 서울 집값은… 말 안 할게요 ^^']
 ];
 function kimTick(){
-  if(!S||S.kimDay===S.day)return;
+  if(!S||S.kimDay===S.day||S.day<=3)return;
   if(S.kimAt==null||S.kimFor!==S.day){S.kimFor=S.day;S.kimAt=Math.random()<.8?(8*60+rnd(9*60)):-1;}
   if(S.kimAt<0){S.kimDay=S.day;return;}
   if(S.time<S.kimAt||busy())return;
@@ -2523,14 +2523,14 @@ const AGENT='왕부자 부동산 김사장';
 const QUESTS=[
   {t:'상추 = 벽돌',d:'호미로 땅을 갈고 씨앗 5개 심기',p:()=>[S.stats.plant,5],rw:{money:200},
     letter:'씨앗 심으셨군요 고객님!\n그 상추 한 포기 한 포기가 서울 아파트 벽돌 한 장입니다.\n\n벽돌 앞으로 1억 장 남았습니다 ^^\n응원비 200원 넣어 드려요.'},
-  {t:'첫 수입',d:'거둔 것을 집 옆 출하함에 넣기',p:()=>[Math.min(S.stats.ship,1),1],rw:{money:300},
-    letter:'첫 수입 축하드립니다!!\n서울 아파트까지 남은 기간을 계산기로 두드려 봤는데요…\n\n계산기가 연기 나면서 꺼졌습니다.\n수리비 대신 300원 보내 드립니다 ^^'},
+  {t:'첫 수입',d:'아무거나 집 옆 출하함에 넣기 (길가 나물·물고기도 OK)',p:()=>[Math.min(S.stats.ship,1),1],rw:{money:300,item:['seed:strawberry',3]},
+    letter:'첫 수입 축하드립니다!!\n서울 아파트까지 남은 기간을 계산기로 두드려 봤는데요…\n\n계산기가 연기 나면서 꺼졌습니다.\n수리비 대신 300원, 그리고 비싸게 팔리는 딸기 씨앗 3개 보내 드립니다 ^^'},
   {t:'인맥도 재산',d:'마을 사람 7명 모두에게 말 걸기',p:()=>[NPCS.filter(n=>S.rel[n.id].pt>0).length,NPCS.length],rw:{item:['c:jeon',2]},
     letter:'인맥이 곧 재산입니다 고객님.\n특히 목공소 돌쇠 씨, 나중에 서울 집 인테리어 할 때 꼭 필요합니다. 출장비는 비싸요.\n\n감자전은 원래 제 점심이었는데 드릴게요. 배고프네요.'},
   {t:'붕어빵의 진실',d:'물고기 3마리 낚기',p:()=>[S.stats.fish,3],rw:{money:400},
     letter:'물고기를 잡으셨다고요?\n요즘 서울 붕어빵이 하나에 천 원입니다. 붕어 세 마리면 붕어빵이 몇 개…\n\n아, 붕어빵엔 붕어가 안 들어가죠.\n방금 그 문자는 잊어 주세요. 400원.'},
-  {t:'반려 소 금지',d:'목공소에서 축사 짓고 동물 1마리 들이기',p:()=>[S.animals.length?1:0,1],rw:{item:['hay',20]},
-    letter:'동물 키우시는군요! 귀엽네요.\n\n참고로 서울 아파트는 반려 소 금지입니다.\n닭도 안 됩니다. 관리사무소에서 연락 와요.\n미리 정 떼세요 ^^ 건초 20단 보냅니다.'},
+  {t:'반려 소 금지',d:'목공소에서 축사 짓고 동물 1마리 들이기',p:()=>[S.animals.length?1:0,1],rw:{money:2000,item:['hay',20]},
+    letter:'동물 키우시는군요! 귀엽네요.\n\n참고로 서울 아파트는 반려 소 금지입니다.\n닭도 안 됩니다. 관리사무소에서 연락 와요.\n미리 정 떼세요 ^^ 축사 짓느라 고생하셨으니 2,000원이랑 건초 20단 보냅니다.'},
   {t:'배달비 절약왕',d:'부엌에서 요리 3번 하기',p:()=>[S.stats.cook,3],rw:{money:600},
     letter:'요리까지 하시다니!\n서울 가셔서 배달비만 아끼셔도 아파트 화장실 타일 한 장은 삽니다.\n\n한 장이요. 한 칸 아니고요. 600원.'},
   {t:'혹시 금?',d:'광산 5층까지 내려가기',p:()=>[Math.min(S.mineMax,5),5],rw:{item:['iron',5]},
@@ -2539,6 +2539,14 @@ const QUESTS=[
     letter:'시골 집을 넓히셨네요!\n이 정도 평수면 서울에선 아파트 한 동…\n\n은 아니고 지하 주차장 한 칸 값입니다 ^^\n축하 선물로 벽난로 보내요. (중고, 연기 조금 남)'},
   {t:'이웃사촌',d:'누군가와 하트 5개 되기',p:()=>[Math.max(...NPCS.map(n=>hearts(n.id))),5],rw:{money:1000},
     letter:'마을에 단짝이 생기셨군요.\n서울 아파트 가시면 옆집 얼굴은 이사 나갈 때 처음 봅니다.\n\n지금을 즐기세요 고객님. 1,000원.'},
+  {t:'도구 장인',d:'목공소 → 도구에서 도구 하나 강화하기',p:()=>[Object.values(S.tools).some(v=>v>=1)?1:0,1],rw:{money:1500},
+    letter:'도구를 강화하셨다고요?\n좋은 장비가 좋은 농부를 만듭니다.\n\n…제 차도 강화하고 싶네요. 25년 된 소나타.\n장비값 보태시라고 1,500원.'},
+  {t:'땅 부자',d:'목공소에서 농장 땅 한 곳 더 사기',p:()=>[Object.keys(S.zones).length>=1?1:0,1],rw:{money:2000},
+    letter:'땅을 넓히셨군요 고객님!\n땅은 거짓말을 안 합니다. 저는 가끔 합니다.\n\n2,000원 넣어 드려요. 이건 진짜입니다.'},
+  {t:'골고루 장사꾼',d:'하룻밤에 8가지 넘게 골고루 출하하기',p:()=>[Math.min(S.stats.variety||0,8),8],rw:{money:2500},
+    letter:'하룻밤에 이렇게 골고루 내다 파시다니!\n서울 마트 사장님이 "이 농부 누구냐"고 물어봤습니다.\n\n제 조카라고 했습니다. 죄송합니다. 2,500원.'},
+  {t:'집들이 준비',d:'예쁨 점수 150점 만들기 (가구·마당 장식)',p:()=>[Math.min(decorScore(),150),150],rw:{money:3000},
+    letter:'집이 정말 예뻐졌네요!\n이 정도면 서울 집 인테리어도 고객님이 직접 하셔도 되겠어요.\n\n인테리어 업체 소개비 굳었습니다. 3,000원 드려요.'},
   {t:'계약금',d:'계약금 60,000원 모아서 내기',p:()=>[Math.min(S.money,60000),60000],rw:{pay:60000},
     letter:'고객님!!! 계약금 60,000원 입금 확인했습니다!!\n\n그런데요 고객님…\n그새 집값이 올랐습니다 ^^\n\n잔금 200,000원이 더 필요합니다.\n저도 마음이 아픕니다. (수수료는 그대로입니다)'},
   {t:'잔금 (진짜 마지막)',d:'잔금 200,000원 모아서 내기',p:()=>[Math.min(S.money,200000),200000],rw:{pay:200000,apt:true},
@@ -2654,7 +2662,7 @@ function startTips(){
   const nm=(S&&S.name)||'나';
   const cc=nm.charCodeAt(nm.length-1)-44032,jo=cc>=0&&cc<=11171&&cc%28?'이가':'가';
   tipList=[['t:hoe',`땅을 톡 누르면 ${nm}${jo} 걸어가서 일해요`],['seed:potato','아래 줄에서 호미로 갈고, 씨앗을 골라 심어요'],
-    ['t:can','물 준 날 밤에만 자라요. 매일 물 주기!'],['potato','다 자라면 거둬서 집 옆 출하함에 넣어요'],['b:house','동쪽 길은 마을. 새벽 2시 전엔 침대에서 자요']];
+    ['t:can','물 준 날 밤에만 자라요. 매일 물 주기!'],['potato','다 자라면 거둬서 집 옆 출하함에 넣어요'],['carp','자라는 동안엔 동쪽 마을에서 인사하고, 물가에서 낚시해 봐요. 나물·물고기도 팔 수 있어요'],['b:house','새벽 2시 전엔 침대에서 자요. 자면 출하한 돈이 들어와요']];
   tipIdx=0;showTip();
 }
 function showTip(){
@@ -2666,16 +2674,18 @@ function hideTip(){$('tip').classList.add('off');}
 $('tipNext').onclick=()=>{tipIdx++;showTip();};
 $('tipX').onclick=hideTip;
 (()=>{let sy=null;const tp=$('tip');tp.addEventListener('pointerdown',e=>{sy=e.clientY;});tp.addEventListener('pointermove',e=>{if(sy!=null&&e.clientY-sy<-24){hideTip();sy=null;}});tp.addEventListener('pointerup',()=>{sy=null;});})();
-let questAcc=0;
+let questAcc=0,payNow=false;
 function questTick(dt){
   questAcc+=dt;if(questAcc<.8)return;questAcc=0;
   if(seoulPending)return;
   const q=QUESTS[S.quest];if(!q)return;
   const [a,b]=q.p();if(a<b)return;
+  if(q.rw.pay&&!payNow){if(S.payTold!==S.day){S.payTold=S.day;banner('💸 '+q.t+' 낼 돈이 모였어요! 위쪽 할 일 표시를 눌러 [내기]');}return;}
+  payNow=false;
   S.quest++;
   let rw='';
   if(q.rw.money){S.money+=q.rw.money;rw='선물: '+won(q.rw.money);}
-  if(q.rw.item){add(q.rw.item[0],q.rw.item[1]);rw='선물: '+IT[q.rw.item[0]].n+' '+q.rw.item[1]+'개';refreshBar();}
+  if(q.rw.item){add(q.rw.item[0],q.rw.item[1]);rw=(rw?rw+' + ':'선물: ')+IT[q.rw.item[0]].n+' '+q.rw.item[1]+'개';refreshBar();}
   if(q.rw.pay){S.money-=q.rw.pay;rw=won(q.rw.pay)+'을 냈어요';}
   const alv=q.rw.apt?(q.rw.apt===true?1:q.rw.apt):0;
   if(alv){S.apt=true;S.aptLv=Math.max(S.aptLv||0,alv);}
@@ -2685,12 +2695,12 @@ function questTick(dt){
 if(alv)seoulPending=true;
   letterModal(AGENT+'의 문자',q.letter,`<p class="sub">${rw}${rw?tail:tail.replace(/^ · /,'')}</p>`,()=>{if(alv){banner(APT_LV[alv].b);burst(Math.floor(S.px/T),Math.floor(S.py/T)-1,'#ffd23a',20);setTimeout(function go(){if(busy())setTimeout(go,400);else seoulScene(alv,()=>{seoulPending=false;});},900);}});
 }
-function questText(){const q=QUESTS[S.quest];if(!q)return '👑 강남 펜트하우스 주인';const [a,b]=q.p();return '할 일 · '+q.t+' '+(b>=1000?Math.floor(a/b*100)+'%':Math.min(a,b)+'/'+b);}
+function questText(){const q=QUESTS[S.quest];if(!q)return '👑 강남 펜트하우스 주인';if(q.rw.pay){const [a,b]=q.p();if(a>=b)return '💸 '+q.t+' 낼 수 있어요! (눌러서 내기)';}const [a,b]=q.p();return '할 일 · '+q.t+' '+(b>=1000?Math.floor(a/b*100)+'%':Math.min(a,b)+'/'+b);}
 function openQuests(){
   sheet({title:'서울 아파트 대작전',sub:S.aptLv?'지금 사는 서울 집: <b>'+APT_LV[S.aptLv].n+'</b>':'목표: 서울 아파트 사기. 김사장이 시키는 걸 하나씩 해 보세요. 집값은… 아무튼 화이팅.',
-    rows:(S.aptLv?[{ico:'b:house',t:'🏙️ 내 서울 집 보기',s:APT_LV[S.aptLv].n+' · 지금까지의 기록',btns:[['보기',openSeoul,false,'plain']]}]:[]).concat(QUESTS.map((q,i)=>{if(i>10&&i>S.quest)return null;const done=i<S.quest,cur=i===S.quest;const [a,b]=cur?q.p():[0,0];
-      return {ico:done?'flower':cur?'b:house':'b:zone',t:(done?'✔ ':cur?'▶ ':'')+q.t,s:i>S.quest?'아직 비밀이에요':q.d+(cur?` · ${b>=1000?Math.floor(a/b*100)+'%':Math.min(a,b)+'/'+b}`:''),
-        btns:done?[['문자 다시 보기',()=>letterModal(AGENT+'의 문자',q.letter,'',openQuests),false,'plain']]:[]};}).filter(Boolean))
+    rows:(S.aptLv?[{ico:'b:house',t:'🏙️ 내 서울 집 보기',s:APT_LV[S.aptLv].n+' · 지금까지의 기록',btns:[['보기',openSeoul,false,'plain']]}]:[]).concat(QUESTS.map((q,i)=>{if(i>=QUESTS.findIndex(x=>x.t==='충격 고백')&&i>S.quest)return null;const done=i<S.quest,cur=i===S.quest;const [a,b]=cur?q.p():[0,0];
+      return {ico:done?'flower':cur?'b:house':'b:zone',t:(done?'✔ ':cur?'▶ ':'')+q.t,s:i>S.quest+1?'아직 비밀이에요':(i===S.quest+1?'다음 차례 · ':'')+q.d+(cur?` · ${b>=1000?Math.floor(a/b*100)+'%':Math.min(a,b)+'/'+b}`:''),
+        btns:done?[['문자 다시 보기',()=>letterModal(AGENT+'의 문자',q.letter,'',openQuests),false,'plain']]:cur&&q.rw.pay?[['💸 내기',()=>{payNow=true;questAcc=1;closeModal();},a<b]]:[]};}).filter(Boolean))
       .concat([{ico:'b:house',t:'첫 문자',s:'소현밭을 사던 날',btns:[['보기',()=>letterModal(AGENT+'의 첫 문자',INTRO,'',openQuests),false,'plain']]}])});
 }
 
@@ -2721,7 +2731,7 @@ function endDay(passed){
     for(const k in S.ship){const n=S.ship[k],p=priceOf(k)*n;total+=p;lines.push([k,n,p]);}
     const vb=lines.length>=10?15:lines.length>=5?8:0,vbAmt=Math.round(total*vb/100);total+=vbAmt;
     S.money+=total;S.ship={};
-    soldLog(lines,vb);
+    soldLog(lines,vb);S.stats.variety=Math.max(S.stats.variety||0,lines.length);
     let lost=0;if(passed){lost=Math.min(1000,Math.floor(S.money*.1));S.money-=lost;}
     const stall=stallSell(S.day);
     const os=seasonOf(S.day);S.day++;const ns=seasonOf(S.day);
@@ -2779,12 +2789,12 @@ function endDay(passed){
       NPCS.forEach(n=>{if(isBday(n.id))notes.push(['c:pudding','오늘은 '+n.n+'의 생일이에요! 선물을 주면 호감이 세 배로 올라요.']);});
       if(stall)notes.push([Object.keys(stall.sold)[0],'🧺 가판대 손님들이 '+Object.keys(stall.sold).map(k=>IT[k].n+' '+stall.sold[k]+'개').slice(0,4).join(', ')+(Object.keys(stall.sold).length>4?' 등을':'를')+' 사 갔어요! +'+won(stall.money)]);
       if(tour.money)notes.push(['p:sign','농장 구경 온 손님 '+tour.n+'명이 입장료 '+won(tour.money)+'을 내고 갔어요!'+(S.rain?' (비가 와서 손님이 적었어요)':'')+' · 예쁨 점수 '+tour.pts+'점']);
-      if(S.market)notes.push([S.market.items[0],'오늘의 특가: '+S.market.items.map(k=>IT[k].n).join('·')+' — 출하하면 1.4배 값을 쳐 줘요!']);
       helpNotes.forEach(t=>notes.push(['t:can',t]));
       if(petGift)notes.push(['a:'+S.pet.type,S.pet.name+'가 밤새 '+IT[petGift].n+'을(를) 물어 와서 집 앞에 뒀어요.']);
-      if(!S.apt&&Math.random()<.35)notes.push(['agent',NEWS[rnd(NEWS.length)]]);
+      if(!S.apt&&S.day>3&&Math.random()<.35)notes.push(['agent',NEWS[rnd(NEWS.length)]]);
       invNews.forEach(t=>notes.push(['agent',t]));
       if(mailN){const g=MAIL[mailN.id][S.mailSent[mailN.id]-1][2];notes.push([g?g[0]:'flower','📬 '+mailN.n+'에게서 편지가 왔어요! 메뉴 → 📬 우편함에서 읽어 보세요.']);}
+      if(notes.length&&S.market)notes.push([S.market.items[0],'오늘의 특가: '+S.market.items.map(k=>IT[k].n).join('·')+' — 출하하면 1.4배 값을 쳐 줘요!']);
       if(notes.length)setTimeout(()=>{if(!busy())morningNews(notes);else{const w=setInterval(()=>{if(!busy()){clearInterval(w);morningNews(notes);}},400);}},1400);};
     setTimeout(()=>{hideSleep();sleeping=false;
     if(lines.length||passed){
@@ -2893,11 +2903,12 @@ const TODOS={
   mypet:{t:()=>(S.pet?S.pet.name:'반려동물')+' 쓰다듬기',ok:()=>!!S.pet,prog:()=>[S.pet&&S.pet.pet?1:0,1]},
   board:{t:()=>'게시판 부탁 들어주기 (오늘까지!)',ok:()=>S.req&&!S.req.done&&S.req.due===S.day,prog:()=>[S.req&&S.req.done?1:0,1]},
   fish:{t:()=>'물고기 2마리 낚기',ok:()=>true,prog:()=>[Math.min(2,S.stats.fish-S.todo.base.fish),2]},
-  harvest:{t:()=>'작물 5개 거두기',ok:()=>Object.keys(S.farm.crop).length>=3,prog:()=>[Math.min(5,S.stats.harvest-S.todo.base.harvest),5]},
+  harvest:{t:()=>'작물 5개 거두기',ok:()=>Object.values(S.farm.crop).filter(c=>!c.dead&&CROPS[c.id]&&c.g>=CROPS[c.id].d-1).length>=5,prog:()=>[Math.min(5,S.stats.harvest-S.todo.base.harvest),5]},
   ore:{t:()=>'광산에서 광석 5개 캐기',ok:()=>true,prog:()=>[Math.min(5,S.stats.ore-S.todo.base.ore),5]},
   cook:{t:()=>'요리 1번 하기',ok:()=>true,prog:()=>[Math.min(1,S.stats.cook-S.todo.base.cook),1]}
 };
 function newTodo(){
+  if(S.day<=3){S.todo={day:S.day,ids:(TODOS.water.ok()?['water']:[]).concat(['talk','ship','fish']),done:false,base:{fish:S.stats.fish,harvest:S.stats.harvest,ore:S.stats.ore,cook:S.stats.cook}};return;}
   const must=['water','bday','board'].filter(k=>TODOS[k].ok());
   const rest=Object.keys(TODOS).filter(k=>!must.includes(k)&&TODOS[k].ok());
   const pick=must.slice();while(pick.length<4&&rest.length)pick.push(rest.splice(rnd(rest.length),1)[0]);
@@ -2994,6 +3005,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:44,d:'12월 1일',t:'처음 하는 사람 편하게',items:['💸 계약금·잔금은 돈이 모이면 저절로 빠져나가지 않고, 할 일 표시를 눌러 직접 [내기]','🎯 계약금 전에 중간 목표 4개: 도구 장인 · 땅 부자 · 골고루 장사꾼 · 집들이 준비 (보상 1,500~3,000원)','🐔 축사 퀘스트 보상 2,000원 추가 · 첫 수입은 나물·물고기도 OK (딸기 씨앗 덤)','🌅 아침 소식 창은 진짜 소식이 있을 때만 · 처음 3일은 김사장도 조용히','✅ 처음 3일 오늘 할 일은 쉬운 것만 · 「작물 5개 거두기」가 못 하는 날에 나오던 문제 고침','📦 도구로 몽땅 출하할 때 광석·게시판 부탁 물건은 안 팔아요']},
   {v:43,d:'12월 1일',t:'메뉴 정리',items:['🗂️ 메뉴를 📌 진행 · 🏘️ 생활 · ⚙️ 설정으로 묶었어요 (설정은 눌러야 펼쳐져요)','안 읽은 편지 수가 빨간 숫자로 보여요']},
   {v:42,d:'12월 1일',t:'가구를 써요',items:['🪑 의자·소파·빈백·방석·코타츠에 앉아 쉬기: 1시간 지나고 기운 +25 (겨울 코타츠 +40)','🛁 목욕(하루 한 번): 1시간 · 기운 +60 · 🚰 세수 +10 · 🚽 +5','🍳 오븐·조리대에서도 요리 · 🧊 냉장고에 물건 보관 · 🎹 피아노 연주','욕실·부엌 세트 추가: 욕조 · 세면대 · 변기 · 조리대 · 오븐 · 이층 침대']},
   {v:40,d:'12월 1일',t:'방 나누기',items:['🧱 칸막이 벽 · 🚪 방문 (목공소 → 가구) — 집 바닥에 놓아서 방을 마음대로 나눠요','벽은 옆에 놓으면 서로 이어지고, 색은 지금 벽지를 따라가요 · 방문은 지나갈 수 있어요','도구를 들고 누르면 다시 가방으로']},
@@ -3367,7 +3379,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201022413';let verShown=false;
+const BUILD='20261201022909';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
