@@ -421,6 +421,8 @@ const FURN={
   frame:{n:'꽃 그림 액자',w:1,h:1,price:400,wall:true},frame2:{n:'풍경화',w:2,h:1,price:700,wall:true},wclock:{n:'벽시계',w:1,h:1,price:350,wall:true},
   wreath:{n:'꽃 리스',w:1,h:1,price:300,wall:true},wshelf:{n:'벽 선반',w:2,h:1,price:450,wall:true},mirror:{n:'둥근 거울',w:1,h:1,price:500,wall:true},
   garland:{n:'별 조명줄',w:2,h:1,price:600,wall:true},photo:{n:'📸 사진 액자',w:1,h:1,price:300,wall:true,fest:true},
+  // 칸막이 — 방 나누기 (옆에 놓으면 이어진다)
+  iwall:{n:'🧱 칸막이 벽',w:1,h:1,price:200},idoor:{n:'🚪 방문',w:1,h:1,price:600,pass:true},
   // 계절 한정 — 그 계절에만 목공소에서 팔아요 (산 건 계속 가져요)
   sakura:{n:'🌸 벚꽃 화분',w:1,h:1,price:900,season:0},sakchair:{n:'🌸 벚꽃 쿠션 의자',w:1,h:1,price:600,season:0},
   melonbag:{n:'🍉 수박 빈백',w:1,h:1,price:500,season:1},fan:{n:'🍉 선풍기',w:1,h:1,price:700,season:1},
@@ -658,7 +660,7 @@ function solid(x,y){
   if(SOLIDG[M.g[I(x,y)]]) return true;
   if(structAt(x,y)) return true;
   const o=M.obj[I(x,y)]; if(o&&(o.k==='tree'||o.k==='stone'||o.k==='rock'||o.k==='chest'||o.k==='chestOpen'||(o.k==='place'&&!WALK_PLACE[o.id]))) return true;
-  const f=furnAt(x,y); if(f&&!FURN[f.id].flat) return true;
+  const f=furnAt(x,y); if(f&&!FURN[f.id].flat&&!FURN[f.id].pass) return true;
   return false;
 }
 
@@ -1354,7 +1356,25 @@ function drawPlace(c,X,Y,id,pos){
 }
 const photoImgs={};
 function photoImg(i){const src=S&&S.photos&&S.photos[i];if(!src)return null;let im=photoImgs[i];if(!im||im.src0!==src){im=new Image();im.src0=src;im.src=src;photoImgs[i]=im;}return im.complete&&im.naturalWidth?im:null;}
+function drawPart(c,id,X,Y,f){
+  const W=WALLS[S&&S.house?S.house.wall:0]||WALLS[0],cap='#c8a070',capD='#9a7448',base='#a8784a';
+  const nb=(dx,dy)=>{if(!f||!M||!M.house)return false;const g=furnAt(f.x+dx,f.y+dy);return !!(g&&(g.id==='iwall'||g.id==='idoor'));};
+  const l=nb(-1,0),r=nb(1,0),u=nb(0,-1),d=nb(0,1),top=Y-10;
+  if(id==='iwall'){const hz=l||r||!(u||d),x0=l?X:X+4,x1=r?X+16:X+12;
+    if(u){R(c,cap,X+4,top-16,8,19);}
+    if(d){R(c,W.a,X+4,top+3,8,16);R(c,cap,X+4,top,8,16+3);LN(c,X+4,top,X+4,top+19,capD,.5);LN(c,X+12,top,X+12,top+19,capD,.5);}
+    if(hz||!d){R(c,W.a,x0,top+3,x1-x0,Y+15-top-3);R(c,base,x0,Y+12,x1-x0,3);LN(c,x0,Y+15,x1,Y+15,capD,.6);
+      if(W.k==='brick'||W===WALLS[4]){LN(c,x0,top+9,x1,top+9,W.b,.6);LN(c,x0,top+16,x1,top+16,W.b,.6);}else if(W.k==='dot')C(c,(x0+x1)/2,top+11,1.2,W.b);else RR(c,(x0+x1)/2-1.5,top+4,3,8,1.2,W.b);}
+    R(c,cap,x0,top,x1-x0,3);c.strokeStyle=capD;c.lineWidth=.5;c.strokeRect(x0,top,x1-x0,3);
+    if(!l)LN(c,x0,top,x0,Y+15,capD,.6);if(!r)LN(c,x1,top,x1,Y+15,capD,.6);}
+  else{// 방문: 가로 줄이면 위에 문틀, 세로 줄이면 옆 문틀. 문짝은 열려 있다
+    const hz=l||r||!(u||d);
+    if(hz){R(c,'#b07a48',X,top,16,3);RR(c,X,top,2.6,Y+15-top,.6,'#b07a48',capD);RR(c,X+13.4,top,2.6,Y+15-top,.6,'#b07a48',capD);
+      PG(c,[X+2.6,top+3,X+5.6,top+5,X+5.6,Y+15,X+2.6,Y+13.4],'#c8925a',capD);C(c,X+4.8,Y+4,.6,'#ffd23a');RR(c,X+2.6,Y+12.6,10.8,2.2,.6,'#d8b088');}
+    else{R(c,cap,X+4,top-(u?16:0),8,(u?16:0)+3);RR(c,X+3,top+3,10,2.4,.6,'#b07a48',capD);RR(c,X+4,Y+11,8,3.4,1,'#d8b088',capD);PG(c,[X+11.6,top+5,X+15,top+3,X+15,Y+12,X+11.6,Y+13.6],'#c8925a',capD);C(c,X+14,Y+3,.7,'#ffd23a');}}
+}
 function drawFurn(c,id,X,Y,night,f){
+  if(id==='iwall'||id==='idoor'){drawPart(c,id,X,Y,f);return;}
   const WD='#b07a48';
   if(id==='bed'){RR(c,X,Y-7,32,13,4,'#9a6438',true);RR(c,X+2,Y-5,28,3,1.5,'#c08a58');RR(c,X+.5,Y+2,31,29,4,'#9a6438',true);RR(c,X+2.2,Y+3,27.6,26.4,3.4,'#fffaf2');RR(c,X+4,Y+4.4,11,6,3,'#ffffff','#d8ccc0');RR(c,X+17,Y+4.4,11,6,3,'#ffffff','#d8ccc0');
     RR(c,X+2.2,Y+12.4,27.6,17,3.4,'#f27a74',true);RR(c,X+2.2,Y+12.4,27.6,3,2,'#ffb0a8');[[8,20],[16,24],[24,19],[11,27],[22,27.5]].forEach(([a,b2])=>{c.save();c.translate(X+a,Y+b2);heart(c,0,0,1.3,'#ffd0cc');c.restore();});}
@@ -2928,6 +2948,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:40,d:'12월 1일',t:'방 나누기',items:['🧱 칸막이 벽 · 🚪 방문 (목공소 → 가구) — 집 바닥에 놓아서 방을 마음대로 나눠요','벽은 옆에 놓으면 서로 이어지고, 색은 지금 벽지를 따라가요 · 방문은 지나갈 수 있어요','도구를 들고 누르면 다시 가방으로']},
   {v:39,d:'12월 1일',t:'5차 점검 수정',items:['🔧 사진이 8장 꽉 찼을 때 새로 찍으면 벽에 건 액자 사진이 덮어써지던 문제 고침 (안 쓰는 칸만 바꿔요)','사진 액자도 예쁨 점수에 들어가요 · 뒤집어 건 액자의 사진이 거울처럼 뒤집히지 않아요','투자 창 등락 표시 · 펀드 설명 고침']},
   {v:38,d:'12월 1일',t:'옷 4벌 추가',items:['👕 후드티 (뒤에 모자) · 멜빵바지 (뒤에 X자 끈) · 잠옷 (물방울) · 한복 (저고리 + 고름 + 긴 치마)','옷장 → 옷·머리 → 더 많은 옷 · 색은 윗옷/바지/리본 색으로 바꿔요 · 공짜']},
   {v:37,d:'12월 1일',t:'사진 액자',items:['📸 사진 모드(메뉴 → 사진 모드)에서 화면을 누르면 그 장면을 사진 액자로 만들 수 있어요 (500원)','액자는 집 위쪽 벽에 걸어요 · 사진은 8장까지 보관']},
@@ -3295,7 +3316,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201013339';let verShown=false;
+const BUILD='20261201015018';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
