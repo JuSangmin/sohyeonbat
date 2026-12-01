@@ -865,7 +865,8 @@ function human(c,L,side,back,walk,sw){
   const SK=L.skin,H=L.hair,o=L.outfit;
   const top=o==='sailor'?'#ffffff':o==='blazer'?'#34406e':(L.shirt||'#f06a5a');
   const dressO=o==='apron'||o==='maid',DC=L.shirt||'#5a9ad8',WH='#ffffff',WO='#c4c0cc';
-  const legC=o==='sailor'?SK:o==='blazer'?'#6a6e7a':dressO?'#fbfbff':(L.pants||'#4a6ab0');
+  const legC=o==='sailor'?SK:o==='blazer'?'#6a6e7a':dressO?'#fbfbff':o==='pajama'?top:(L.pants||'#4a6ab0');
+  const PC=L.pants||'#4a6ab0';
   const accent=L.accent||'#e0404e';
   if(L.wings){E(c,-6.5,-10,3,5,'rgba(220,238,255,.85)','#b4d0ee',-.5);E(c,6.5,-10,3,5,'rgba(220,238,255,.85)','#b4d0ee',.5);}
   const lng=L.long&&!L.hs;
@@ -903,6 +904,22 @@ function human(c,L,side,back,walk,sw){
       RR(c,-1.9,-11.2,3.8,2.8,.7,WH,WO);if(o==='maid'){E(c,-2.6,-10.6,1,1.5,WH,WO);E(c,2.6,-10.6,1,1.5,WH,WO);}
       RR(c,-4.5,-9.3,9,1.1,.5,WH,WO);E(c,-1.5,-11.5,1.8,.95,WH,WO);E(c,1.5,-11.5,1.8,.95,WH,WO);
       if(o==='maid'){PG(c,[0,-11,-1.8,-12,-1.8,-10],accent,true);PG(c,[0,-11,1.8,-12,1.8,-10],accent,true);C(c,0,-11,.6,accent);}}
+  }else if(o==='hanbok'){
+    // 한복: 짧은 저고리(윗옷 색) + 발목까지 치마(바지 색) + 고름(리본 색)
+    if(side)PG(c,[-3.6,-8.8,3,-8.8,4.6,-.4,-5.6,-.4],PC,true);else{c.beginPath();c.moveTo(-4,-9);c.lineTo(4,-9);c.quadraticCurveTo(6.4,-5,7,-.4);c.quadraticCurveTo(0,.6,-7,-.4);c.quadraticCurveTo(-6.4,-5,-4,-9);fl(c,PC);out(c,PC,true);LN(c,-2.4,-7.6,-3.6,-1,dk(PC,-.15),.4);LN(c,2.4,-7.6,3.6,-1,dk(PC,-.15),.4);}
+    RR(c,-4.6,-11.8,9.2,3.6,2,top,true);
+    if(!back&&!side){LN(c,-2.6,-11.6,.6,-8.6,'#ffffff',.9);LN(c,2.6,-11.6,-.6,-8.6,dk(top),.6);PG(c,[.4,-9.2,-1.6,-10.2,-1.4,-8.2],accent,true);LN(c,0,-9,-.8,-5.4,accent,.8);LN(c,0,-9,.8,-6.2,accent,.8);}
+    else if(side){LN(c,1.4,-11.6,3.2,-8.8,'#ffffff',.8);LN(c,3,-9,3.4,-6,accent,.8);}
+    else LN(c,-3.4,-11.6,3.4,-11.6,'#ffffff',.8);
+  }else if(o==='hoodie'||o==='overall'||o==='pajama'){
+    RR(c,-4.7,-11.6,9.4,7.8,3,top,true);
+    if(o==='hoodie'){if(back){c.beginPath();c.moveTo(-3.8,-10.4);c.quadraticCurveTo(0,-11.4,3.8,-10.4);c.quadraticCurveTo(3.4,-6.6,0,-6.2);c.quadraticCurveTo(-3.4,-6.6,-3.8,-10.4);fl(c,dk(top,-.12));out(c,top,true);LN(c,-2.6,-9.6,2.6,-9.6,dk(top,-.3),.4);}else if(side){RR(c,-5.6,-10.6,3.2,4,1.5,dk(top,-.12),true);RR(c,.6,-7.6,3.6,2.6,1,dk(top,-.1));}
+      else{E(c,0,-11.4,4.4,1.1,dk(top,-.12),true);LN(c,-1,-10.6,-1.2,-8.2,'#ffffff',.5);LN(c,1,-10.6,1.2,-8.2,'#ffffff',.5);C(c,-1.2,-8.1,.35,'#ffffff');C(c,1.2,-8.1,.35,'#ffffff');RR(c,-2.8,-7.6,5.6,2.6,1,dk(top,-.1));}}
+    else if(o==='overall'){if(back){LN(c,-2.8,-11.6,2.4,-7.6,PC,1.2);LN(c,2.8,-11.6,-2.4,-7.6,PC,1.2);RR(c,-4.6,-7.8,9.2,4,1.6,PC,true);}
+      else if(side){RR(c,-1.4,-9.8,4.8,6,1.4,PC,true);LN(c,-1,-11.6,.4,-9.6,PC,1);}
+      else{RR(c,-4.6,-7.8,9.2,4,1.6,PC,true);RR(c,-2.8,-10.6,5.6,3.6,1,PC,true);LN(c,-2.4,-10.4,-3,-11.8,PC,1);LN(c,2.4,-10.4,3,-11.8,PC,1);C(c,-2,-9.8,.5,'#ffd23a');C(c,2,-9.8,.5,'#ffd23a');RR(c,-1.2,-9.2,2.4,1.6,.4,dk(PC,-.15));}}
+    else{for(const [a,b2] of [[-2.6,-10],[1.4,-9.4],[-1,-7],[2.8,-6.6],[-3.2,-5.4],[.8,-4.8]])C(c,a,b2,.45,'#ffffff');
+      if(!back&&!side){PG(c,[-2.4,-11.6,0,-10,2.4,-11.6,2.6,-10.6,0,-8.8,-2.6,-10.6],'#ffffff',true);for(const yy of [-8.4,-6.6,-4.8])C(c,0,yy,.4,dk(top));}}
   }else if(o==='blazer'){
     RR(c,-4.7,-11.6,9.4,7.8,3,'#34406e','#232c52');
     if(!back&&!side){PG(c,[-1.8,-11.4,1.8,-11.4,0,-7.6],'#ffffff');PG(c,[-.6,-10.6,.6,-10.6,.9,-7.6,0,-6.8,-.9,-7.6],'#d8404a');C(c,-2.6,-6.6,.4,'#f0c860');C(c,-2.6,-5.2,.4,'#f0c860');}
@@ -2838,7 +2855,7 @@ function openTodo(){
 }
 /* ---- 옷 꾸미기 (원목 옷장) ---- */
 const HATS=[['none','모자 없음',0],['straw','밀짚모자',0],['ribbon','큰 리본',800],['skybow','빨간 큰 리본',1500],['cap','야구모자',800],['band','머리띠',600],['fisher','낚시 모자',1000],['helmet','광부 헬멧',1200],['witch','마녀 모자',3000],['tiara','반짝 티아라',8000]];
-const OUTFITS=[['','평상복'],['sailor','세일러 교복'],['blazer','블레이저 교복'],['apron','앞치마 원피스'],['maid','메이드 원피스']];
+const OUTFITS=[['','평상복'],['sailor','세일러 교복'],['blazer','블레이저 교복'],['apron','앞치마 원피스'],['maid','메이드 원피스'],['hoodie','후드티'],['overall','멜빵바지'],['pajama','잠옷'],['hanbok','한복']];
 const PAL=['#f06a5a','#ff9ab8','#ffd23a','#7ac860','#8ccaf0','#5a9ad8','#9a78d8','#ffffff','#3a3a46','#c8925a'];
 const HAIRS=['#2a1e1a','#4a2c26','#7a4424','#c8823a','#f2d06a','#e8e4dc','#d86a8a','#7a9ad8','#9a6ac8'];
 const ACCS=[['','장식 없음',0],['bow','리본',0],['scarf','목도리',600],['bell','방울',600]];
@@ -2857,7 +2874,7 @@ function openStyle(tab){
     if(tab==='hat')rows=HATS.map(([id,n,p])=>{const have=!p||S.hatOwn[id]||base.hat===id,on=(me0.hat||'none')===id,trying=!!styleTry&&styleTry.hat===id;
       const buy=()=>{if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn[id]=1;refreshBar();set('hat',id);};
       return {t:n+(on?' · 쓰는 중':trying?' · 입어 보는 중':''),s:have?'가지고 있어요':won(p),btns:have?[[on?'쓰는 중':'쓰기',()=>set('hat',id),on]]:[[trying?'보는 중':'입어 보기',()=>tryOn('hat',id),trying,'plain'],['사기',buy,S.money<p]]};});
-    else rows=[{t:'옷',s:'',btns:OUTFITS.slice(0,3).map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},{t:'원피스',s:'색은 윗옷 색으로 바꿔요',btns:OUTFITS.slice(3).map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},palRow('shirt',PAL,'윗옷 색 (평상복 · 원피스)'),palRow('pants',PAL,'바지 색 (평상복)'),palRow('accent',PAL,'리본·넥타이 색 (큰 리본도 같이)'),palRow('hair',HAIRS,'머리 색'),
+    else rows=[{t:'옷',s:'',btns:OUTFITS.slice(0,3).map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},{t:'원피스',s:'색은 윗옷 색으로 바꿔요',btns:OUTFITS.slice(3,5).map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},{t:'더 많은 옷',s:'후드티·잠옷 = 윗옷 색 · 멜빵 = 바지 색 · 한복 = 저고리 윗옷 색 / 치마 바지 색 / 고름 리본 색',btns:OUTFITS.slice(5,7).map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},{t:'',s:'',btns:OUTFITS.slice(7).map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},palRow('shirt',PAL,'윗옷 색 (평상복 · 원피스)'),palRow('pants',PAL,'바지 색 (평상복)'),palRow('accent',PAL,'리본·넥타이 색 (큰 리본도 같이)'),palRow('hair',HAIRS,'머리 색'),
       {t:'신발',s:'',btns:SHOES.slice(0,3).map(([id,n])=>[n,()=>set('shoes',id||undefined),(me.shoes||'')===id,'plain'])},
       {t:'',s:'',btns:SHOES.slice(3).map(([id,n])=>[n,()=>set('shoes',id),(me.shoes||'')===id,'plain'])},
       {t:'머리 모양',s:'',btns:HSTYLES.slice(0,3).map(([id,n])=>[n,()=>set('hs',id||undefined),(me.hs||'')===id,'plain'])},
@@ -2911,6 +2928,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:38,d:'12월 1일',t:'옷 4벌 추가',items:['👕 후드티 (뒤에 모자) · 멜빵바지 (뒤에 X자 끈) · 잠옷 (물방울) · 한복 (저고리 + 고름 + 긴 치마)','옷장 → 옷·머리 → 더 많은 옷 · 색은 윗옷/바지/리본 색으로 바꿔요 · 공짜']},
   {v:37,d:'12월 1일',t:'사진 액자',items:['📸 사진 모드(메뉴 → 사진 모드)에서 화면을 누르면 그 장면을 사진 액자로 만들 수 있어요 (500원)','액자는 집 위쪽 벽에 걸어요 · 사진은 8장까지 보관']},
   {v:36,d:'12월 1일',t:'신발 · 양말',items:['👟 옷장 → 옷·머리 → 신발: 노란 장화 · 운동화 · 메리제인 구두 · 무릎 양말 (공짜)','운동화 줄 · 양말 띠 색은 리본·넥타이 색을 따라가요']},
   {v:35,d:'12월 1일',t:'김사장 투자',items:['📈 메뉴 → 김사장 투자: 🐷 소현밭 적금(하루 +0.3%) · 🏢 서울 부동산 펀드(하루 -4~+5%) · 🪙 김사장 코인(하루 -17~+18%, 가끔 떡상·떡락)','밤마다 값이 바뀌고 아침에 병맛 뉴스로 알려 줘요 · 펀드·코인은 찾을 때 수수료 1%']},
@@ -3273,7 +3291,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201012611';let verShown=false;
+const BUILD='20261201013015';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
