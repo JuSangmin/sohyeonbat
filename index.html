@@ -371,7 +371,7 @@ const YARD=[
   ['p:hedge','생울타리',500,'5개 묶음. 옆에 놓으면 초록 담장으로 이어져요.',5],
   ['p:picnic','피크닉 돗자리',700,'바구니 올린 체크 돗자리. 밟고 지나갈 수 있어요.'],
   ['p:pinwheel','바람개비',500,'바람 불면 뱅글뱅글.'],
-  ['p:snowman','눈사람',800,'녹지 않는 신기한 눈사람.'],
+  ['p:snowman2','모자 쓴 눈사람',800,'녹지 않는 신기한 눈사람. 중절모를 썼어요.'],
   ['p:bbq','바비큐 그릴',1600,'모락모락 연기가 나요.'],
   ['p:rocker','흔들의자',1400,'살랑살랑 저절로 흔들려요.'],
   ['p:lilypond','연꽃 연못',2000,'연잎 위에 개구리가 폴짝.'],
@@ -430,9 +430,13 @@ const FURN={
 Object.values(FURN).forEach(f=>{if(f.price&&!f.fest)f.price=Math.round(f.price*1.5/50)*50;});
 Object.entries(FURN).forEach(([id,f])=>def('f:'+id,f.n,Math.floor(f.price/4),{cat:'가구',furn:id}));
 const WALLS=[{n:'크림 벽지',a:'#f8ebcf',b:'#efdcb4',p:0},{n:'민트 줄무늬',a:'#d6f2e4',b:'#b4e0cc',p:500},{n:'분홍 꽃무늬',a:'#fbdde6',b:'#f2a8c0',p:500},
-  {n:'하늘 체크',a:'#dcebfa',b:'#bcd6f2',p:500},{n:'통나무 벽',a:'#d49e66',b:'#b8824e',p:800},{n:'밤하늘 별',a:'#36437a',b:'#f8dc5a',p:1200}];
+  {n:'하늘 체크',a:'#dcebfa',b:'#bcd6f2',p:500},{n:'통나무 벽',a:'#d49e66',b:'#b8824e',p:800},{n:'밤하늘 별',a:'#36437a',b:'#f8dc5a',p:1200},
+  {n:'물방울 무늬',a:'#fff4d6',b:'#ffb0a0',p:600,k:'dot'},{n:'레몬 줄무늬',a:'#fff8c8',b:'#ffe27a',p:600,k:'hstripe'},{n:'구름 하늘',a:'#cfe8ff',b:'#ffffff',p:800,k:'cloud'},
+  {n:'빨간 벽돌',a:'#c86a50',b:'#ecc8b0',p:1000,k:'brick'},{n:'초록 격자',a:'#e4f4d4',b:'#b4d89a',p:600,k:'lattice'},{n:'보라 별빛',a:'#e8dcff',b:'#b48aff',p:900,k:'star'}];
 const FLOORS=[{n:'원목 마루',a:'#c88e5a',b:'#b07a4a',k:'plank',p:0},{n:'체크 타일',a:'#f6f2e6',b:'#d8cfb6',k:'check',p:600},
-  {n:'민트 카펫',a:'#a6dcc8',b:'#92ceb8',k:'carpet',p:600},{n:'짙은 마루',a:'#86583a',b:'#724a30',k:'plank',p:800},{n:'분홍 카펫',a:'#f8ccda',b:'#f0b8ca',k:'carpet',p:800}];
+  {n:'민트 카펫',a:'#a6dcc8',b:'#92ceb8',k:'carpet',p:600},{n:'짙은 마루',a:'#86583a',b:'#724a30',k:'plank',p:800},{n:'분홍 카펫',a:'#f8ccda',b:'#f0b8ca',k:'carpet',p:800},
+  {n:'대리석',a:'#f4f2ee',b:'#c8c4be',k:'marble',p:1500},{n:'헤링본 마루',a:'#d8a46a',b:'#b07a46',k:'herring',p:1200},{n:'하늘 타일',a:'#e2f2fa',b:'#b4d8ea',k:'tile',p:800},
+  {n:'잔디 카펫',a:'#9ad070',b:'#7ab852',k:'grass',p:700},{n:'흑백 바둑판',a:'#f8f8f6',b:'#3a3a46',k:'check',p:900}];
 const ANIM={chicken:{n:'닭',price:1500,prod:'egg',every:1},sheep:{n:'양',price:4500,prod:'wool',every:3},cow:{n:'소',price:5500,prod:'milk',every:1}};
 const ANAMES=['몽이','콩이','두부','보리','호떡','꼬미','망고','찹쌀','누룽지','라떼','깨비','솜사탕'];
 const FORAGE=[['fern','flower','mushroom'],['wildberry','flower'],['mushroom','acorn'],['winterroot']];
@@ -797,8 +801,11 @@ function drawIcon(c,k){
   else if(k==='cheese'){PG(c,[2,11,14,11,14,6.4,4.4,4],'#ffd65a',true);PG(c,[2,11,14,11,14,13.4,2,13.4],'#f0c040',true);C(c,7,8,1,'#e8b830');C(c,11,9.4,.8,'#e8b830');C(c,5,10,.6,'#e8b830');}
   else if(k==='mayo'){RR(c,4.6,5,6.8,10,2.6,'#fffbe8','#c8c0a0');RR(c,5.8,2,4.4,3.4,1,'#ffd23a',true);RR(c,5.4,8.4,5.2,3.4,.8,'#e0584a');}
   else if(k==='yarn'){C(c,8,8.6,5.6,'#f6a0c0',true);for(let a=-2;a<=2;a++){c.beginPath();c.ellipse(8,8.6,5.2,2+Math.abs(a)*.8,a*.5,0,Math.PI);st(c,'#d8708e',.5);}c.beginPath();c.moveTo(12,12);c.quadraticCurveTo(15,14,13,15.4);st(c,'#d8708e',.7);}
-  else if(k.startsWith('wall:')){const w=WALLS[+k.slice(5)];RR(c,2,2,12,12,2.5,w.a,true);for(let x=4;x<14;x+=4)RR(c,x,2.5,1.6,11,.8,w.b);RR(c,2,11.5,12,2.5,1,'#a8784a');}
-  else if(k.startsWith('floor:')){const f=FLOORS[+k.slice(6)];RR(c,2,2,12,12,2.5,f.a,true);if(f.k==='check'){R(c,f.b,2.5,2.5,5.5,5.5);R(c,f.b,8,8,5.5,5.5);}else for(let y=5;y<14;y+=3.5)LN(c,2.5,y,13.5,y,f.b,.8);}
+  else if(k.startsWith('wall:')){const w=WALLS[+k.slice(5)];RR(c,2,2,12,12,2.5,w.a,true);
+    if(w.k==='dot'){for(const [a,b2] of [[5,5],[10,8],[5,10]])C(c,a,b2,1.1,w.b);}else if(w.k==='hstripe'){R(c,w.b,2.5,4,11,2);R(c,w.b,2.5,8,11,2);}else if(w.k==='cloud')blob(c,[[6,7,2],[8.6,6,2.4],[10.6,7.4,1.8]],w.b,false);
+    else if(w.k==='brick'){for(let y=4;y<11;y+=3)LN(c,2.5,y,13.5,y,w.b,.6);}else if(w.k==='lattice'){LN(c,3,3,13,11,w.b,.7);LN(c,13,3,3,11,w.b,.7);}else if(w.k==='star'){C(c,6,6,1.2,w.b);C(c,10.6,8.6,1.2,w.b);}
+    else for(let x=4;x<14;x+=4)RR(c,x,2.5,1.6,11,.8,w.b);RR(c,2,11.5,12,2.5,1,'#a8784a');}
+  else if(k.startsWith('floor:')){const f=FLOORS[+k.slice(6)];RR(c,2,2,12,12,2.5,f.a,true);if(f.k==='marble'){LN(c,3,5,13,9,f.b,.6);LN(c,5,12,10,3,f.b,.4);}else if(f.k==='herring'){for(let a=3;a<13;a+=3.4){LN(c,a,3,a+3,8,f.b,.6);LN(c,a+3,8,a,13,f.b,.6);}}else if(f.k==='tile'){R(c,f.b,2.5,2.5,5.5,5.5);R(c,f.b,8,8,5.5,5.5);}else if(f.k==='grass'){for(let a=4;a<13;a+=3)LN(c,a,11,a-.6,7,f.b,.7);}else if(f.k==='check'){R(c,f.b,2.5,2.5,5.5,5.5);R(c,f.b,8,8,5.5,5.5);}else for(let y=5;y<14;y+=3.5)LN(c,2.5,y,13.5,y,f.b,.8);}
   else if(k==='b:house'){E(c,8,14.5,7,1.4,'rgba(0,0,0,.15)');RR(c,3,7.5,10,7,1.5,'#f0d2a4',true);PG(c,[1,8,8,2,15,8],'#e06a54',true);RR(c,7,10,2.6,4.5,1,'#8a5432');RR(c,4,9,2.4,2.4,.6,'#a8d8f4');}
   else if(k==='b:coop'){RR(c,2.5,7,11,7.5,1.5,'#e0705a',true);PG(c,[1,7.5,8,2.5,15,7.5],'#7a7a86',true);RR(c,6.4,9.5,3.2,5,1,'#fbf4e6');}
   else if(k==='b:zone'){RR(c,7.2,7,1.6,8,.6,'#8a5a32');RR(c,2,2.5,12,6.5,2,'#f8dc8a',true);leaf(c,8,7.4,4,0,'#6cbf4a');}
@@ -1107,12 +1114,23 @@ function drawGround(c,x,y,se){
     const F=FLOORS[S.house.floor];R(c,F.a,X-.3,Y-.3,16.6,16.6);
     if(F.k==='plank'){LN(c,X,Y+8,X+16,Y+8,F.b,.6);LN(c,X,Y+16,X+16,Y+16,F.b,.6);LN(c,X+((x*5)%3)*5+2,Y,X+((x*5)%3)*5+2,Y+8,F.b,.5);LN(c,X+((x*7+3)%3)*5+4,Y+8,X+((x*7+3)%3)*5+4,Y+16,F.b,.5);}
     else if(F.k==='check'){if((x+y)%2)R(c,F.b,X,Y,16,16);}
+    else if(F.k==='marble'){c.beginPath();c.moveTo(X+((h>>>1)%9),Y);c.quadraticCurveTo(X+8,Y+6+(h>>>3)%5,X+16,Y+(h>>>5)%14+2);st(c,F.b,.4);if(h%3===0){c.beginPath();c.moveTo(X,Y+(h>>>7)%16);c.lineTo(X+6+(h>>>9)%8,Y+16);st(c,F.b,.3);}LN(c,X,Y,X+16,Y,'rgba(180,176,170,.5)',.4);LN(c,X,Y,X,Y+16,'rgba(180,176,170,.5)',.4);}
+    else if(F.k==='herring'){for(let k=0;k<4;k++){const o2=((x+y)%2)?0:4;LN(c,X+k*4+o2-4,Y,X+k*4+o2+4,Y+8,F.b,.6);LN(c,X+k*4+o2+4,Y+8,X+k*4+o2-4,Y+16,F.b,.6);}}
+    else if(F.k==='tile'){for(let a=0;a<2;a++)for(let b2=0;b2<2;b2++)RR(c,X+a*8+.6,Y+b2*8+.6,6.8,6.8,1.2,(a+b2)%2?F.a:F.b);}
+    else if(F.k==='grass'){for(let k=0;k<5;k++){const gx=X+((h>>>(k*3))%11)+3,gy=Y+((h>>>(k*3+2))%9)+5;LN(c,gx,gy,gx-1,gy-2.6,F.b,.6);LN(c,gx,gy,gx+1,gy-2.4,F.b,.6);}if(h%11===0)flower(c,X+8,Y+8,'#ffffff');}
     else{C(c,X+3+(h>>3)%10,Y+3+(h>>7)%10,.7,F.b);C(c,X+3+(h>>11)%10,Y+3+(h>>15)%10,.6,F.b);}
     if(M.house&&x===Math.floor(M.W/2)&&y===M.H-1)RR(c,X+1.5,Y+2.5,13,9,3,'#d06a50','#a84a36');
   }else if(g===6){
     if(y<2&&x>0&&x<M.W-1){
       const W=WALLS[S.house.wall];R(c,W.a,X-.3,Y-.3,16.6,16.6);
-      if(S.house.wall===5){if(h%3===0)C(c,X+(h>>4)%14+1,Y+(h>>8)%12+1,.5,W.b);if(h%7===0){c.save();c.translate(X+8,Y+8);heart(c,0,0,.9,W.b);c.restore();}}
+      if(W.k){const B=W.b;
+        if(W.k==='dot'){C(c,X+4,Y+4,1.5,B);C(c,X+12,Y+12,1.5,B);}
+        else if(W.k==='hstripe'){R(c,B,X,Y+2,16,4);R(c,B,X,Y+10,16,4);}
+        else if(W.k==='cloud'){if((x+y*3)%3===0){blob(c,[[X+6,Y+9,3],[X+9.4,Y+7.6,3.4],[X+12,Y+9.4,2.6]],B,false);}}
+        else if(W.k==='brick'){for(let r2=0;r2<4;r2++){LN(c,X,Y+r2*4,X+16,Y+r2*4,B,.6);const ox=(r2%2)?0:4;LN(c,X+ox,Y+r2*4,X+ox,Y+r2*4+4,B,.6);LN(c,X+ox+8,Y+r2*4,X+ox+8,Y+r2*4+4,B,.6);}}
+        else if(W.k==='lattice'){LN(c,X,Y,X+16,Y+16,B,.8);LN(c,X+16,Y,X,Y+16,B,.8);if(h%4===0)C(c,X+8,Y+8,1,'#f8a0c4');}
+        else if(W.k==='star'){if((x+y)%2===0){c.save();c.translate(X+8,Y+8);PG(c,[0,-3,.8,-1,3,-1,1.2,.4,1.9,2.6,0,1.3,-1.9,2.6,-1.2,.4,-3,-1,-.8,-1],B);c.restore();}else C(c,X+4,Y+12,.6,B);}}
+      else if(S.house.wall===5){if(h%3===0)C(c,X+(h>>4)%14+1,Y+(h>>8)%12+1,.5,W.b);if(h%7===0){c.save();c.translate(X+8,Y+8);heart(c,0,0,.9,W.b);c.restore();}}
       else if(S.house.wall===2){flower(c,X+5,Y+6,W.b);flower(c,X+12,Y+13,W.b);}
       else if(S.house.wall===3){R(c,W.b,X,Y+7,16,2);R(c,W.b,X+7,Y,2,16);}
       else if(S.house.wall===4){LN(c,X,Y+5,X+16,Y+5,W.b,.8);LN(c,X,Y+11,X+16,Y+11,W.b,.8);}
@@ -1253,7 +1271,7 @@ function drawPlace(c,X,Y,id,pos){
     C(c,X+4,Y+10,1.6,'#ffffff','#c8c0b4');C(c,X+4,Y+10,.9,'#a0603a');}
   else if(id==='p:pinwheel'){E(c,X+8,Y+14.6,2.6,.9,'rgba(40,20,0,.15)');RR(c,X+7.4,Y+1,1.2,14,.5,'#c8a070',true);
     const a0=nowMs/260,cols=['#ff6a7a','#ffd23a','#5ab4f4','#7ac860'];for(let k=0;k<4;k++){c.save();c.translate(X+8,Y+.6);c.rotate(a0+k*Math.PI/2);PG(c,[0,0,0,-5.4,3.6,-2.2],cols[k],true);c.restore();}C(c,X+8,Y+.6,.9,'#ffffff',true);}
-  else if(id==='p:snowman'){E(c,X+8,Y+14.6,5.6,1.5,'rgba(40,20,0,.15)');C(c,X+8,Y+10.4,5,'#ffffff','#b8c8d8');C(c,X+8,Y+3.4,3.6,'#ffffff','#b8c8d8');
+  else if(id==='p:snowman2'){E(c,X+8,Y+14.6,5.6,1.5,'rgba(40,20,0,.15)');C(c,X+8,Y+10.4,5,'#ffffff','#b8c8d8');C(c,X+8,Y+3.4,3.6,'#ffffff','#b8c8d8');
     RR(c,X+4.8,Y+5.6,6.4,1.6,.7,'#e85a4a');RR(c,X+9.4,Y+5.8,1.6,3.4,.6,'#e85a4a');C(c,X+6.8,Y+2.8,.5,'#2a2a3a');C(c,X+9.2,Y+2.8,.5,'#2a2a3a');PG(c,[X+8,Y+3.6,X+11,Y+4.2,X+8,Y+4.6],'#f6a038');
     RR(c,X+5.2,Y-2.6,5.6,3.4,.8,'#3a3a46');RR(c,X+4,Y,8,1.2,.5,'#3a3a46');C(c,X+8,Y+9,.55,'#3a3a46');C(c,X+8,Y+11.6,.55,'#3a3a46');LN(c,X+3.4,Y+8.6,X,Y+5.6,'#7a4a2a',.7);LN(c,X+12.6,Y+8.6,X+15.6,Y+6,'#7a4a2a',.7);}
   else if(id==='p:bbq'){E(c,X+8,Y+14.6,5.6,1.5,'rgba(40,20,0,.16)');LN(c,X+4.4,Y+8,X+3,Y+15,'#3a3a46',1);LN(c,X+11.6,Y+8,X+13,Y+15,'#3a3a46',1);LN(c,X+8,Y+9,X+8,Y+15,'#3a3a46',1);
@@ -2025,7 +2043,7 @@ function openBox(holder,title,tab,sub){
     ['1개',()=>{add(k,-1);B[k]=(B[k]||0)+1;if(S.sel===k&&!has(k,1))S.sel='t:hoe';refreshBar();again();},false,'plain'],['전부',()=>{B[k]=(B[k]||0)+S.inv[k];delete S.inv[k];if(S.sel===k)S.sel='t:hoe';refreshBar();again();}]]}));
   const all=tab==='in'&&rows.length?`<div class="acts" style="justify-content:flex-start;margin:0 0 6px"><button class="btn plain" id="bxAll" style="font-size:13px">작물·채집·물고기·광물 몽땅 넣기</button></div>`:'';
   sheet({title,sub:sub?sub(n):`상자 안 ${n}개 · 칸 제한 없이 넣을 수 있어요.`,tabs:[['out',sub?'진열대':'상자 안'],['in','가방에서 넣기']],tab,onTab:t=>again(t),rows,foot:all,
-    empty:tab==='out'?'상자가 비어 있어요. [가방에서 넣기]에서 넣어 보세요.':'넣을 물건이 없어요.'});
+    empty:tab==='out'?(sub?'진열대가 비어 있어요. [가방에서 넣기]에서 팔 물건을 올려 보세요.':'상자가 비어 있어요. [가방에서 넣기]에서 넣어 보세요.'):'넣을 물건이 없어요.'});
   const ba=$('bxAll');if(ba)ba.onclick=()=>{Object.keys(S.inv).forEach(k=>{if(['작물','채집','낚시','광물','목축'].includes(IT[k].cat)){B[k]=(B[k]||0)+S.inv[k];delete S.inv[k];if(S.sel===k)S.sel='t:hoe';}});refreshBar();toast('몽땅 넣었어요!');again();};
 }
 function askWarp(k){
@@ -2314,7 +2332,7 @@ const MAIL={
     [4,'우리 가게 단골 중에 제일 예의 바른 사람이 누군지 알아요?\n{N} 씨예요.\n\n두 번째는 다온이. 사탕을 외상으로 사 가서 2등.\n달걀 넣었어요.',['egg',3]],
     [7,'옛날에 서울 사는 아들이 "엄마, 서울 와서 살아" 했는데 안 갔어요. 이 마을이 좋아서.\n\n{N} 씨도 그럴 것 같아요.\n딸기 우유 하나 넣었어요. 차갑게 마셔요.',['c:berrymilk',1]]],
   eunbi:[[2,'야 {N}! 우리 누렁이가 네 이름만 들으면 귀를 쫑긋해. 진짜야.\n\n우유 두 병 보낸다! 신선할 때 마셔.',['milk',2]],
-    [4,'어제 양털 깎다가 미끄러져서 털 더미에 파묻혔어.\n폭신해서 그냥 거기서 잤어… 비밀이다?\n\n털실 하나 줄게.',['wool',1]],
+    [4,'어제 양털 깎다가 미끄러져서 털 더미에 파묻혔어.\n폭신해서 그냥 거기서 잤어… 비밀이다?\n\n양털 한 뭉치 줄게.',['wool',1]],
     [7,'나 사실 서울에서 대학 다니다가 소 때문에 돌아왔거든. 후회 안 해.\n\n너도 여기 오래 있어라.\n내가 만든 푸딩이야.',['c:pudding',1]]],
   dolsoe:[[2,'자네 집 지붕, 지나가다 봤네. 튼튼하게 잘 섰더군.\n\n남는 나무 좀 보내네. 버리긴 아깝고 해서.',['wood',20]],
     [4,'망치질하다 손가락을 찧었네. 괜찮네.\n사나이는 울지 않… 좀 울었네.\n\n돌 좀 보내네. 담 쌓을 때 쓰게.',['stone',20]],
@@ -2530,7 +2548,7 @@ function questTick(dt){
   const next=QUESTS[S.quest];
   const tail=alv===1?' · 서울 시민 등극! 엔딩을 봤어요.':alv===4?' · 진짜 엔딩! 농장은 계속할 수 있어요.':next?' · 다음 할 일: '+next.t:'';
 if(alv)seoulPending=true;
-  letterModal(AGENT+'의 문자',q.letter,`<p class="sub">${rw}${tail}</p>`,()=>{if(alv){banner(APT_LV[alv].b);burst(Math.floor(S.px/T),Math.floor(S.py/T)-1,'#ffd23a',20);setTimeout(()=>seoulScene(alv,()=>{seoulPending=false;}),900);}});
+  letterModal(AGENT+'의 문자',q.letter,`<p class="sub">${rw}${rw?tail:tail.replace(/^ · /,'')}</p>`,()=>{if(alv){banner(APT_LV[alv].b);burst(Math.floor(S.px/T),Math.floor(S.py/T)-1,'#ffd23a',20);setTimeout(function go(){if(busy())setTimeout(go,400);else seoulScene(alv,()=>{seoulPending=false;});},900);}});
 }
 function questText(){const q=QUESTS[S.quest];if(!q)return '👑 강남 펜트하우스 주인';const [a,b]=q.p();return '할 일 · '+q.t+' '+(b>=1000?Math.floor(a/b*100)+'%':Math.min(a,b)+'/'+b);}
 function openQuests(){
@@ -2837,11 +2855,13 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:33,d:'12월 1일',t:'4차 점검 수정',items:['🔧 엔딩 장면이 잠드는 순간과 겹치면 다음 퀘스트가 멈추던 문제 고침','마당 「눈사람」이 겨울 축제 눈사람과 겹쳐서 「모자 쓴 눈사람」으로 분리 (축제 눈사람 모양도 원래대로)','메뉴에 지금 사는 서울 집 이름이 나와요','은비 편지 문구 · 가판대 빈 화면 문구 고침']},
+  {v:32,d:'12월 1일',t:'벽지 · 바닥 추가',items:['🧱 새 벽지 6가지: 물방울 · 레몬 줄무늬 · 구름 하늘 · 빨간 벽돌 · 초록 격자 · 보라 별빛','🪵 새 바닥 5가지: 대리석 · 헤링본 마루 · 하늘 타일 · 잔디 카펫 · 흑백 바둑판','목공소 → 꾸미기에서 사요']},
   {v:31,d:'12월 1일',t:'계절 한정 가구',items:['🌸 봄: 벚꽃 화분 · 벚꽃 쿠션 의자','🍉 여름: 수박 빈백 · 선풍기 (날개가 돌아요)','🍁 가을: 단풍 화분 · 낙엽 러그','⛄ 겨울: 귤 코타츠 · 북실 털 러그','그 계절에만 목공소 → 가구에서 팔아요. 한 번 사면 계속 가져요.']},
   {v:30,d:'12월 1일',t:'내 가판대',items:['🧺 새 마당 장식 「내 가판대」 (목공소 → 마당) — 작물·잼·요리·물고기를 진열해 두면 밤사이 손님이 출하보다 25% 비싸게 사 가요','손님 수 = 마당 예쁨 점수에 따라 늘어요 · 주말(토·일)엔 두 배 · 비 오면 절반','아침 소식에서 뭐가 팔렸는지 알려 줘요']},
   {v:29,d:'12월 1일',t:'원피스 · 머리 모양',items:['👗 새 옷: 앞치마 원피스 · 메이드 원피스 (원피스 색 = 윗옷 색, 하늘색 추가)','💇 머리 모양 5가지: 양갈래 · 포니테일 · 똥머리 · 단발 · 땋은 머리 (머리끈 색 = 리본·넥타이 색)','옷장 → 옷·머리에서 골라요. 전부 공짜!']},
   {v:28,d:'12월 1일',t:'큰 리본 염색',items:['🎨 큰 리본도 염색돼요 — 옷장 → 옷·머리 → 리본·넥타이 색 (안 고르면 빨강)']},
-  {v:27,d:'12월 1일',t:'우편함 · 새 마당 장식',items:['📬 우편함: 마을 사람과 하트 2·4·7개가 되면 아침에 편지와 작은 선물이 와요 (7명 × 3통) · 메뉴 → 📬 우편함','🌳 마당 장식 10가지 추가 (목공소 → 마당): 징검돌 · 생울타리 · 피크닉 돗자리 · 바람개비 · 눈사람 · 바비큐 그릴 · 흔들의자 · 연꽃 연못 · 해먹 · ✨ 별 망원경']},
+  {v:27,d:'12월 1일',t:'우편함 · 새 마당 장식',items:['📬 우편함: 마을 사람과 하트 2·4·7개가 되면 아침에 편지와 작은 선물이 와요 (7명 × 3통) · 메뉴 → 📬 우편함','🌳 마당 장식 10가지 추가 (목공소 → 마당): 징검돌 · 생울타리 · 피크닉 돗자리 · 바람개비 · 모자 쓴 눈사람 · 바비큐 그릴 · 흔들의자 · 연꽃 연못 · 해먹 · ✨ 별 망원경']},
   {v:26,d:'12월 1일',t:'엔딩 장면 · 2부',items:['🏙️ 서울 아파트 잔금을 내면 엔딩 장면: 서울 집 그림 · 지금까지의 기록 · 김사장 인사','😱 2부: "사실 반지하였습니다 ^^" — 지상층(250,000원) → 한강뷰(500,000원) → 강남 펜트하우스(900,000원)','🏆 새 칭호 셋: 서울 시민 (지상) · 한강뷰 보유자 · 강남 건물주','📜 할 일 목록 → 🏙️ 내 서울 집 보기 (그림 + 기록)']},
   {v:25,d:'12월 1일',t:'빨간 큰 리본 · 입어 보기',items:['🎀 새 모자 「빨간 큰 리본」 (1,500원, 원목 옷장) — 앞에선 머리 뒤 리본이 귀처럼 쏙, 뒤에선 허리까지 내려오는 긴 리본 꼬리','👗 옷장: 안 가진 모자·장식은 [입어 보기]로 먼저 써 보고 [사기]로 사요 (입어 보기는 공짜)','👗 옷장 미리보기에 앞모습 · 뒷모습이 같이 나와요']},
   {v:24,d:'11월 30일',t:'3차 점검 수정',items:['🔧 하린·도윤 평상복, 일부 동물 캐릭터 장식에서 화면이 멈추던 문제 고침','떡빵도 장식(리본 · 목도리 · 방울 · 없음)이 바뀌어요','캐릭터가 원래 가진 모자·장식은 공짜','도우미는 할 일이 없는 날엔 돈을 안 받아요','쉼터 벤치가 축제 부스와 겹치지 않게']},
@@ -3106,7 +3126,7 @@ function applyHud(){try{const a=(S&&S.hudA!=null?S.hudA:100)/100;document.docume
 let resetArm=0;
 function openMenu(){
   const ch=myChar(),st=S.stats;
-  modal(`<div class="dlg"><img src="${charImg(ch)}" alt=""><div class="t"><b>${S.title?'<span style="color:#c8820a;font-size:13px">['+esc(S.title)+']</span> ':''}${esc(S.name)}</b><span class="sub">${S.apt?'서울 아파트 보유자(반지상) · ':''}${ch.d} · ${yearOf(S.day)}년차 ${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일</span><span class="sub">가진 돈 ${won(S.money)} · 광산 ${S.mineMax}층 · 동물 ${S.animals.length}마리</span><span class="sub">🏡 예쁨 점수 ${decorScore()}점 · 🔥 오늘의 특가 ${S.market?S.market.items.map(k=>IT[k].n).join('·'):'-'}</span><span class="sub">거둔 작물 ${st.harvest} · 낚은 물고기 ${st.fish} · 캔 광석 ${st.ore} · 만든 요리 ${st.cook}</span></div></div>
+  modal(`<div class="dlg"><img src="${charImg(ch)}" alt=""><div class="t"><b>${S.title?'<span style="color:#c8820a;font-size:13px">['+esc(S.title)+']</span> ':''}${esc(S.name)}</b><span class="sub">${S.apt?(APT_LV[S.aptLv||1].n)+' 보유 · ':''}${ch.d} · ${yearOf(S.day)}년차 ${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일</span><span class="sub">가진 돈 ${won(S.money)} · 광산 ${S.mineMax}층 · 동물 ${S.animals.length}마리</span><span class="sub">🏡 예쁨 점수 ${decorScore()}점 · 🔥 오늘의 특가 ${S.market?S.market.items.map(k=>IT[k].n).join('·'):'-'}</span><span class="sub">거둔 작물 ${st.harvest} · 낚은 물고기 ${st.fish} · 캔 광석 ${st.ore} · 만든 요리 ${st.cook}</span></div></div>
     <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m10">📷 사진 모드</button><button class="btn plain" id="m12">✅ 오늘 할 일</button><button class="btn plain" id="m16">📬 우편함${mailUnread()?' ('+mailUnread()+')':''}</button><button class="btn plain" id="m14">🏆 업적</button><button class="btn plain" id="m15">👗 옷 꾸미기</button><button class="btn plain" id="m13">📜 업데이트 기록</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'효과음 켜기':'효과음 끄기'}</button><button class="btn plain" id="m11">${S.music===false?'🎵 배경음 켜기':'🎵 배경음 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
     <label class="field">위쪽 창 바탕 진하기 <span id="hudV">${S.hudA==null?100:S.hudA}%</span><input type="range" id="hudR" min="0" max="100" step="10" value="${S.hudA==null?100:S.hudA}" style="padding:0;accent-color:#6cbf4a"></label>
     <p class="sub">진행은 이 기기 브라우저에 저장돼요. 잠잘 때와 화면을 떠날 때, 그리고 20초마다 저장해요.</p>
@@ -3172,7 +3192,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201005739';let verShown=false;
+const BUILD='20261201010245';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
