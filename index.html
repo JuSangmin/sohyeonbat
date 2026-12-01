@@ -2338,6 +2338,34 @@ function gift(n,k){
   if(NST[n.id])burst(Math.floor(NST[n.id].x/T),Math.floor((NST[n.id].y-8)/T),taste==='hate'?'#9a9a9a':'#ef5a7a',taste==='love'?8:4,true);
   dialog(n,say);
 }
+/* ---- 📈 김사장 투자 — 밤마다 값이 바뀐다. 펀드·코인은 뺄 때 수수료 1% ---- */
+const INVEST=[
+  {id:'save',n:'🐷 소현밭 적금',d:'하루 +0.3% · 10만 원까지만 이자가 붙어요 · 수수료 없음',fee:0},
+  {id:'fund',n:'🏢 서울 부동산 펀드',d:'하루 -4% ~ +5% · 뺄 때 수수료 1%',fee:.01},
+  {id:'coin',n:'🪙 김사장 코인',d:'하루 -17% ~ +18% · 가끔 폭등·폭락 · 뺄 때 수수료 1%',fee:.01}];
+const INV_NEWS={
+  fund:{up:['서울 집값이 또 올랐대요. 김사장이 웃고 있습니다.','"역세권 예정" 소문에 펀드가 들썩!','옆 동네에 스타벅스가 생긴대요. 펀드 상승!'],
+        down:['"집값 거품" 뉴스에 펀드가 살짝 빠졌어요.','김사장: "조정입니다. 조정. 괜찮아요 ^^"','재건축이 또 미뤄졌대요… 펀드 하락.']},
+  coin:{up:['김사장 코인, 김사장 조카가 샀다는 소문에 급등!','"코인으로 강남 간다" 유튜브 영상 조회수 폭발!','김사장 코인이 붕어빵 가게 결제 수단으로 채택(?)'],
+        down:['김사장 코인, 김사장이 팔았다는 소문에 폭락…','김사장: "장기 투자입니다. 아주 장기."','코인 거래소 서버가 고양이 때문에 멈췄대요.'],
+        moon:['🚀 김사장 코인 떡상!! 김사장도 놀람!!'],crash:['💥 김사장 코인 떡락… 김사장 잠수 탔습니다.']}};
+function investNight(){
+  S.invest=S.invest||{save:0,fund:0,coin:0};const V=S.invest,out=[];S.invChg={};
+  if(V.save>0){const g=Math.floor(Math.min(V.save,100000)*.003);V.save+=g;S.invChg.save=.003;}
+  if(V.fund>0){const r=-.045+Math.random()*.095;V.fund=Math.max(0,Math.round(V.fund*(1+r)));S.invChg.fund=r;out.push(['fund',r]);}
+  if(V.coin>0){const q=Math.random();let r,k;if(q<.02){r=1;k='moon';}else if(q<.06){r=-.6;k='crash';}else{r=-.17+Math.random()*.35;k=r>=0?'up':'down';}
+    V.coin=Math.max(0,Math.round(V.coin*(1+r)));S.invChg.coin=r;out.push(['coin',r,k]);}
+  return out.map(([id,r,k])=>{const L=INV_NEWS[id][k||(r>=0?'up':'down')];return (r>=0?'📈 ':'📉 ')+INVEST.find(x=>x.id===id).n.slice(2).trim()+' '+(r>=0?'+':'')+Math.round(r*100)+'% — '+L[rnd(L.length)];});
+}
+function openInvest(){
+  S.invest=S.invest||{save:0,fund:0,coin:0};const V=S.invest,ch=S.invChg||{};
+  const total=V.save+V.fund+V.coin;
+  const put=(id,a)=>{a=Math.min(a,S.money);if(a<=0){toast('넣을 돈이 없어요.');return;}S.money-=a;V[id]+=a;sfx('coin');refreshBar();save();openInvest();};
+  const take=(id)=>{const f=INVEST.find(x=>x.id===id).fee,a=V[id],fee=Math.ceil(a*f);if(a<=0)return;S.money+=a-fee;V[id]=0;sfx('coin');toast(won(a-fee)+'을 찾았어요'+(fee?' (수수료 '+won(fee)+')':''));refreshBar();save();openInvest();};
+  sheet({title:'📈 김사장 투자',sub:'맡긴 돈은 밤마다 값이 바뀌어요. 아침 소식에서 결과를 알려 줘요. · 맡긴 돈 합계 <b>'+won(total)+'</b> · 가진 돈 '+won(S.money)+'<br><span style="color:#a0522d">※ 김사장: "원금 보장은… 제 마음만 보장합니다 ^^"</span>',
+    rows:INVEST.map(p=>{const c=ch[p.id];return {t:p.n+' · '+won(V[p.id])+(c!=null&&V[p.id]>0?' <span style="color:'+(c>=0?'#2a9a3a':'#d0402a')+';font-size:13px">'+(c>=0?'▲':'▼')+Math.abs(Math.round(c*1000)/10)+'%</span>':''),s:p.d,
+      btns:[['+1천',()=>put(p.id,1000),S.money<1,'plain'],['+1만',()=>put(p.id,10000),S.money<1,'plain'],['찾기',()=>take(p.id),V[p.id]<=0]]};})});
+}
 /* ---- 📬 우편함 — 친해지면 마을 사람이 편지와 작은 선물을 보낸다 ({N} = 내 이름) ---- */
 const MAIL={
   bongsun:[[2,'{N} 씨, 요즘 밭 지나가다 보니 감자 잎이 아주 반들반들하더구먼.\n\n씨앗 몇 개 넣었어요. 덤이에요, 덤.',['seed:potato',5]],
@@ -2637,6 +2665,7 @@ function endDay(passed){
       if(S.pet.love>=150&&Math.random()<.35){const it=FORAGE[ns][rnd(FORAGE[ns].length)];for(let t=0;t<20;t++){const x=6+rnd(6),y=6+rnd(3),i=y*32+x;if(F.g[i]===0&&!F.obj[i]){F.obj[i]={k:'pick',item:it};petGift=it;break;}}}}
     const helpNotes=runHelpers();
     const mailN=mailMorning();
+    const invNews=investNight();
     spawnForage();MINE=null;
     S.time=360;S.energy=passed?Math.round(MAXE/2):MAXE;S.warned=0;
     const bed=S.house.furn.find(f=>f.id==='bed'||FURN[f.id].sleep);
@@ -2659,6 +2688,7 @@ function endDay(passed){
       helpNotes.forEach(t=>notes.push(['t:can',t]));
       if(petGift)notes.push(['a:'+S.pet.type,S.pet.name+'가 밤새 '+IT[petGift].n+'을(를) 물어 와서 집 앞에 뒀어요.']);
       if(!S.apt&&Math.random()<.35)notes.push(['agent',NEWS[rnd(NEWS.length)]]);
+      invNews.forEach(t=>notes.push(['agent',t]));
       if(mailN){const g=MAIL[mailN.id][S.mailSent[mailN.id]-1][2];notes.push([g?g[0]:'flower','📬 '+mailN.n+'에게서 편지가 왔어요! 메뉴 → 📬 우편함에서 읽어 보세요.']);}
       if(notes.length)setTimeout(()=>{if(!busy())morningNews(notes);else{const w=setInterval(()=>{if(!busy()){clearInterval(w);morningNews(notes);}},400);}},1400);};
     setTimeout(()=>{hideSleep();sleeping=false;
@@ -2867,6 +2897,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:35,d:'12월 1일',t:'김사장 투자',items:['📈 메뉴 → 김사장 투자: 🐷 소현밭 적금(하루 +0.3%) · 🏢 서울 부동산 펀드(하루 -4~+5%) · 🪙 김사장 코인(하루 -17~+18%, 가끔 떡상·떡락)','밤마다 값이 바뀌고 아침에 병맛 뉴스로 알려 줘요 · 펀드·코인은 찾을 때 수수료 1%']},
   {v:34,d:'12월 1일',t:'반려동물 옷',items:['🐶 강아지·고양이 옷: 리본 · 반다나 · 고깔모자 · 망토 · 꽃 화관 (은비네 목장 → 반려동물)','먼저 입어 보고 사요 · 옷 색도 골라요']},
   {v:33,d:'12월 1일',t:'4차 점검 수정',items:['🔧 엔딩 장면이 잠드는 순간과 겹치면 다음 퀘스트가 멈추던 문제 고침','마당 「눈사람」이 겨울 축제 눈사람과 겹쳐서 「모자 쓴 눈사람」으로 분리 (축제 눈사람 모양도 원래대로)','메뉴에 지금 사는 서울 집 이름이 나와요','은비 편지 문구 · 가판대 빈 화면 문구 고침']},
   {v:32,d:'12월 1일',t:'벽지 · 바닥 추가',items:['🧱 새 벽지 6가지: 물방울 · 레몬 줄무늬 · 구름 하늘 · 빨간 벽돌 · 초록 격자 · 보라 별빛','🪵 새 바닥 5가지: 대리석 · 헤링본 마루 · 하늘 타일 · 잔디 카펫 · 흑백 바둑판','목공소 → 꾸미기에서 사요']},
@@ -3149,7 +3180,7 @@ let resetArm=0;
 function openMenu(){
   const ch=myChar(),st=S.stats;
   modal(`<div class="dlg"><img src="${charImg(ch)}" alt=""><div class="t"><b>${S.title?'<span style="color:#c8820a;font-size:13px">['+esc(S.title)+']</span> ':''}${esc(S.name)}</b><span class="sub">${S.apt?(APT_LV[S.aptLv||1].n)+' 보유 · ':''}${ch.d} · ${yearOf(S.day)}년차 ${SEASON[seasonOf(S.day)]} ${domOf(S.day)}일</span><span class="sub">가진 돈 ${won(S.money)} · 광산 ${S.mineMax}층 · 동물 ${S.animals.length}마리</span><span class="sub">🏡 예쁨 점수 ${decorScore()}점 · 🔥 오늘의 특가 ${S.market?S.market.items.map(k=>IT[k].n).join('·'):'-'}</span><span class="sub">거둔 작물 ${st.harvest} · 낚은 물고기 ${st.fish} · 캔 광석 ${st.ore} · 만든 요리 ${st.cook}</span></div></div>
-    <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m10">📷 사진 모드</button><button class="btn plain" id="m12">✅ 오늘 할 일</button><button class="btn plain" id="m16">📬 우편함${mailUnread()?' ('+mailUnread()+')':''}</button><button class="btn plain" id="m14">🏆 업적</button><button class="btn plain" id="m15">👗 옷 꾸미기</button><button class="btn plain" id="m13">📜 업데이트 기록</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'효과음 켜기':'효과음 끄기'}</button><button class="btn plain" id="m11">${S.music===false?'🎵 배경음 켜기':'🎵 배경음 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
+    <div class="tabs" style="gap:8px"><button class="btn plain" id="m0">서울 아파트 대작전</button><button class="btn plain" id="m1">마을 사람들</button><button class="btn plain" id="m9">📖 도감</button><button class="btn plain" id="m10">📷 사진 모드</button><button class="btn plain" id="m12">✅ 오늘 할 일</button><button class="btn plain" id="m17">📈 김사장 투자</button><button class="btn plain" id="m16">📬 우편함${mailUnread()?' ('+mailUnread()+')':''}</button><button class="btn plain" id="m14">🏆 업적</button><button class="btn plain" id="m15">👗 옷 꾸미기</button><button class="btn plain" id="m13">📜 업데이트 기록</button><button class="btn plain" id="m2">가방</button><button class="btn plain" id="m3">만들기</button><button class="btn plain" id="m4">캐릭터 바꾸기</button><button class="btn plain" id="m5">하는 법</button><button class="btn plain" id="m6">저장 코드</button><button class="btn plain" id="m7">${S.sound===false?'효과음 켜기':'효과음 끄기'}</button><button class="btn plain" id="m11">${S.music===false?'🎵 배경음 켜기':'🎵 배경음 끄기'}</button><button class="btn plain" id="m8">화면: ${ZNAME[S.zoom==null?1:S.zoom]}</button></div>
     <label class="field">위쪽 창 바탕 진하기 <span id="hudV">${S.hudA==null?100:S.hudA}%</span><input type="range" id="hudR" min="0" max="100" step="10" value="${S.hudA==null?100:S.hudA}" style="padding:0;accent-color:#6cbf4a"></label>
     <p class="sub">진행은 이 기기 브라우저에 저장돼요. 잠잘 때와 화면을 떠날 때, 그리고 20초마다 저장해요.</p>
     <p class="sub" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">게임 버전: ${buildText()} <button class="btn plain" id="mVer" style="padding:4px 10px;font-size:13px">🔄 업데이트 확인</button></p>
@@ -3159,7 +3190,7 @@ function openMenu(){
   $('hudR').oninput=e=>{S.hudA=+e.target.value;$('hudV').textContent=S.hudA+'%';applyHud();};$('hudR').onchange=save;
   $('m6').onclick=openSaveCode;$('m7').onclick=()=>{S.sound=S.sound===false;save();$('m7').textContent=S.sound?'효과음 끄기':'효과음 켜기';if(S.sound)sfx('pick');};
   $('mVer').onclick=manualVerCheck;
-  $('m11').onclick=()=>{S.music=S.music===false;save();audio();$('m11').textContent=S.music?'🎵 배경음 끄기':'🎵 배경음 켜기';const sg=SONGS[bgmPick()||''];toast(S.music?'배경음을 켰어요'+(sg?' · 지금 곡: '+sg.n:''):'배경음을 껐어요');};$('m0').onclick=openQuests;$('m1').onclick=openPeople;$('m9').onclick=()=>openDex();$('m10').onclick=photoMode;$('m12').onclick=openTodo;$('m14').onclick=openAch;$('m16').onclick=openMail;$('m15').onclick=()=>{if(S.house.furn.some(f=>f.id==='wardrobe'))openStyle();else toast('집에 원목 옷장을 놓으면 옷을 갈아입을 수 있어요. (목공소 → 가구)');};$('m13').onclick=()=>openLog();$('m2').onclick=openBag;$('m3').onclick=openCraft;$('m4').onclick=()=>openChars(false);$('m5').onclick=openHelp;$('mClose').onclick=closeModal;
+  $('m11').onclick=()=>{S.music=S.music===false;save();audio();$('m11').textContent=S.music?'🎵 배경음 끄기':'🎵 배경음 켜기';const sg=SONGS[bgmPick()||''];toast(S.music?'배경음을 켰어요'+(sg?' · 지금 곡: '+sg.n:''):'배경음을 껐어요');};$('m0').onclick=openQuests;$('m1').onclick=openPeople;$('m9').onclick=()=>openDex();$('m10').onclick=photoMode;$('m12').onclick=openTodo;$('m14').onclick=openAch;$('m16').onclick=openMail;$('m17').onclick=openInvest;$('m15').onclick=()=>{if(S.house.furn.some(f=>f.id==='wardrobe'))openStyle();else toast('집에 원목 옷장을 놓으면 옷을 갈아입을 수 있어요. (목공소 → 가구)');};$('m13').onclick=()=>openLog();$('m2').onclick=openBag;$('m3').onclick=openCraft;$('m4').onclick=()=>openChars(false);$('m5').onclick=openHelp;$('mClose').onclick=closeModal;
   $('mReset').onclick=()=>{if(nowMs-resetArm<4000){try{localStorage.removeItem(KEY);}catch(e){}S=null;M=null;closeModal();openChars(true);return;}resetArm=nowMs;$('mReset').textContent='한 번 더 누르면 지워져요';};
 }
 let swallowUntil=0;
@@ -3214,7 +3245,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201011256';let verShown=false;
+const BUILD='20261201011707';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
