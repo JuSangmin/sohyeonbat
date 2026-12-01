@@ -310,7 +310,8 @@ def('lavender','라벤더',75,{cat:'채집'});def('sunflower','해바라기',90,
 def('pebble','맑은 조약돌',60,{cat:'채집'});
 def('conch','소라',110,{cat:'채집'});def('starfish','불가사리',80,{cat:'채집'});def('seaweed','미역',45,{cat:'채집',eat:12});def('coral','산호 조각',300,{cat:'채집'});
 def('ginseng','산삼',600,{cat:'채집',eat:80});def('deodeok','더덕',120,{cat:'채집',eat:20});def('doraji','도라지',95,{cat:'채집',eat:15});
-def('chestnut','밤',55,{cat:'채집',eat:10});def('dallae','달래',40,{cat:'채집',eat:8});def('ssuk','쑥',35,{cat:'채집',eat:8});
+def('chestnut','밤',55,{cat:'채집',eat:10});
+def('cherry','체리',90,{cat:'채집',eat:12});def('peach','복숭아',140,{cat:'채집',eat:20});def('apple','사과',110,{cat:'채집',eat:18});def('tangerine','귤',80,{cat:'채집',eat:15});def('dallae','달래',40,{cat:'채집',eat:8});def('ssuk','쑥',35,{cat:'채집',eat:8});
 def('snack:tteok','떡볶이',0,{cat:'간식',eat:50});def('snack:odeng','어묵꼬치',0,{cat:'간식',eat:25});def('snack:hotteok','호떡',0,{cat:'간식',eat:35});
 def('wood','나무',3,{cat:'재료'});def('stone','돌',3,{cat:'재료'});def('hay','건초',8,{cat:'재료'});
 const COOK=[
@@ -544,8 +545,15 @@ const WILD={
   falls:{n:'무지개 폭포',W:26,H:20,water:'falls',trees:10,stones:12,pick:7},
   beach:{n:'반짝 바닷가',W:28,H:18,water:'sea',trees:6,stones:3,pick:12},
   peak:{n:'구름 산 정상',W:24,H:20,water:'falls',trees:22,stones:10,pick:11,st:[{k:'summit',x:11,y:1,w:2,h:1}]},
-  market:{n:'주말 장터',W:22,H:14,trees:0,stones:0,pick:0}
+  market:{n:'주말 장터',W:22,H:14,trees:0,stones:0,pick:0},
+  orchard:{n:'햇살 과수원',W:26,H:18,water:'pond',trees:0,stones:2,pick:6}
 };
+// 과일나무 12그루: 줄마다 체리(봄)·복숭아(여름)·사과(가을)·귤(겨울)
+const FRUITS=[['cherry',0,'#d8243a'],['peach',1,'#ffb0a0'],['apple',2,'#e0403a'],['tangerine',3,'#ff9a2a']];
+WILD.orchard.st=[];[4,8,12].forEach((y,r)=>[4,8,12,16].forEach((x,k)=>WILD.orchard.st.push({k:'ftree',x,y,w:1,h:1,n:r*4+k,f:k})));
+WILD.orchard.st.push({k:'orchsign',x:21,y:3,w:1,h:1});
+function orchTree(st){S.orch=S.orch||{};const o=S.orch[st.n]=S.orch[st.n]||{next:0};return o;}
+function fruitReady(st){const fr=FRUITS[st.f];return seasonOf(S.day)===fr[1]&&S.day>=orchTree(st).next;}
 const MST=[{n:'씨앗 상인',e:'🌱',col:'#6cbf4a'},{n:'골동품 매입',e:'🏺',col:'#b8864a'},{n:'장식 상인',e:'🎪',col:'#e06a8a'},{n:'포장마차',e:'🍢',col:'#ef7a3a'}];
 WILD.market.st=MST.map((m,v)=>({k:'mstall',v,x:1+v*5,y:3,w:3,h:2}));
 const WILD_FORAGE={
@@ -554,7 +562,8 @@ const WILD_FORAGE={
   falls:[['pebble','fern','pebble'],['pebble','wildberry','pebble'],['pebble','mushroom','pebble'],['pebble','winterroot','pebble']],
   beach:[['shell','seaweed','shell','conch','starfish'],['shell','starfish','conch','coral','shell'],['shell','conch','seaweed','starfish'],['shell','seaweed','conch']],
   peak:[['fern','deodeok','dallae','doraji','ginseng'],['wildberry','deodeok','doraji','mushroom','ginseng'],['mushroom','deodeok','chestnut','pinecone','ginseng'],['snowflower','winterroot','deodeok','ginseng']],
-  market:[[],[],[],[]]
+  market:[[],[],[],[]],
+  orchard:[['flower','dallae','ssuk','clover'],['flower','wildberry','sunflower'],['chestnut','acorn','mushroom','chestnut'],['winterroot','snowflower']]
 };
 WILD_FORAGE.forest[0].push('dallae');WILD_FORAGE.forest[1].push('doraji');WILD_FORAGE.forest[2].push('chestnut','chestnut');WILD_FORAGE.meadow[0].push('ssuk','ssuk');
 const WILD_TIP={forest:'나무가 빽빽해요. 버섯·솔방울, 운 좋으면 송이버섯! 위쪽 길은 꽃동산으로 이어져요.',
@@ -562,6 +571,7 @@ const WILD_TIP={forest:'나무가 빽빽해요. 버섯·솔방울, 운 좋으면
   falls:'폭포 아래 웅덩이에서 산천어와 무지개송어가 잡혀요. 돌을 깨면 맑은 조약돌도 나와요. 오른쪽 절벽 계단은 산 정상으로!',
   beach:'바다 낚시로 고등어·참돔, 여름엔 참치까지! 모래밭엔 소라·불가사리, 아주 가끔 산호 조각. 부두 끝에서 낚시해 봐요.',
   peak:'구불구불 산길 끝에 정상석이 있어요. 하루 한 번 정상 도장을 찍으면 기운이 솟아요. 더덕·도라지, 운 좋으면 산삼!',
+  orchard:'과일나무 12그루! 봄엔 체리, 여름엔 복숭아, 가을엔 사과, 겨울엔 귤이 열려요. 열매를 따면 사흘 뒤에 다시 열려요.',
   market:'토·일요일 오전 9시~오후 6시에만 열려요. 다음 계절 씨앗, 비싸게 사 가는 골동품상, 반값 장식, 포장마차 간식!'};
 function genWildG(id){
   const d=WILD[id],W=d.W,H=d.H,g=new Array(W*H).fill(0),I=(x,y)=>y*W+x,r=rng(id.length*4241+77);
@@ -589,6 +599,11 @@ function genWildG(id){
     for(let y=3;y<=6;y++)P(16,y);for(let x=12;x<=16;x++)P(x,3);
     for(let y=2;y<=4;y++)for(let x=2;x<=5;x++)if((x-3.5)*(x-3.5)/3+(y-3)*(y-3)/1.4<1)g[I(x,y)]=2;
     for(let y=9;y<=12;y++)for(let x=17;x<=21;x++)g[I(x,y)]=13;
+  }else if(id==='orchard'){
+    for(let x=1;x<W;x++)g[I(x,6)]=1;for(let x=1;x<W;x++)g[I(x,10)]=1;for(let y=2;y<H-1;y++)g[I(20,y)]=1;
+    for(let y=13;y<=15;y++)for(let x=19;x<=23;x++)if((x-21)*(x-21)/5+(y-14)*(y-14)/1.6<1)g[I(x,y)]=2;
+    for(let y=1;y<=2;y++)for(let x=2;x<=17;x++)if(r()<.5)g[I(x,y)]=13;
+    for(let y=15;y<=16;y++)for(let x=2;x<=15;x++)if(r()<.45)g[I(x,y)]=13;
   }else if(id==='market'){
     for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)g[I(x,y)]=y<=2?0:1;
     g[I(11,H-1)]=1;
@@ -612,10 +627,12 @@ const WILD_WARPS={
   falls:[{x:0,y:14,to:'town',tx:28,ty:10,dir:'left'},{x:20,y:0,to:'peak',tx:12,ty:18,dir:'up'}],
   beach:[{x:14,y:0,to:'town',tx:15,ty:20,dir:'up'}],
   peak:[{x:12,y:19,to:'falls',tx:20,ty:1,dir:'down'}],
-  market:[{x:11,y:13,to:'town',tx:11,ty:2,dir:'down'}]
+  market:[{x:11,y:13,to:'town',tx:11,ty:2,dir:'down'}],
+  orchard:[{x:25,y:6,to:'farm',tx:1,ty:12,dir:'right'}]
 };
 function wildOk(id,x,y){const d=WILD[id],g=WILD_G[id][y*d.W+x];
   if(g!==0&&g!==13&&g!==9)return false;
+  if((WILD[id].st||[]).some(t=>x>=t.x-1&&x<t.x+t.w+1&&y>=t.y-1&&y<t.y+t.h+1))return false;
   return !WILD_WARPS[id].some(w=>Math.abs(w.x-x)+Math.abs(w.y-y)<3);}
 function wildFill(id,fresh){
   S.wild=S.wild||{};const d=WILD[id],W=d.W,H=d.H,g=WILD_G[id];
@@ -639,6 +656,7 @@ function genFarm(){
   }
   Object.values(ZONES).forEach(z=>{for(let y=z.y;y<z.y+z.h;y++)for(let x=z.x;x<z.x+z.w;x++) g[I(x,y)]=12;});
   for(let x=0;x<=31;x++) g[I(x,7)]=1;
+  g[I(0,12)]=1;g[I(1,12)]=1; // 과수원 가는 길
   g[I(5,6)]=1;
   const r=rng(1130);
   for(let y=9;y<H-2;y++)for(let x=2;x<W-2;x++){
@@ -695,7 +713,7 @@ function farmStructs(){
   return a;
 }
 function buildMap(id){
-  if(id==='farm') return {id,name:'소현밭 농장',W:32,H:24,g:S.farm.g,wet:S.farm.wet,obj:S.farm.obj,crop:S.farm.crop,st:farmStructs(),warps:[{x:31,y:7,to:'town',tx:1,ty:10,dir:'right'},{x:0,y:7,to:'forest',tx:26,ty:10,dir:'left'}],water:'pond',out:true};
+  if(id==='farm') return {id,name:'소현밭 농장',W:32,H:24,g:S.farm.g,wet:S.farm.wet,obj:S.farm.obj,crop:S.farm.crop,st:farmStructs(),warps:[{x:31,y:7,to:'town',tx:1,ty:10,dir:'right'},{x:0,y:7,to:'forest',tx:26,ty:10,dir:'left'},{x:0,y:12,to:'orchard',tx:24,ty:6,dir:'left'}],water:'pond',out:true};
   if(id==='town') return {id,name:'햇살 마을',W:30,H:22,g:TOWN_G,wet:[],obj:S.town.obj,crop:{},st:festToday()?TOWN_ST.concat([FEST_ST]):TOWN_ST,warps:[{x:0,y:10,to:'farm',tx:30,ty:7,dir:'left'},{x:29,y:10,to:'falls',tx:1,ty:14,dir:'right'},{x:15,y:21,to:'beach',tx:14,ty:1,dir:'down'},{x:11,y:0,to:'market',tx:11,ty:12,dir:'up'}],water:'river',out:true};
   if(WILD[id]){const d=WILD[id];if(!S.wild||!S.wild[id])wildFill(id,true);
     return {id,name:d.n,W:d.W,H:d.H,g:WILD_G[id],wet:[],obj:S.wild[id].obj,crop:{},st:d.st||[],warps:WILD_WARPS[id],water:d.water,out:true,wild:true};}
@@ -740,6 +758,7 @@ function load(){
     if(S.quest==null)S.quest=0;
     if(!S.tools)S.tools={hoe:0,can:0,axe:0,pick:0,rod:0};
     if(S.sound==null)S.sound=true;
+    if(S.farm&&S.farm.g&&S.farm.g[12*32]===4){S.farm.g[12*32]=1;S.farm.g[12*32+1]=1;delete S.farm.obj[12*32+1];}
     if(S.zoom==null)S.zoom=1;
     if(!S.req)genReq();
     ['plant','ship'].forEach(k=>{if(S.stats[k]==null)S.stats[k]=0;});if(S.apt&&!S.aptLv)S.aptLv=1;if(S.qv==null){if(S.quest>=9)S.quest+=4;S.qv=2;}
@@ -769,6 +788,7 @@ function dexHint(k){
   const it=IT[k];
   if(CROPS[k])return '만물상 씨앗 · '+CROPS[k].s.map(s=>SEASON[s]).join('·');
   if(FISHES[k]){const w=[];for(const [wn,lab] of [['pond','연못'],['river','마을 강'],['falls','무지개 폭포'],['sea','바닷가']]){const f=WATERS[wn].find(f=>f[0]===k);if(f)w.push(lab+'('+f[2].map(s=>SEASON[s]).join('·')+')');}return w.join(' · ');}
+  if(FRUITS.some(f=>f[0]===k)){const f=FRUITS.find(f=>f[0]===k);return '햇살 과수원 '+SEASON[f[1]]+' (농장 왼쪽 아래 길)';}
   if(it.cat==='채집'){const w=[];FORAGE.forEach((l,s)=>{if(l.includes(k))w.push('농장·마을 '+SEASON[s]);});for(const id in WILD_FORAGE)WILD_FORAGE[id].forEach((l,s)=>{if(l.includes(k))w.push(WILD[id].n+' '+SEASON[s]);});if(k==='shell')w.push('마을 강가 모래밭');if(k==='pebble')w.push('폭포 돌 깨기');return [...new Set(w)].slice(0,3).join(' · ')||'어딘가에…';}
   if(it.cat==='광물')return k==='copper'?'광산 1층부터':k==='iron'?'광산 5층부터':k==='gold'?'광산 10층부터':'광산 깊은 곳 (드물게)';
   if(it.cat==='목축')return k==='egg'?'닭':k==='milk'?'소':'양';
@@ -861,6 +881,12 @@ function drawIcon(c,k){
   else if(k==='snack:tteok'){E(c,8,11,7,3.6,'#ffffff','#c8c0b8');E(c,8,10.4,5.6,2.6,'#e8403a');for(const [x,y] of [[5.4,9.6],[8,9],[10.6,10],[7,11],[9.6,11.2]])RR(c,x-1.6,y-.7,3.2,1.4,.7,'#fff4e4','#d8b8a0');C(c,11.4,9.2,.7,'#6ab84a');}
   else if(k==='snack:odeng'){LN(c,8,1,8,15,'#c8a46a',1);for(let k2=0;k2<3;k2++){const y=3+k2*3.6;PG(c,[8,y,12,y+1.6,8,y+3.2,4,y+1.6],'#e8c088',true);}E(c,8,15,4,1,'rgba(140,90,40,.25)');}
   else if(k==='snack:hotteok'){E(c,8,9,6.4,5,'#c8843a','#8a5424');E(c,8,8.4,5,3.6,'#e8a85a');E(c,8,9.4,2.6,1.4,'#7a4418');C(c,5.6,7.4,.6,'#fff0c0');C(c,10.6,7,.5,'#fff0c0');}
+  else if(k==='cherry'){c.beginPath();c.moveTo(5,9);c.quadraticCurveTo(7,3,10,1.6);c.moveTo(11,9.6);c.quadraticCurveTo(10.6,4,10,1.6);st(c,'#5a8a3a',.9);leaf(c,10,2,3.4,.6,'#6ac050');
+    C(c,5,11,3.2,'#d8243a',true);C(c,11,11.4,3.2,'#d8243a',true);C(c,4,10,.8,'#ff9aa8');C(c,10,10.4,.8,'#ff9aa8');}
+  else if(k==='peach'){C(c,8,9.4,5.6,'#ffb0a0',true);E(c,6,10,3.4,4,'#ff8a8a');c.beginPath();c.moveTo(8,4);c.quadraticCurveTo(6.6,9,8,14.6);st(c,'#e87a70',.6);leaf(c,8.6,3.6,4,.9,'#6ac050');C(c,5.4,7.4,.9,'#fff0e8');}
+  else if(k==='apple'){c.beginPath();c.moveTo(8,5);c.quadraticCurveTo(13.6,1.6,14,8.6);c.quadraticCurveTo(13.4,15.4,8,14.4);c.quadraticCurveTo(2.6,15.4,2,8.6);c.quadraticCurveTo(2.4,1.6,8,5);c.closePath();fl(c,'#e0403a');out(c,'#e0403a',true);
+    LN(c,8,5,8.6,1.4,'#6a4a2a',.9);leaf(c,9,2.6,3.6,.8,'#6ac050');E(c,5,7.4,1.2,2,'rgba(255,255,255,.55)');}
+  else if(k==='tangerine'){C(c,8,9.4,5.4,'#ff9a2a',true);C(c,8,4.6,.8,'#6a8a3a');leaf(c,8.4,4.2,3.4,.8,'#5aae40');for(const [a,b2] of [[5,8],[10,11],[7,12],[11,7]])C(c,a,b2,.35,'#e07a10');C(c,5.6,7,1,'#ffd08a');}
   else if(k==='shell'){c.beginPath();c.moveTo(8,14);c.lineTo(2,7);c.quadraticCurveTo(8,1,14,7);c.closePath();fl(c,'#f8c8b8');out(c,'#f8c8b8',true);for(let a=-2;a<=2;a++)LN(c,8,13.4,8+a*2.4,4+Math.abs(a)*1.2,'#e09a88',.5);}
   else if(IT[k]&&IT[k].ore){blob(c,[[6,9.5,4.4],[10.4,9.5,4],[8,7,3.6]],'#8e949c',true);C(c,5.8,9,1.5,IT[k].ore,true);C(c,10,8,1.2,IT[k].ore,true);C(c,9,11.6,1,IT[k].ore,true);C(c,5.4,8.5,.4,'#fff');}
   else if(k==='amethyst'){PG(c,[8,1.5,11.5,6,10,14.5,6,14.5,4.5,6],'#a868e0',true);PG(c,[8,1.5,9.4,6,8,14.5,6.6,6],'#d0a4f8');PG(c,[3,8,5,6,6,14.5,3.6,13],'#8a4ac4',true);}
@@ -1173,8 +1199,20 @@ function drawSoil(c,X,Y,wet){RR(c,X+.6,Y+.8,14.8,14.8,3.6,wet?'#4e301a':'#7c4e2e
 function drawHedge(c,X,Y,se,o,fl2){const F=FO[se];R(c,dk(F[2],-.25),X-.3,Y-.3,16.6,16.6);
     blob(c,[[X+4+o,Y+5,6.3],[X+12+o,Y+6,6.7],[X+8,Y+12,6.5],[X+1,Y+12,5],[X+15,Y+13,5]],F[0],false);
     C(c,X+3+o,Y+3,2.2,F[1]);C(c,X+11+o,Y+3.6,2.2,F[1]);if(fl2)C(c,X+8,Y+8,1,'#ffc0d4');}
+function drawGrassTile(c,X,Y,g,se,h){
+  if(g===13){const gc=GR[se][1];blade(c,X+2+(h>>3)%11,Y+4+(h>>7)%9,gc);
+    const pal=[['#ffd84a','#f8a0c4','#ffffff','#c0a8f6','#ff8a9a'],['#ffd23a','#ff9a4a','#ffffff','#b89ae8','#ff6a8a'],['#f2b040','#e88a38','#c0a8f6','#ffffff','#d0602a'],['#ffffff','#e8f4ff','#d4e8f8','#ffffff','#c8dcf0']][se];
+    for(let k=0;k<(se===3?2:4);k++){const hh=hash(h*7+k,h*13-k);flower(c,X+2.5+(hh>>4)%11,Y+2.5+(hh>>8)%11,pal[hh%5]);}return;}
+  const gc=GR[se][1];
+  if(h%2===0)blade(c,X+2+(h>>3)%11,Y+4+(h>>7)%9,gc);
+  if(h%3===0)blade(c,X+3+(h>>11)%10,Y+3+(h>>15)%10,gc);
+  if(se<3&&h%14===0)flower(c,X+3+(h>>5)%10,Y+3+(h>>9)%10,['#ffd84a','#f8a0c4','#ffffff','#c0a8f6'][h%4]);
+  if(se===2&&h%9===0)E(c,X+4+(h>>6)%8,Y+5+(h>>10)%8,1.4,.8,['#e88a38','#d0602a','#f2b040'][h%3],false,h%3);
+}
 function drawGround(c,x,y,se){
   const i=I(x,y),g=M.g[i],h=hash(x,y)^(M.id.length*977),X=x*T,Y=y*T;
+  if((g===13||g===0)&&sprOn(c)){const v=(h>>>0)%24;c.drawImage(spr('gt'+g+se+'_'+v,16,16,0,0,cc=>drawGrassTile(cc,0,0,g,se,hash(v*31+7,v*17+3+g))),X,Y,16,16);return;}
+  if(g===13||g===0){drawGrassTile(c,X,Y,g,se,h);return;}
   if(g===13){// 꽃밭 — 계절마다 꽃 색이 바뀐다
     const gc=GR[se][1];blade(c,X+2+(h>>3)%11,Y+4+(h>>7)%9,gc);
     const pal=[['#ffd84a','#f8a0c4','#ffffff','#c0a8f6','#ff8a9a'],['#ffd23a','#ff9a4a','#ffffff','#b89ae8','#ff6a8a'],['#f2b040','#e88a38','#c0a8f6','#ffffff','#d0602a'],['#ffffff','#e8f4ff','#d4e8f8','#ffffff','#c8dcf0']][se];
@@ -1647,6 +1685,10 @@ function drawStruct(c,s,night,lights){
     PG(c,[X-3,Y-8,X+16,Y-15,X+35,Y-8],cc,true);
     [[5,'#ffd84a'],[12,'#ff8aa8'],[19,'#7ad870'],[26,'#7ad8ff']].forEach(([dx,col])=>C(c,X+dx,Y+3,1.8,col,true));
     tag(c,f.n,X+16,Y-12,3.8);}
+  else if(s.k==='ftree'){const fr=FRUITS[s.f],rd=fruitReady(s);drawTree(c,'ft'+s.n,X,Y,se,3);
+    if(rd){[[-4,-8],[3,-11],[5,-4],[-6,-2],[0,-3],[-1,-12],[7,-8]].forEach(([a,b2],k)=>{C(c,X+8+a,Y+b2,1.8,fr[2],true);C(c,X+7.4+a,Y+b2-.6,.5,'#ffffff');});}
+    else if(seasonOf(S.day)===fr[1])[[-3,-7],[4,-9]].forEach(([a,b2])=>C(c,X+8+a,Y+b2,1,'#a8d870'));}
+  else if(s.k==='orchsign'){RR(c,X+7.2,Y+2,1.6,13,.6,'#8a5a32',true);RR(c,X-6,Y-6,28,10,2,'#fff0c8','#a8744a');txt(c,'햇살 과수원',X+8,Y-1,3.8,'#8a5432');}
   else if(s.k==='summit'){E(c,X+16,Y+15,15,2.4,'rgba(40,20,0,.18)');RR(c,X+3,Y-22,22,37,7,'#a8a8a4','#6e6e6a');RR(c,X+6,Y-17,16,26,3,'#c8c8c2');
     txt(c,'구름산',X+14,Y-11,5.2,'#4a4a46');txt(c,'1,207m',X+14,Y-3,3.6,'#5a5a56');RR(c,X+27,Y-26,1.6,40,.6,'#8a6a4a',true);const w=Math.sin(nowMs/300)*1.4;
     PG(c,[X+28.6,Y-26,X+38,Y-23+w,X+28.6,Y-19],'#ef5a4a',true);if(dailyUse().peak)txt(c,'✔',X+14,Y+5,5,'#3a9a3a');}
@@ -2104,6 +2146,10 @@ function plan(qx,qy){
     if(k==='fountain') return {l:'소원 빌기',f:()=>{if(S.money>=10){S.money-=10;toast('동전 하나를 던지고 소원을 빌었어요.');burst(x,y,'#ffd23a',6);if(Math.random()<.08){S.energy=Math.min(MAXE,S.energy+40);pop(x,y,'기운 +40','#fff4a0');}}else toast('던질 동전이 없어요.');}};
     if(k==='ladderUp') return {l:'광산 나가기',f:()=>{MINE=null;goMap('town',15,3,'down');}};
     if(k==='kitchen') return {l:'요리하기',f:openCook};
+    if(k==='ftree'){const fr=FRUITS[st.f],it=IT[fr[0]];
+      if(fruitReady(st))return {l:it.n+' 따기',hot:1,a:1,f:()=>{const n=3+(Math.random()<.3?1:0);add(fr[0],n);orchTree(st).next=S.day+3;shake['ft'+st.n]=nowMs;sfx('pick');burst(x,y-1,fr[2],8);pop(x,y-1,it.n+' +'+n,'#ffe8a0');S.stats.fruit=(S.stats.fruit||0)+n;refreshBar();save();}};
+      const left=orchTree(st).next-S.day;return {l:it.n+' 나무',weak:1,f:()=>toast(seasonOf(S.day)!==fr[1]?it.n+' 나무는 '+SEASON[fr[1]]+'에 열매가 열려요.':'열매가 다시 열리려면 '+left+'일 기다려요.')};}
+    if(k==='orchsign') return {l:'팻말',weak:1,f:()=>toast(WILD_TIP.orchard)};
     if(k==='summit') return dailyUse().peak?{l:'정상석',f:()=>toast('오늘은 벌써 정상 도장을 찍었어요. 바람이 시원해요.'),weak:1}:{l:'정상 도장 찍기',hot:1,f:()=>{dailyUse().peak=1;S.stats.peak=(S.stats.peak||0)+1;S.energy=Math.min(MAXE,S.energy+30);sfx('yay');burst(x,y,'#ffd23a',14);banner('⛰️ 구름산 정상! 기운 +30');toast('야호~! 마을이 한눈에 보여요. 소현밭은… 저기 작은 초록 점! (정상 '+S.stats.peak+'번째)');refreshBar();}};
     if(k==='mstall') return marketOpen()?{l:MST[st.v].n,hot:1,f:()=>openMStall(st.v)}:{l:'장터 (주말)',f:()=>toast('장터는 토·일요일 오전 9시부터 오후 6시까지 열려요. 오늘은 '+WD[(S.day-1)%7]+'요일 '+fmtTime(S.time)+'.'),weak:1};
     return null;
@@ -3246,6 +3292,8 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:51,d:'12월 1일',t:'씨앗 심기 도우미 · 꽃밭 렉',items:['🌱 만물상 → 도우미에 「씨앗 심기 도우미」(하루 800원): 매일 아침 빈 밭에 가방 속 씨앗을 심어 줘요. [씨앗 바꾸기]로 심을 씨앗을 고를 수 있어요 (기본은 비싸게 팔리는 것부터)','수확 도우미 → 심기 도우미 → 물 주기 도우미 순서로 일해서, 거둔 자리에 바로 심고 물까지 줘요','🌸 꽃동산·과수원처럼 꽃밭·풀밭이 많은 곳도 덜 버벅여요']},
+  {v:50,d:'12월 1일',t:'🍎 햇살 과수원',items:['농장 왼쪽 아래 길로 새 지도 「햇살 과수원」이 생겼어요','과일나무 12그루 — 봄 체리 · 여름 복숭아 · 가을 사과 · 겨울 귤. 한 그루에 3~4개, 따면 사흘 뒤 다시 열려요','과일은 팔거나(80~140원) 먹거나 선물할 수 있어요. 들꽃·밤·네잎클로버도 떨어져 있어요']},
   {v:49,d:'12월 1일',t:'렉 줄이기',items:['🚀 밭이 넓고 장식이 많아도 덜 버벅여요 — 같은 모양의 밭·작물·울타리·장식은 한 번만 그려 두고 찍어 내요 (한 화면 그리는 시간 약 절반)']},
   {v:48,d:'12월 1일',t:'새 지도 셋 + 채집물',items:['🏖️ 반짝 바닷가 (마을 남쪽 다리 건너): 바다 낚시 — 멸치·고등어·광어·참돔, 여름엔 참치! 부두 끝에서 던져 봐요. 모래밭엔 소라·불가사리·미역, 가끔 산호 조각','⛰️ 구름 산 정상 (폭포 오른쪽 절벽 계단): 구불구불 산길 끝 정상석에서 하루 한 번 도장 → 기운 +30. 더덕·도라지, 운 좋으면 산삼(600원)!','🌾 주말 장터 (마을 위쪽 길, 토·일 9시~18시): 🌱 다음 계절 씨앗 · 🏺 이번 주 찾는 물건을 출하 두 배에 바로 사 감 · 🎪 가구 25% 할인 · 🍢 떡볶이·어묵·호떡','🌿 새 채집물: 농장·숲 봄엔 달래·쑥, 숲 여름엔 도라지, 가을엔 밤','업적 셋: 먼 길 여행가 · 산악인 · 바다의 왕']},
   {v:47,d:'12월 1일',t:'📦 김사장 의뢰',items:['아파트 대작전에 「김사장 의뢰」 탭이 생겼어요 (첫 수입 퀘스트 뒤부터). 한 번에 세 개씩 와요','부탁한 물건을 모아 [납품]하면 출하보다 1.6배 값 + 가끔 귀환서·씨앗·철광석 덤','하루 한 번 마음에 안 드는 의뢰를 다른 걸로 바꿀 수 있어요','납품 3·8·15번째에 상점에 없는 전용 가구: 김사장 감사패 · 황금 두꺼비 · 서울 아파트 모형, 25번째엔 20,000원 보너스','들어줄 수 있는 의뢰가 있으면 메뉴에 빨간 숫자가 떠요']},
@@ -3302,17 +3350,27 @@ function openLog(){
 }
 /* ---- 도우미: 돈을 내면 매일 아침 대신 해 준다 ---- */
 const HELPERS={
+  harvest:{n:'🧺 수확 도우미',cost:1300,d:'매일 아침 다 자란 작물을 거둬 가방에 넣어 줘요'},
+  plant:{n:'🌱 씨앗 심기 도우미',cost:800,d:'매일 아침 빈 밭에 가방 속 씨앗을 심어 줘요 (이번 계절 씨앗만 · 수확 도우미 다음에 일해요)'},
   water:{n:'💧 물 주기 도우미',cost:900,d:'매일 아침 갈아 둔 밭 전체에 물을 줘요'},
-  animal:{n:'🐔 동물 돌보미',cost:700,d:'매일 동물을 쓰다듬고 여물통 건초를 채워요 (건초값 포함)'},
-  harvest:{n:'🧺 수확 도우미',cost:1300,d:'매일 아침 다 자란 작물을 거둬 가방에 넣어 줘요'}
+  animal:{n:'🐔 동물 돌보미',cost:700,d:'매일 동물을 쓰다듬고 여물통 건초를 채워요 (건초값 포함)'}
 };
+// 심을 씨앗: 고른 게 있으면 그것, 없으면 비싸게 팔리는 것부터
+function plantSeeds(){const se=seasonOf(S.day),pick=S.help&&S.help.seed;
+  const ok=k=>k.startsWith('seed:')&&(S.inv[k]||0)>0&&CROPS[k.slice(5)]&&CROPS[k.slice(5)].s.includes(se);
+  const L=Object.keys(S.inv).filter(ok).sort((a,b)=>CROPS[b.slice(5)].sell-CROPS[a.slice(5)].sell);
+  return pick&&ok(pick)?[pick].concat(L.filter(k=>k!==pick)):L;}
+function emptyPlots(){const F=S.farm,a=[];for(let i=0;i<F.g.length;i++)if(F.g[i]===3&&!F.crop[i]&&!F.obj[i])a.push(i);return a;}
 function runHelpers(){
   const out=[];S.help=S.help||{};const F=S.farm;
   for(const k in HELPERS){if(!S.help[k])continue;const h=HELPERS[k];
-    const idle=k==='water'?(S.rain||!F.g.some((g,i)=>g===3&&!F.wet[i])):k==='animal'?!S.animals.length:!Object.values(F.crop).some(c=>!c.dead&&c.g>=CROPS[c.id].d);
+    const idle=k==='water'?(S.rain||!F.g.some((g,i)=>g===3&&!F.wet[i])):k==='animal'?!S.animals.length:k==='plant'?(!plantSeeds().length||!emptyPlots().length):!Object.values(F.crop).some(c=>!c.dead&&c.g>=CROPS[c.id].d);
     if(idle){out.push(h.n+': 오늘은 할 일이 없어서 쉬었어요 (돈 안 받음)');continue;}
     if(S.money<h.cost){out.push(h.n+': 돈이 모자라 오늘은 쉬었어요 ('+won(h.cost)+')');continue;}
     S.money-=h.cost;
+    if(k==='plant'){const E2=emptyPlots(),L=plantSeeds(),got={};let n=0;
+      for(const i of E2){while(L.length&&!(S.inv[L[0]]>0))L.shift();if(!L.length)break;const sk=L[0];F.crop[i]={id:sk.slice(5),g:0};add(sk,-1);got[sk]=(got[sk]||0)+1;n++;S.stats.plant++;}
+      out.push(h.n+': 빈 밭 '+n+'칸에 '+Object.entries(got).map(([k2,v])=>CROPS[k2.slice(5)].n+' '+v).join(', ')+' 심었어요 (−'+won(h.cost)+')'+(E2.length>n?' · 씨앗이 모자라 '+(E2.length-n)+'칸은 비었어요':''));}
     if(k==='water'){let n=0;for(let i=0;i<F.g.length;i++)if(F.g[i]===3&&!F.wet[i]){F.wet[i]=1;n++;}out.push(h.n+': 밭 '+n+'칸에 물을 줬어요 (−'+won(h.cost)+')');}
     if(k==='animal'){S.animals.forEach(a=>{a.love=Math.min(1000,a.love+15);});S.feed=Math.max(S.feed||0,S.animals.length);out.push(h.n+': 동물 '+S.animals.length+'마리를 돌봤어요 (−'+won(h.cost)+')');}
     if(k==='harvest'){let n=0;for(const i of Object.keys(F.crop)){const c=F.crop[i];if(!c.dead&&c.g>=CROPS[c.id].d){add(c.id,1);S.stats.harvest++;delete F.crop[i];n++;}}out.push(h.n+': 작물 '+n+'개를 거둬 가방에 넣었어요 (−'+won(h.cost)+')');}
@@ -3323,8 +3381,12 @@ function openHelp2(){
   S.help=S.help||{};const day=Object.keys(HELPERS).filter(k=>S.help[k]).reduce((a,k)=>a+HELPERS[k].cost,0);
   sheet({title:'봉순네 만물상',sub:'"일손이 필요하면 마을 사람을 보내 줄게요." 고용하면 매일 아침 일하고 그날 돈을 받아요. 언제든 그만둘 수 있어요. · 지금 하루 '+won(day),
     tabs:[['buy','사기'],['sold','판 물건'],['help','도우미']],tab:'help',onTab:openStore,
-    rows:Object.entries(HELPERS).map(([k,h])=>({t:h.n+(S.help[k]?' · 일하는 중':''),s:'하루 '+won(h.cost)+' · '+h.d,
-      btns:[[S.help[k]?'그만두기':'고용하기',()=>{S.help[k]=!S.help[k];sfx('pick');toast(S.help[k]?h.n+'를 고용했어요! 내일 아침부터 일해요.':h.n+'가 쉬러 갔어요.');save();openHelp2();},false,S.help[k]?'plain':'']]}))});
+    rows:Object.entries(HELPERS).map(([k,h])=>{const r={t:h.n+(S.help[k]?' · 일하는 중':''),s:'하루 '+won(h.cost)+' · '+h.d,
+      btns:[[S.help[k]?'그만두기':'고용하기',()=>{S.help[k]=!S.help[k];sfx('pick');toast(S.help[k]?h.n+'를 고용했어요! 내일 아침부터 일해요.':h.n+'가 쉬러 갔어요.');save();openHelp2();},false,S.help[k]?'plain':'']]};
+      if(k==='plant'){const L=plantSeeds(),cur=S.help.seed&&L.includes(S.help.seed)?S.help.seed:null;
+        r.s+='<br>심을 씨앗: <b>'+(cur?IT[cur].n:'자동 (비싼 것부터)')+'</b> · 가방 속 이번 계절 씨앗 '+L.reduce((a,k2)=>a+S.inv[k2],0)+'개 · 빈 밭 '+emptyPlots().length+'칸';
+        r.btns.unshift(['씨앗 바꾸기',()=>{const opts=[null].concat(plantSeeds());const j=opts.indexOf(cur);S.help.seed=opts[(j+1)%opts.length];save();openHelp2();},false,'plain']);}
+      return r;})});
 }
 /* ---- 축사 지을 자리: 놓아 둔 물건은 가방으로 돌려준다 ---- */
 function coopCells(){const a=[];for(const r of [PEN,COOP])for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)a.push(y*32+x);return a;}
@@ -3625,7 +3687,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201054102';let verShown=false;
+const BUILD='20261201055208';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
