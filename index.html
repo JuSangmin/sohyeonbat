@@ -863,7 +863,7 @@ function human(c,L,side,back,walk,sw){
   if(side){E(c,.4+sw*1.4,-8.6,1.5,2.7,sleeve,true,sw*.3);C(c,.6+sw*1.8,-6.2,1.1,SK,true);}
   else{const a=walk?sw*.6:0;E(c,-5.2,-8.8+a,1.5,2.6,sleeve,true,.25);E(c,5.2,-8.8-a,1.5,2.6,sleeve,true,-.25);C(c,-5.6,-6.6+a,1.1,SK,true);C(c,5.6,-6.6-a,1.1,SK,true);}
   // 머리 (큰 리본은 앞·옆에서 머리 뒤에 있다 — 고리가 귀처럼 보인다)
-  if(L.hat==='skybow'&&!back&&!side)skyBow(c,false,false);
+  if(L.hat==='skybow'&&!back&&!side)skyBow(c,false,false,L.bowCol);
   C(c,0,-15.4,6.5,SK,true);
   if(back){C(c,0,-15.6,6.8,H,true);if(L.long)RR(c,-6.6,-15.6,13.2,10.4,4.4,H,true);}
   else{
@@ -884,13 +884,13 @@ function human(c,L,side,back,walk,sw){
   else if(hat==='band'){c.beginPath();c.arc(0,-15.4,7,Math.PI*1.12,Math.PI*1.88);st(c,L.accent||'#fbf4e6',1.5);}
   else if(hat==='fisher'){E(c,0,-19,8.4,2,'#9aaa78',true);c.beginPath();c.arc(0,-19.4,5.4,Math.PI,0);c.closePath();fl(c,'#9aaa78');out(c,'#9aaa78',true);}
   else if(hat==='helmet'){c.beginPath();c.arc(0,-17.4,7.1,Math.PI,0);c.closePath();fl(c,'#f8c838');out(c,'#f8c838',true);E(c,0,-17.4,7.8,1.3,'#e0a820',true);if(!back)C(c,side?3:0,-21.6,1.5,'#fffad0',true);}
-  else if(hat==='skybow'&&(back||side))skyBow(c,side,back);
+  else if(hat==='skybow'&&(back||side))skyBow(c,side,back,L.bowCol);
   else if(hat==='ribbon'){const bx=side?-3.6:4.4,by=-20.4;PG(c,[bx,by,bx-3.2,by-2.4,bx-3.2,by+2],L.accent||'#e0404e',true);PG(c,[bx,by,bx+3.2,by-2.4,bx+3.2,by+2],L.accent||'#e0404e',true);C(c,bx,by,1,L.accent||'#e0404e',true);}
 }
 // 빨간 큰 리본 — 앞·뒤·옆 모두 머리 위 큰 나비 리본 (뒤에서는 머리카락이 그대로 보인다)
 // 빨간 큰 리본 — 뒤: 뒤통수 위 나비 리본 + 허리까지 긴 꼬리 / 앞·옆: 머리 뒤에 숨어 고리 끝만 귀처럼 위로 삐죽
-function skyBow(c,side,back){
-  const B='#f04a58',D='#b8283a';
+function skyBow(c,side,back,col){
+  const B=col||'#f04a58',D=col?dk(col,-.3):'#b8283a';
   const loop=(x,y,d,rot,sc)=>{c.save();c.translate(x,y);c.rotate(rot);c.scale(sc,sc);
     c.beginPath();c.moveTo(0,0);c.bezierCurveTo(d*3,-5.2,d*7.6,-3.6,d*6.8,0);c.bezierCurveTo(d*7.6,3.4,d*3,3.8,0,0);c.closePath();fl(c,B);out(c,B,true);
     c.beginPath();c.moveTo(d*1.4,-.4);c.quadraticCurveTo(d*4,-2.6,d*5.4,-.6);st(c,D,.5);c.restore();};
@@ -2704,7 +2704,7 @@ function openStyle(tab){
     if(tab==='hat')rows=HATS.map(([id,n,p])=>{const have=!p||S.hatOwn[id]||base.hat===id,on=(me0.hat||'none')===id,trying=!!styleTry&&styleTry.hat===id;
       const buy=()=>{if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn[id]=1;refreshBar();set('hat',id);};
       return {t:n+(on?' · 쓰는 중':trying?' · 입어 보는 중':''),s:have?'가지고 있어요':won(p),btns:have?[[on?'쓰는 중':'쓰기',()=>set('hat',id),on]]:[[trying?'보는 중':'입어 보기',()=>tryOn('hat',id),trying,'plain'],['사기',buy,S.money<p]]};});
-    else rows=[{t:'옷',s:'',btns:OUTFITS.map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},palRow('shirt',PAL,'윗옷 색 (평상복)'),palRow('pants',PAL,'바지 색 (평상복)'),palRow('accent',PAL,'리본·넥타이 색'),palRow('hair',HAIRS,'머리 색'),
+    else rows=[{t:'옷',s:'',btns:OUTFITS.map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},palRow('shirt',PAL,'윗옷 색 (평상복)'),palRow('pants',PAL,'바지 색 (평상복)'),palRow('accent',PAL,'리본·넥타이 색 (큰 리본도 같이)'),palRow('hair',HAIRS,'머리 색'),
       {t:'머리 길이',s:'',btns:[['짧게',()=>set('long',false),!me.long,'plain'],['길게',()=>set('long',true),!!me.long,'plain']]},{t:'처음 모습으로',s:'고른 캐릭터 원래 모습으로 돌아가요',btns:[['되돌리기',()=>{styleTry=null;S.style={};save();openStyle(tab);},false,'plain']]}];
   }else{tabs=[['acc','장식']];
     rows=ACCS.map(([id,n,p])=>{const have=!p||S.hatOwn['a_'+id]||base.acc===id,on=(me0.acc||'')===id,trying=!!styleTry&&styleTry.acc===id;
@@ -2754,6 +2754,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:28,d:'12월 1일',t:'큰 리본 염색',items:['🎨 큰 리본도 염색돼요 — 옷장 → 옷·머리 → 리본·넥타이 색 (안 고르면 빨강)']},
   {v:27,d:'12월 1일',t:'우편함 · 새 마당 장식',items:['📬 우편함: 마을 사람과 하트 2·4·7개가 되면 아침에 편지와 작은 선물이 와요 (7명 × 3통) · 메뉴 → 📬 우편함','🌳 마당 장식 10가지 추가 (목공소 → 마당): 징검돌 · 생울타리 · 피크닉 돗자리 · 바람개비 · 눈사람 · 바비큐 그릴 · 흔들의자 · 연꽃 연못 · 해먹 · ✨ 별 망원경']},
   {v:26,d:'12월 1일',t:'엔딩 장면 · 2부',items:['🏙️ 서울 아파트 잔금을 내면 엔딩 장면: 서울 집 그림 · 지금까지의 기록 · 김사장 인사','😱 2부: "사실 반지하였습니다 ^^" — 지상층(250,000원) → 한강뷰(500,000원) → 강남 펜트하우스(900,000원)','🏆 새 칭호 셋: 서울 시민 (지상) · 한강뷰 보유자 · 강남 건물주','📜 할 일 목록 → 🏙️ 내 서울 집 보기 (그림 + 기록)']},
   {v:25,d:'12월 1일',t:'빨간 큰 리본 · 입어 보기',items:['🎀 새 모자 「빨간 큰 리본」 (1,500원, 원목 옷장) — 앞에선 머리 뒤 리본이 귀처럼 쏙, 뒤에선 허리까지 내려오는 긴 리본 꼬리','👗 옷장: 안 가진 모자·장식은 [입어 보기]로 먼저 써 보고 [사기]로 사요 (입어 보기는 공짜)','👗 옷장 미리보기에 앞모습 · 뒷모습이 같이 나와요']},
@@ -2959,7 +2960,7 @@ function openBag(){
 
 /* =================== 메뉴·캐릭터 =================== */
 const charCache={};
-function myChar(){const ch=CHARS.find(c=>c.id===S.char)||CHARS[0];if(!S.style||!Object.keys(S.style).length)return ch;return Object.assign({},ch,S.style,{id:ch.id+'~'+JSON.stringify(S.style)});}
+function myChar(){const ch=CHARS.find(c=>c.id===S.char)||CHARS[0];if(!S.style||!Object.keys(S.style).length)return ch;return Object.assign({},ch,S.style,{bowCol:S.style.accent||undefined,id:ch.id+'~'+JSON.stringify(S.style)});}
 function charImg(ch){return charCache[ch.id]||(charCache[ch.id]=portrait(c=>drawChar(c,ch,10,25,'down',null,true)));}
 function openChars(first){
   let pick=S?S.char:'farmer';
@@ -3085,7 +3086,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201003107';let verShown=false;
+const BUILD='20261201003809';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
