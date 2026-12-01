@@ -77,6 +77,8 @@ body.hudclear #toast,body.hudclear #banner{text-shadow:0 0 3px #fff,0 0 3px #fff
 #abtn.hot{background:radial-gradient(circle at 35% 30%,rgba(255,179,92,calc(.22 + .78*var(--hudA,1))),rgba(239,125,42,calc(.22 + .78*var(--hudA,1))));box-shadow:0 4px 0 rgba(184,84,26,calc(.22 + .78*var(--hudA,1))),0 8px 18px rgba(0,0,0,.25)}
 #abtn:active{transform:translateY(3px)}
 #afBtn{position:fixed;right:max(24px, calc(env(safe-area-inset-right,0px) + 24px));bottom:calc(env(safe-area-inset-bottom,0px) + 186px);border-radius:20px;padding:7px 12px;font-size:14px;font-weight:700;color:#fff;background:rgba(74,150,210,calc(.3 + .7*var(--hudA,1)));border:2px solid rgba(255,255,255,calc(.3 + .7*var(--hudA,1)));box-shadow:0 3px 0 rgba(40,100,150,calc(.3 + .7*var(--hudA,1)));text-shadow:0 1px 2px rgba(20,50,80,.6);touch-action:manipulation}
+#rideBtn{position:fixed;right:max(116px, calc(env(safe-area-inset-right,0px) + 116px));bottom:calc(env(safe-area-inset-bottom,0px) + 96px);border-radius:20px;padding:7px 12px;font-size:14px;font-weight:700;color:#fff;background:rgba(120,110,200,calc(.3 + .7*var(--hudA,1)));border:2px solid rgba(255,255,255,calc(.3 + .7*var(--hudA,1)));box-shadow:0 3px 0 rgba(70,60,140,calc(.3 + .7*var(--hudA,1)));text-shadow:0 1px 2px rgba(30,20,80,.6);touch-action:manipulation}
+#rideBtn.on{background:rgba(90,170,110,calc(.3 + .7*var(--hudA,1)));box-shadow:0 3px 0 rgba(40,110,60,calc(.3 + .7*var(--hudA,1)))}
 #afBtn.on{background:rgba(220,96,70,calc(.3 + .7*var(--hudA,1)));box-shadow:0 3px 0 rgba(150,50,30,calc(.3 + .7*var(--hudA,1)))}
 
 #joy{position:fixed;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:50%;background:rgba(255,250,236,.22);border:3px solid rgba(255,250,236,.6);pointer-events:none;opacity:.6}
@@ -208,6 +210,7 @@ body.photo #kim,body.photo #topL,body.photo #clock,body.photo #joy,body.photo #a
 <div id="joy"><div id="knob"></div></div>
 <button id="abtn"><span id="aLabel">땅 갈기</span></button>
 <button id="afBtn" hidden><span id="afL">🎣 자동 낚시</span></button>
+<button id="rideBtn" hidden><span id="rideL">🚲 타기</span></button>
 <div id="barWrap"><div id="bar" class="panel"></div></div>
 <div id="fishBar" class="panel" hidden><div id="fishMsg">초록 칸에 왔을 때 누르세요</div><div id="fishTrack"><div id="fishZone"></div><div id="fishMark"></div></div></div>
 <div id="tip" class="panel off" role="status"><img class="ti" id="tipIco" alt=""><div class="tt"><b id="tipText"></b><span id="tipNum"></span></div><button class="btn" id="tipNext">다음</button><button class="tx" id="tipX" aria-label="안내 닫기">×</button></div>
@@ -920,6 +923,7 @@ function drawIcon(c,k){
   else if(IT[k]&&IT[k].bar){const col=IT[k].bar;PG(c,[3,11,13,11,15,14.6,1,14.6],dk(col,.25),true);PG(c,[4,6,12,6,13,11,3,11],col,true);PG(c,[5,6.8,11,6.8,11.4,8.4,4.6,8.4],'rgba(255,255,255,.55)');}
   else if(IT[k]&&IT[k].pie){E(c,8,10.4,7,4.2,'#c88a46','#8a5a2a');E(c,8,9.4,6,3.2,IT[k].pie);for(let a=-4;a<=4;a+=2.6)LN(c,8+a,6.8,8+a*.6,12,'#e8b878',.9);LN(c,2.6,9.4,13.4,9.4,'#e8b878',.9);E(c,8,12.6,7,1.6,'#a8743a');}
   else if(k==='snack:bread'){E(c,8,10,6.4,4.6,'#c8843a','#8a5424');E(c,8,9,5,3,'#e0a050');C(c,6,8,.6,'#3a2010');C(c,8.4,7.6,.6,'#3a2010');C(c,10,8.6,.6,'#3a2010');}
+  else if(k.startsWith('ride:')){c.save();c.translate(8,13.6);const sc=k==='ride:ev'?.5:.75;c.scale(sc,sc);drawRide(c,k.slice(5),0,0,'right',0);c.restore();}
   else if(k==='cherry'){c.beginPath();c.moveTo(5,9);c.quadraticCurveTo(7,3,10,1.6);c.moveTo(11,9.6);c.quadraticCurveTo(10.6,4,10,1.6);st(c,'#5a8a3a',.9);leaf(c,10,2,3.4,.6,'#6ac050');
     C(c,5,11,3.2,'#d8243a',true);C(c,11,11.4,3.2,'#d8243a',true);C(c,4,10,.8,'#ff9aa8');C(c,10,10.4,.8,'#ff9aa8');}
   else if(k==='peach'){C(c,8,9.4,5.6,'#ffb0a0',true);E(c,6,10,3.4,4,'#ff8a8a');c.beginPath();c.moveTo(8,4);c.quadraticCurveTo(6.6,9,8,14.6);st(c,'#e87a70',.6);leaf(c,8.6,3.6,4,.9,'#6ac050');C(c,5.4,7.4,.9,'#fff0e8');}
@@ -3521,6 +3525,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:63,d:'12월 1일',t:'🚲 탈것',items:['만물상에서 탈것을 사요: 🚲 자전거 6,000원 (1.5배) · 🛵 오토바이 30,000원 (2배) · ⚡ 전기차 150,000원 (3배 · 하얀 오픈카)','오른쪽 아래 [타기] 버튼이나 키보드 R로 타고 내려요 · 톡 눌러서 걸어가기도 빨라져요','밖에서만 타요 (집 · 광산에선 저절로 내려요) · 여러 대면 만물상에서 탈 것을 골라요']},
   {v:62,d:'12월 1일',t:'광산 바위가 한눈에',items:['⛏️ 광석마다 바위 모양을 다르게: 철은 붉은 녹 줄무늬, 백금은 짙은 바위에 하얀 덩어리, 금·백금은 은은하게 빛나요','💎 보석(자수정·루비·사파이어·에메랄드·다이아몬드)은 결정이 튀어나와 있고 반짝여요. 다이아몬드는 새까만 바위에 십자 반짝이']},
   {v:61,d:'12월 1일',t:'물고기 팻말',items:['🪧 물이 있는 곳마다 물고기 팻말이 섰어요 (농장 연못 · 마을 강 · 폭포 · 바닷가 · 숲 · 꽃동산 · 산 정상 · 과수원 · 솔내 마을)','누르면 거기서 잡히는 물고기 · 계절 · 지금 잡힐 확률 · 값 · 낚기 난이도 · 크기 · 내 기록이 나와요']},
   {v:60,d:'12월 1일',t:'🎣 여름 낚시 대회',items:['여름 매주 토요일 오전 9시~오후 3시, 바닷가 대회 부스에서 참가해요 (그날 아침 소식으로 알려 줘요)','2시간 동안 손으로 낚은 제일 큰 물고기 한 마리로 바다 할아버지 · 은비 · 다온이와 겨뤄요','1등 5,000원 + 🎣 트로피 가구(처음 한 번) · 2등 2,500원 · 3등 1,000원 · 참가상 300원 · 업적 「낚시 챔피언」','바다 물고기 크기 기록: 참치는 최대 2m 넘게!']},
@@ -3670,6 +3675,9 @@ function openStore(tab){
   sheet({title:'봉순네 만물상',sub:`"어서 와요! ${SEASON[se]}에는 이 씨앗들이 잘 자라요." · 가진 돈 ${won(S.money)}`,tabs,tab:'buy',onTab:openStore,
     rows:list.map(id=>{const c=CROPS[id];return {ico:'seed:'+id,t:c.n+' 씨앗'+(cropFits(id)?'':' <span style="color:#c8503a;font-size:12px">⚠️ 이번 계절 안에 못 자라요</span>'),s:`${won(c.seed)} · 물 주며 ${c.d}일 · 팔면 ${won(c.sell)}`+(c.s.length>1?' · '+c.s.map(s=>SEASON[s]).join('·'):''),
       btns:[['1개',()=>buy(c.seed,()=>add('seed:'+id,1),openStore),S.money<c.seed],['5개',()=>buy(c.seed*5,()=>add('seed:'+id,5),openStore),S.money<c.seed*5]]};})
+      .concat(RIDE_ORDER.slice().reverse().map(k=>{const r=RIDES[k],have=S.rides&&S.rides[k],sel=rideBest()===k;
+        return {ico:'ride:'+k,t:r.n+(have?(sel?' · 타는 중':' · 가지고 있어요'):''),s:(have?'':won(r.price)+' · ')+'<b>'+r.mul+'배 빨라요</b> · '+r.d+' · 밖에서만 (집·광산에선 내려요) · 키보드 R',
+          btns:have?[[sel?'고른 탈것':'이걸로 타기',()=>{S.rideSel=k;if(S.riding)S.riding=k;save();openStore();},sel,'plain']]:[['사기',()=>buy(r.price,()=>{S.rides=S.rides||{};S.rides[k]=1;S.rideSel=k;sfx('yay');toast(r.n+'를 샀어요! 오른쪽 아래 [타기] 버튼이나 R 키로 타요.');},openStore),S.money<r.price]]};}))
       .concat([{ico:'egg',t:'달걀',s:'요리 재료 · '+won(150),btns:[['1개',()=>buy(150,()=>add('egg',1),openStore),S.money<150]]},
         {ico:'milk',t:'우유',s:'요리 재료 · '+won(350),btns:[['1개',()=>buy(350,()=>add('milk',1),openStore),S.money<350]]},
         {ico:'scroll:town',t:'마을 귀환서',s:'펼치면 어디서든 마을 광장으로 슝 · '+won(120)+' · 가진 것 '+(S.inv['scroll:town']||0)+'장',btns:[['1장',()=>buy(120,()=>add('scroll:town',1),openStore),S.money<120],['5장',()=>buy(550,()=>add('scroll:town',5),openStore),S.money<550]]},
@@ -3995,7 +4003,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201082133';let verShown=false;
+const BUILD='20261201085256';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -4068,6 +4076,7 @@ function hud(){
   if(fish&&fish.auto){lab='자동 낚시 중 · '+fish.n+'마리';state='idle';}
   else if(fish){lab=fish.phase==='wait'?'기다리는 중…':fish.phase==='bite'?'당기기!':'지금!';state=fish.phase==='wait'?'idle':'hot';}
   else{const ap=busy()?null:actPlan(),p=ap&&ap.p;lab=p?p.l:IT[S.sel].n;state=p?(p.hot||p.a?'hot':''):'idle';}
+  {const rb=$('rideBtn'),own=S.rides&&RIDE_ORDER.some(k=>S.rides[k]);rb.hidden=!(own&&M.out&&!fish&&!busy());if(!rb.hidden){const on=ridingNow();rb.classList.toggle('on',on);setText('rideL',on?'내리기':RIDES[rideBest()].n.split(' ')[0]+' 타기');}}
   {const af=$('afBtn'),on=!!(fish&&fish.auto),can=!fish&&!busy()&&S.sel==='t:rod'&&(()=>{const ap=actPlan();return ap&&ap.p.l==='낚시하기';})();
     af.hidden=!(on||can);af.classList.toggle('on',on);setText('afL',on?'⏹ 자동 낚시 그만':'🎣 자동 낚시');}
   setText('aLabel',lab);const ab=$('abtn');ab.classList.toggle('idle',state==='idle');ab.classList.toggle('hot',state==='hot');
@@ -4080,6 +4089,7 @@ addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT') return;
   if(busy()){if(e.code==='Escape'&&S&&!sleeping)closeModal();return;}
   if(KMAP[e.code]){keys.add(KMAP[e.code]);e.preventDefault();return;}
+  if(e.code==='KeyR'){toggleRide();return;}
   if(e.code==='KeyF'){if(fish&&fish.auto)stopAutoFish();else if(!fish&&S.sel==='t:rod'){const ap=actPlan();if(ap&&ap.p.l==='낚시하기')startAutoFish(ap.x,ap.y);}return;}
   if(e.code==='Space'||e.code==='Enter'||e.code==='KeyJ'){e.preventDefault();if(!e.repeat)doAction();return;}
   const list=itemsList();
@@ -4165,7 +4175,7 @@ function clearTasks(){tasks=[];auto=null;}
 function autoStep(dt){
   if(!auto){if(tasks.length&&swingT===0)nextTask();return false;}
   if(auto.path.length){
-    const [nx,ny]=auto.path[0],gx=nx*T+8,gy=ny*T+13,dx=gx-S.px,dy=gy-S.py,L=Math.hypot(dx,dy),sp=80*dt*(S.energy<=0?.6:1);
+    const [nx,ny]=auto.path[0],gx=nx*T+8,gy=ny*T+13,dx=gx-S.px,dy=gy-S.py,L=Math.hypot(dx,dy),sp=80*dt*(S.energy<=0?.6:1)*rideMul();
     if(L<=sp){S.px=gx;S.py=gy;auto.path.shift();}else{S.px+=dx/L*sp;S.py+=dy/L*sp;}
     if(L>.01)S.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
     moving=true;animT+=dt;
@@ -4186,6 +4196,7 @@ const ab=$('abtn');
 ab.addEventListener('pointerdown',e=>{e.preventDefault();clearInterval(holdT);holdT=setInterval(()=>{if(!fish)doAction();},330);doAction();});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>ab.addEventListener(n,()=>{clearInterval(holdT);holdT=null;}));
 ab.addEventListener('click',e=>e.preventDefault());
+$('rideBtn').addEventListener('click',e=>{e.preventDefault();if(!busy())toggleRide();});
 $('afBtn').addEventListener('click',e=>{e.preventDefault();if(busy())return;if(fish&&fish.auto){stopAutoFish();return;}if(fish)return;const ap=actPlan();if(ap&&ap.p.l==='낚시하기')startAutoFish(ap.x,ap.y);});
 
 /* =================== 움직임·시간 =================== */
@@ -4216,7 +4227,7 @@ function update(dt){
   if(moving){
     if(L>1){vx/=L;vy/=L;}
     S.dir=Math.abs(vx)>Math.abs(vy)?(vx<0?'left':'right'):(vy<0?'up':'down');
-    const sp=80*dt*(S.energy<=0?.6:1);
+    const sp=80*dt*(S.energy<=0?.6:1)*rideMul();
     const nx=S.px+vx*sp;if(!blocked(nx,S.py))S.px=nx;
     const ny=S.py+vy*sp;if(!blocked(S.px,ny))S.py=ny;
     animT+=dt;
@@ -4252,9 +4263,36 @@ function measurePads(){
   }catch(e){padT=padB=0;}
 }
 setInterval(measurePads,1500);
+/* ---- 🚲 탈것: 자전거 1.5배 · 오토바이 2배 · 전기차 3배 (밖에서만) ---- */
+const RIDES={bike:{n:'🚲 자전거',mul:1.5,price:6000,up:4,d:'가볍고 싸요'},moto:{n:'🛵 오토바이',mul:2,price:30000,up:5,d:'부릉부릉 두 배 빨라요'},ev:{n:'⚡ 전기차',mul:3,price:150000,up:6,d:'조용한 하얀 오픈카 · 세 배 빨라요'}};
+const RIDE_ORDER=['ev','moto','bike'];
+function ridingNow(){return !!(S&&S.riding&&RIDES[S.riding]&&M&&M.out);}
+function rideMul(){return ridingNow()?RIDES[S.riding].mul:1;}
+function rideBest(){S.rides=S.rides||{};return (S.rideSel&&S.rides[S.rideSel]&&S.rideSel)||RIDE_ORDER.find(k=>S.rides[k])||null;}
+function toggleRide(){if(!S.rides||!rideBest()){toast('만물상에서 탈것을 살 수 있어요.');return;}if(!M.out){toast('탈것은 밖에서만 탈 수 있어요.');return;}
+  if(S.riding){S.riding=null;toast('내렸어요.');}else{S.riding=rideBest();sfx('pick');toast(RIDES[S.riding].n+' 타고 출발! ('+RIDES[S.riding].mul+'배 빨라요)');}refreshBar();}
+function drawRide(c,k,x,y,dir,an){
+  const side=dir==='left'||dir==='right',s=dir==='left'?-1:1,rot=an*9;
+  const wheel=(wx,wy,r,col,hub)=>{C(c,wx,wy,r,col||'#2a2a32');C(c,wx,wy,r*.45,hub||'#c8ccd4');LN(c,wx+Math.cos(rot)*r*.8,wy+Math.sin(rot)*r*.8,wx-Math.cos(rot)*r*.8,wy-Math.sin(rot)*r*.8,'#8a8e96',.5);};
+  E(c,x,y+.6,side?(k==='ev'?14:9):(k==='ev'?10:5),1.8,'rgba(40,20,0,.2)');
+  if(k==='bike'){if(side){c.beginPath();c.arc(x-6,y-2.6,3.2,0,TAU);st(c,'#3a3a46',1.2);c.beginPath();c.arc(x+6,y-2.6,3.2,0,TAU);st(c,'#3a3a46',1.2);
+      LN(c,x-6,y-2.6,x,y-6.4,'#e8505a',1.1);LN(c,x,y-6.4,x+6,y-2.6,'#e8505a',1.1);LN(c,x-6,y-2.6,x+1.6,y-2.6,'#e8505a',1);LN(c,x,y-6.4,x+s*4.6,y-9,'#5a5a66',.9);LN(c,x+s*3.4,y-9.4,x+s*6,y-9,'#5a5a66',1.1);RR(c,x-s*2.6-1.6,y-8.2,3.4,1.4,.6,'#3a3a46');}
+    else{RR(c,x-1,y-6.4,2,7,1,'#2a2a32');LN(c,x-5,y-8.4,x+5,y-8.4,'#5a5a66',1.1);RR(c,x-1.6,y-6.6,3.2,1.6,.6,'#e8505a');}return;}
+  if(k==='moto'){if(side){wheel(x-7,y-3,3.6);wheel(x+7,y-3,3.6);RR(c,x-8,y-10,15,5.6,2.4,'#3a7ad8','#1a4a98');RR(c,x-2,y-12.2,7,3.4,1.6,'#5a9ae8','#1a4a98');RR(c,x-s*6-2,y-11.4,6,2,1,'#2a2a32');
+      E(c,x+s*8.6,y-8.2,1.6,1.2,'#fff4a0','#c8b040');LN(c,x+s*6,y-10,x+s*8,y-14,'#5a5a66',1);LN(c,x-s*6,y-4.6,x-s*11,y-5,'#a8acb4',1.4);}
+    else{RR(c,x-1.6,y-6.6,3.2,7.4,1.2,'#2a2a32');RR(c,x-4.4,y-11,8.8,6,2,'#3a7ad8','#1a4a98');LN(c,x-6,y-12,x+6,y-12,'#5a5a66',1);if(dir==='down')C(c,x,y-7.4,1.4,'#fff4a0','#c8b040');}return;}
+  // 전기차: 하얀 오픈카
+  if(side){wheel(x-8,y-2.6,3.2);wheel(x+8,y-2.6,3.2);c.beginPath();c.moveTo(x-14,y-3);c.lineTo(x-14,y-8);c.quadraticCurveTo(x-12,y-11,x-6,y-11);c.lineTo(x+6,y-11);c.quadraticCurveTo(x+12.6,y-10.6,x+14,y-7);c.lineTo(x+14,y-3);c.closePath();fl(c,'#f6f8fc');out(c,'#f6f8fc','#8a94a4');
+    LN(c,x-12,y-6.4,x+12,y-6.4,'#d8dee8',.6);LN(c,x+s*.5,y-10.6,x+s*.5,y-3.4,'#c8d0dc',.5);E(c,x+s*13,y-7,1.4,1,'#fff6c0','#c8b880');E(c,x-s*13.4,y-7,1,.8,'#ff5a5a');
+    c.beginPath();c.moveTo(x+s*5,y-11);c.lineTo(x+s*8,y-16);st(c,'rgba(150,200,240,.9)',1.4);C(c,x-s*1,y-6.4,.6,'#3ab0f0');}
+  else{wheel(x-8,y-2.4,2.4);wheel(x+8,y-2.4,2.4);RR(c,x-10,y-11,20,9,3,'#f6f8fc','#8a94a4');RR(c,x-8,y-13.4,16,3,1.4,'rgba(150,200,240,.6)','#8a94a4');
+    if(dir==='down'){E(c,x-6.4,y-7,1.6,1.1,'#fff6c0','#c8b880');E(c,x+6.4,y-7,1.6,1.1,'#fff6c0','#c8b880');RR(c,x-3,y-5,6,1.6,.6,'#d8dee8');}else{E(c,x-6.4,y-7,1.4,.9,'#ff5a5a');E(c,x+6.4,y-7,1.4,.9,'#ff5a5a');}}
+}
 function drawPlayerAt(c){
-  const ch=myChar();
-  drawChar(c,ch,S.px,S.py,S.dir,moving?animT*12:null);
+  const ch=myChar(),rk=ridingNow()?S.riding:null;
+  if(rk&&rk!=='ev')drawRide(c,rk,S.px,S.py,S.dir,moving?animT:0);
+  drawChar(c,ch,S.px,S.py-(rk?RIDES[rk].up:0),S.dir,rk?null:moving?animT*12:null);
+  if(rk==='ev')drawRide(c,rk,S.px,S.py,S.dir,moving?animT:0);
   if(swingT>0&&swingTool){
     const ph=1-swingT/SWING,d=S.dir,s=d==='left'?-1:1;
     c.save();
