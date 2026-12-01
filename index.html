@@ -1607,11 +1607,8 @@ function animUpdate(dt){
     const sp=11*dt;a.x+=dx/L*Math.min(sp,L);a.y+=dy/L*Math.min(sp,L);a.mv=true;a.an=(a.an||0)+dt;if(Math.abs(dx)>.3)a.dir=dx<0?'left':'right';
   });
 }
-function animalAt(tx,ty){
-  if(MAPID!=='farm') return null;
-  for(const a of S.animals) if(Math.floor(a.x/T)===tx&&Math.floor((a.y-2)/T)===ty) return a;
-  return null;
-}
+function animalsAt(tx,ty){return MAPID!=='farm'?[]:S.animals.filter(a=>Math.floor(a.x/T)===tx&&Math.floor((a.y-2)/T)===ty);}
+function animalAt(tx,ty){return animalsAt(tx,ty)[0]||null;}
 
 /* =================== 도구 강화·소리 =================== */
 const TLV=['기본','구리','철','금'];
@@ -1955,11 +1952,13 @@ function plan(qx,qy){
   const [x,y]=qx==null?target():[qx,qy]; if(!inMap(x,y)) return null;
   const sel=S.sel, it=IT[sel];
   const npc=npcAt(x,y);
-  if(npc){ if(giftable(sel)&&!S.rel[npc.id].gifted) return {l:'선물하기',f:()=>gift(npc,sel),hot:1}; return {l:'말 걸기',f:()=>talk(npc),hot:1}; }
+  if(npc){ if(giftable(sel)&&!S.rel[npc.id].gifted) return {l:'선물하기',f:()=>gift(npc,sel),hot:1,a:1}; return {l:'말 걸기',f:()=>talk(npc),hot:1}; }
   const pt=petAt(x,y);
-  if(pt) return {l:pt.pet?pt.name+' 보기':'쓰다듬기',hot:!pt.pet,f:()=>{if(!pt.pet){pt.pet=true;pt.love=Math.min(1000,pt.love+20);burst(Math.floor(pt.x/T),Math.floor((pt.y-8)/T),'#ef5a7a',5,true);sfx('pick');toast(iga(pt.name)+(pt.type==='dog'?' 꼬리를 흔들어요!':' 골골송을 불러요.'));}else toast(pt.name+' · 마음 '+'♥'.repeat(Math.max(1,Math.round(pt.love/200))));}};
-  const an=animalAt(x,y);
-  if(an) return {l:an.pet?ANIM[an.type].n+' 보기':'쓰다듬기',f:()=>petAnimal(an),hot:!an.pet};
+  const ans=animalsAt(x,y),anU=ans.find(a=>!a.pet),o0=M.obj[I(x,y)];
+  if(anU) return {l:'쓰다듬기',f:()=>petAnimal(anU),hot:1,a:1};
+  if(ans.length&&o0&&o0.k==='pick') return {l:'줍기',f:()=>{add(o0.item,1);delete M.obj[I(x,y)];burst(x,y,'#fff8c0',5);sfx('pick');pop(x,y,IT[o0.item].n+' +1');refreshBar();},hot:1,a:1};
+  if(pt) return {l:pt.pet?pt.name+' 보기':'쓰다듬기',hot:!pt.pet,a:!pt.pet,weak:pt.pet,f:()=>{if(!pt.pet){pt.pet=true;pt.love=Math.min(1000,pt.love+20);burst(Math.floor(pt.x/T),Math.floor((pt.y-8)/T),'#ef5a7a',5,true);sfx('pick');toast(iga(pt.name)+(pt.type==='dog'?' 꼬리를 흔들어요!':' 골골송을 불러요.'));}else toast(pt.name+' · 마음 '+'♥'.repeat(Math.max(1,Math.round(pt.love/200))));}};
+  if(ans.length) return {l:ANIM[ans[0].type].n+' 보기',f:()=>petAnimal(ans[0]),weak:1};
   const st=structAt(x,y);
   if(st){
     const k=st.k;
@@ -1984,7 +1983,7 @@ function plan(qx,qy){
   const f=furnAt(x,y);
   if(f&&!(it&&it.furn&&FURN[f.id].flat)){
     const isBed=f.id==='bed'||FURN[f.id].sleep;
-    if(FURN[f.id].planter&&f.crop&&f.crop.g>=CROPS[f.crop.id].d&&sel!=='t:axe'){const pc=f.crop;return {l:'화분에서 거두기',hot:1,f:()=>{const c=CROPS[pc.id];add(pc.id,1);S.stats.harvest++;delete f.crop;sfx('pick');burst(x,y,c.c,6);toast('화분에서 '+eul(c.n)+' 거뒀어요!');refreshBar();}};}
+    if(FURN[f.id].planter&&f.crop&&f.crop.g>=CROPS[f.crop.id].d&&sel!=='t:axe'){const pc=f.crop;return {l:'화분에서 거두기',hot:1,a:1,f:()=>{const c=CROPS[pc.id];add(pc.id,1);S.stats.harvest++;delete f.crop;sfx('pick');burst(x,y,c.c,6);toast('화분에서 '+eul(c.n)+' 거뒀어요!');refreshBar();}};}
     if(it&&it.tool&&(!isBed||sel==='t:axe')) return {l:isBed?'침대 옮기기':'가구 손보기',f:()=>furnMenu(f),hot:isBed};
     if(isBed) return {l:S.time<18*60?'침대 (저녁 6시~)':'잠자기',f:askSleep};
     if(f.id==='tv') return {l:'TV 보기',f:watchTV};
@@ -1993,49 +1992,49 @@ function plan(qx,qy){
     if(f.id==='wardrobe') return {l:'옷 꾸미기',f:()=>openStyle(),hot:1};
     if(FURN[f.id].planter){const pc=f.crop;
       if(pc&&pc.g>=CROPS[pc.id].d) return {l:'화분에서 거두기',hot:1,f:()=>{const c=CROPS[pc.id];add(pc.id,1);S.stats.harvest++;delete f.crop;sfx('pick');burst(x,y,c.c,6);toast('화분에서 '+eul(c.n)+' 거뒀어요!');refreshBar();}};
-      if(pc) return {l:'자라는 중',f:()=>toast(CROPS[pc.id].n+' · '+(CROPS[pc.id].d-pc.g)+'일 뒤에 거둘 수 있어요. 물은 안 줘도 돼요.')};
+      if(pc) return {l:'자라는 중',weak:1,f:()=>toast(CROPS[pc.id].n+' · '+(CROPS[pc.id].d-pc.g)+'일 뒤에 거둘 수 있어요. 물은 안 줘도 돼요.')};
       if(sel.startsWith('seed:')) return {l:'화분에 심기',hot:1,f:()=>{f.crop={id:sel.slice(5),g:0};add(sel,-1);sfx('plant');toast('화분에 심었어요! 계절 상관없이 매일 한 칸씩 자라요.');refreshBar();}};
       return {l:'빈 화분',f:()=>toast('씨앗을 들고 누르면 심어요. 실내라서 계절 상관없이 자라요.')};}
   }
   const i=I(x,y), g=M.g[i], o=M.obj[i], cr=M.crop[i];
   if(o&&o.k==='place'&&o.id==='p:jar'){const jp=jarPlan(o,x,y,sel);if(jp)return jp;}
-  if(o&&o.k==='pick') return {l:'줍기',f:()=>{add(o.item,1);delete M.obj[i];burst(x,y,'#fff8c0',5);sfx('pick');pop(x,y,IT[o.item].n+' +1');refreshBar();},hot:1};
+  if(o&&o.k==='pick') return {l:'줍기',f:()=>{add(o.item,1);delete M.obj[i];burst(x,y,'#fff8c0',5);sfx('pick');pop(x,y,IT[o.item].n+' +1');refreshBar();},hot:1,a:1};
   if(o&&o.k==='ladder') return {l:'아래층으로',f:descend,hot:1};
   if(o&&o.k==='chest') return {l:'보물상자 열기',f:()=>openChest(i,x,y),hot:1};
   if(o&&o.k==='place'&&SIGNS[o.id]&&sel!=='t:axe') return {l:'팻말 글자 쓰기',f:()=>editSign(o)};
   if(o&&o.k==='place'&&o.id==='p:stall'){if(sel!=='t:axe')return {l:'가판대 열기',f:()=>openStall(o),hot:1};if(!boxEmpty(o))return {l:'진열대 비우기 먼저',f:()=>toast('진열한 물건을 다 꺼내야 치울 수 있어요.')};}
   if(o&&o.k==='place'&&o.id==='p:box'){if(sel!=='t:axe')return {l:'상자 열기',f:()=>openBox(o,'보관 상자'),hot:1};if(!boxEmpty(o))return {l:'상자 비우기 먼저',f:()=>toast('안에 든 걸 다 꺼내야 치울 수 있어요.')};}
-  if(cr&&!cr.dead&&cr.g>=CROPS[cr.id].d) return {l:'거두기',f:()=>harvest(i,x,y),hot:1};
-  if(cr&&cr.dead&&it&&it.tool) return {l:'치우기',f:()=>work('scythe',()=>{delete M.crop[i];burst(x,y,'#9a7a4a');})};
+  if(cr&&!cr.dead&&cr.g>=CROPS[cr.id].d) return {l:'거두기',f:()=>harvest(i,x,y),hot:1,a:1};
+  if(cr&&cr.dead&&it&&it.tool) return {l:'치우기',a:1,f:()=>work('scythe',()=>{delete M.crop[i];burst(x,y,'#9a7a4a');})};
   if(sel==='t:hoe'&&g===0&&!o&&MAPID==='farm') return {l:tlv('hoe')?'땅 갈기 ×'+(1+tlv('hoe')):'땅 갈기',f:()=>work('hoe',()=>{
     [[x,y]].concat(ahead(x,y,tlv('hoe'))).forEach(([ax,ay])=>{const j=I(ax,ay);if(M.g[j]===0&&!M.obj[j]&&!structAt(ax,ay)){M.g[j]=3;M.wet[j]=S.rain?1:0;burst(ax,ay,'#a8714a',5);}});sfx('till');})};
   if(sel==='t:can'){
-    if(g===2) return {l:'물 뜨기',f:()=>{S.can=canMax();swing('can');burst(x,y,'#bfe4fa');sfx('water');toast('물뿌리개를 가득 채웠어요.');refreshBar();}};
-    if(g===3&&!M.wet[i]) return S.can>0?{l:tlv('can')?'물 주기 ×'+(1+tlv('can')):'물 주기',f:()=>work('can',()=>{
-      [[x,y]].concat(ahead(x,y,tlv('can'))).forEach(([ax,ay])=>{const j=I(ax,ay);if(S.can>0&&M.g[j]===3&&!M.wet[j]){M.wet[j]=1;S.can--;burst(ax,ay,'#9fd4f8',5);}});sfx('water');waterSug(x,y);})}:{l:'물 없음',f:()=>toast('물뿌리개가 비었어요. 연못이나 강을 보고 눌러 채우세요.')};
+    if(g===2) return {l:'물 뜨기',a:S.can<canMax(),f:()=>{S.can=canMax();swing('can');burst(x,y,'#bfe4fa');sfx('water');toast('물뿌리개를 가득 채웠어요.');refreshBar();}};
+    if(g===3&&!M.wet[i]) return S.can>0?{l:tlv('can')?'물 주기 ×'+(1+tlv('can')):'물 주기',a:1,f:()=>work('can',()=>{
+      [[x,y]].concat(ahead(x,y,tlv('can'))).forEach(([ax,ay])=>{const j=I(ax,ay);if(S.can>0&&M.g[j]===3&&!M.wet[j]){M.wet[j]=1;S.can--;burst(ax,ay,'#9fd4f8',5);}});sfx('water');waterSug(x,y);})}:{l:'물 없음',weak:1,f:()=>toast('물뿌리개가 비었어요. 연못이나 강을 보고 눌러 채우세요.')};
   }
-  if(sel==='t:scythe'&&o&&o.k==='weed') return {l:'풀 베기',f:()=>work('scythe',()=>{delete M.obj[i];burst(x,y,'#7cc35a');if(S.coop&&Math.random()<.5){add('hay',1);pop(x,y,'건초 +1','#ffe8a0');}})};
+  if(sel==='t:scythe'&&o&&o.k==='weed') return {l:'풀 베기',a:1,f:()=>work('scythe',()=>{delete M.obj[i];burst(x,y,'#7cc35a');if(S.coop&&Math.random()<.5){add('hay',1);pop(x,y,'건초 +1','#ffe8a0');}})};
   if(sel==='t:pick'){
-    if(o&&o.k==='stone') return {l:'돌 깨기',f:()=>work('pick',()=>{delete M.obj[i];add('stone',1);burst(x,y,'#b8bec6');pop(x,y,'돌 +1');
+    if(o&&o.k==='stone') return {l:'돌 깨기',a:1,f:()=>work('pick',()=>{delete M.obj[i];add('stone',1);burst(x,y,'#b8bec6');pop(x,y,'돌 +1');
       if(MAPID==='falls'&&Math.random()<.4){add('pebble',1);setTimeout(()=>pop(x,y,'맑은 조약돌 +1','#cfeaff'),300);}})};
-    if(o&&o.k==='rock') return {l:'바위 깨기',f:()=>work('pick',()=>{o.hp-=1+tlv('pick');sfx('hit');burst(x,y,'#b8bec6',5);if(o.hp<=0)breakRock(i,x,y,o);})};
+    if(o&&o.k==='rock') return {l:'바위 깨기',a:1,f:()=>work('pick',()=>{o.hp-=1+tlv('pick');sfx('hit');burst(x,y,'#b8bec6',5);if(o.hp<=0)breakRock(i,x,y,o);})};
     if(g===3&&!cr) return {l:'흙 덮기',f:()=>work('pick',()=>{M.g[i]=0;M.wet[i]=0;burst(x,y,'#a8714a');})};
     if(g===10) return {l:'돌길 걷기',f:()=>work('pick',()=>{M.g[i]=0;add('p:path',1);burst(x,y,'#cfcac0');})};
   }
   if(sel==='t:axe'){
-    if(o&&o.k==='tree') return {l:'나무 베기',f:()=>work('axe',()=>{o.hp-=1+tlv('axe');sfx('chop');shake[i]=nowMs;burst(x,y-1,FO[seasonOf(S.day)][1]);if(o.hp<=0){delete M.obj[i];add('wood',5);pop(x,y,'나무 +5');if(MAPID==='forest'&&Math.random()<.5){add('pinecone',1);setTimeout(()=>pop(x,y,'솔방울 +1','#ffe8a0'),300);}}})};
+    if(o&&o.k==='tree') return {l:'나무 베기',a:1,f:()=>work('axe',()=>{o.hp-=1+tlv('axe');sfx('chop');shake[i]=nowMs;burst(x,y-1,FO[seasonOf(S.day)][1]);if(o.hp<=0){delete M.obj[i];add('wood',5);pop(x,y,'나무 +5');if(MAPID==='forest'&&Math.random()<.5){add('pinecone',1);setTimeout(()=>pop(x,y,'솔방울 +1','#ffe8a0'),300);}}})};
     if(o&&o.k==='place'&&!o.fixed) return {l:'치우기',f:()=>work('axe',()=>{delete M.obj[i];add(o.id,1);burst(x,y,'#dcae70');})};
   }
-  if(sel==='t:rod'&&g===2) return {l:'낚시하기',f:()=>startFish(x,y)};
-  if(sel.startsWith('seed:')&&g===3&&!cr&&!o) return {l:'심기',f:()=>plant(i,x,y,sel.slice(5))};
+  if(sel==='t:rod'&&g===2) return {l:'낚시하기',a:1,f:()=>startFish(x,y)};
+  if(sel.startsWith('seed:')&&g===3&&!cr&&!o) return {l:'심기',a:1,f:()=>plant(i,x,y,sel.slice(5))};
   if(it&&it.place&&MAPID==='farm'){
     if(!o&&!cr&&placeBlocked(x,y)&&!WALK_PLACE[sel]&&sel!=='p:path') return {l:'여긴 길목이에요',f:()=>toast('출입구나 집 문 앞에는 놓을 수 없어요. 한두 칸 옆에 놓아 주세요.')};
     if(sel==='p:path'&&g===0&&!o&&!cr) return {l:'돌길 깔기',f:()=>{M.g[i]=10;add(sel,-1);refreshBar();}};
     if(sel!=='p:path'&&(g===0||g===1||g===10||(g===3&&sel.startsWith('p:sprk')))&&!o&&!cr) return {l:'놓기',f:()=>{const no={k:'place',id:sel};M.obj[i]=no;add(sel,-1);burst(x,y,'#ffe8a0',5);refreshBar();if(SIGNS[sel])editSign(no);}};
   }
   if(it&&it.furn&&M.house&&canPlaceFurn(it.furn,x,y)) return {l:'가구 놓기',f:()=>{const nf={id:it.furn,x,y};if(it.furn==='photo'){S.photoQ=S.photoQ||[];nf.pi=S.photoQ.length?S.photoQ.shift():Math.max(0,(S.photos||[]).length-1);}S.house.furn.push(nf);if(FURN[it.furn].flat)S.house.furn.sort((a,b)=>(FURN[b.id].flat?1:0)-(FURN[a.id].flat?1:0));add(sel,-1);refreshBar();toast(eul(FURN[it.furn].n)+' 놓았어요. 도구를 들고 누르면 다시 치워요.');}};
-  if(it&&it.warp) return {l:'귀환서 펼치기',f:()=>askWarp(sel)};
-  if(it&&it.eat) return {l:'먹기',f:()=>eat(sel)};
+  if(it&&it.warp) return {l:'귀환서 펼치기',f:()=>askWarp(sel),weak:1};
+  if(it&&it.eat) return {l:'먹기',f:()=>askEat(sel),weak:1};
   return null;
 }
 function canPlaceFurn(id,x,y){
@@ -2067,12 +2066,24 @@ function hintFor(){
   if(sellable(s)) return '농장의 출하함에 넣으면 팔리고, 마을 사람에게 선물할 수도 있어요.';
   return '';
 }
+// 바라보는 칸 → 내 자리 → 위아래옆 → 대각선 순서로, 들고 있는 것으로 할 일을 찾는다
+function actPlan(){
+  const [fx,fy]=target(),p=inMap(fx,fy)?plan():null;
+  if(p&&!p.weak)return {p,x:fx,y:fy,face:1};
+  const [px,py]=ptile();
+  for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
+    const x=px+dx,y=py+dy;if((x===fx&&y===fy)||!inMap(x,y))continue;
+    const q=plan(x,y);if(q&&q.a)return {p:q,x,y};}
+  return p?{p,x:fx,y:fy,face:1}:null;
+}
+function faceTo(x,y){const [px,py]=ptile(),dx=x-px,dy=y-py;if(dx||dy)S.dir=Math.abs(dx)>=Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');}
 function doAction(){
   if(busy()) return;
   if(fish){fishPress();return;}
   if(swingT>0) return;
-  const p=plan();
-  if(p) p.f();
+  const ap=actPlan(),p=ap&&ap.p;
+  if(p&&!p.weak){if(!ap.face)faceTo(ap.x,ap.y);p.f();}
+  else if(p&&!(sugOk()&&!auto&&!tasks.length)) p.f();
   else if(sugOk()&&!auto&&!tasks.length){tasks.push({tx:sug.tx,ty:sug.ty});sug=null;nextTask();}
   else { if(S.sel.startsWith('t:')) swing(S.sel.slice(2)); const h=hintFor(); if(h) toast(h); }
 }
@@ -2169,6 +2180,12 @@ function useWarp(k){
   if(S.sel===k&&!has(k,1))S.sel='t:hoe';
   refreshBar();
   setTimeout(()=>{goMap(w.map,w.x,w.y,w.dir);toast('슝~ '+w.where+'에 도착했어요!');},250);
+}
+function askEat(k){
+  if(S.energy>=MAXE){toast('배가 불러요.');return;}
+  modal(`<h2>먹을까요?</h2><div class="row"><img src="${icon(k)}" alt=""><div class="t"><b>${IT[k].n}</b><span>기운 +${IT[k].eat} · 가진 것 ${S.inv[k]||0}개${giftable(k)?'<br>선물하려면 마을 사람을 바라보고 눌러요':''}</span></div></div>
+    <div class="acts"><button class="btn plain" id="mNo">안 먹을래요</button><button class="btn" id="mYes">냠 먹기</button></div>`);
+  lastSheet='';$('mNo').onclick=closeModal;$('mYes').onclick=()=>{closeModal();eat(k);};
 }
 function eat(k){
   if(S.energy>=MAXE){toast('배가 불러요.');return;}
@@ -3005,6 +3022,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:45,d:'12월 1일',t:'손이 덜 가게',items:['🎯 바라보는 칸에 할 게 없으면, 내 자리와 주변 8칸에서 들고 있는 도구로 할 일을 알아서 찾아요 (낫 → 잡초, 곡괭이 → 돌, 물뿌리개 → 마른 밭, 씨앗 → 빈 밭, 거두기·줍기는 언제나). 흰 테두리가 할 칸을 알려 줘요','🐮 쓰다듬은 동물 밑에 안 쓰다듬은 동물이 겹쳐 있으면 그 아이를 먼저 쓰다듬어요. 다 쓰다듬었으면 밑에 깔린 달걀·우유를 주워요','🍙 음식은 먹기 전에 「먹을까요?」 하고 물어봐요. 선물하려다 먹어 버리는 일이 없어요','땅 갈기·흙 덮기·치우기처럼 되돌리기 어려운 일은 바라보는 칸에서만 해요']},
   {v:44,d:'12월 1일',t:'처음 하는 사람 편하게',items:['💸 계약금·잔금은 돈이 모이면 저절로 빠져나가지 않고, 할 일 표시를 눌러 직접 [내기]','🎯 계약금 전에 중간 목표 4개: 도구 장인 · 땅 부자 · 골고루 장사꾼 · 집들이 준비 (보상 1,500~3,000원)','🐔 축사 퀘스트 보상 2,000원 추가 · 첫 수입은 나물·물고기도 OK (딸기 씨앗 덤)','🌅 아침 소식 창은 진짜 소식이 있을 때만 · 처음 3일은 김사장도 조용히','✅ 처음 3일 오늘 할 일은 쉬운 것만 · 「작물 5개 거두기」가 못 하는 날에 나오던 문제 고침','📦 도구로 몽땅 출하할 때 광석·게시판 부탁 물건은 안 팔아요']},
   {v:43,d:'12월 1일',t:'메뉴 정리',items:['🗂️ 메뉴를 📌 진행 · 🏘️ 생활 · ⚙️ 설정으로 묶었어요 (설정은 눌러야 펼쳐져요)','안 읽은 편지 수가 빨간 숫자로 보여요']},
   {v:42,d:'12월 1일',t:'가구를 써요',items:['🪑 의자·소파·빈백·방석·코타츠에 앉아 쉬기: 1시간 지나고 기운 +25 (겨울 코타츠 +40)','🛁 목욕(하루 한 번): 1시간 · 기운 +60 · 🚰 세수 +10 · 🚽 +5','🍳 오븐·조리대에서도 요리 · 🧊 냉장고에 물건 보관 · 🎹 피아노 연주','욕실·부엌 세트 추가: 욕조 · 세면대 · 변기 · 조리대 · 오븐 · 이층 침대']},
@@ -3379,7 +3397,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201022909';let verShown=false;
+const BUILD='20261201035529';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -3450,7 +3468,7 @@ function hud(){
   const e=S.energy/MAXE,eb=$('eBar');eb.style.width=(e*100)+'%';eb.style.background=e<.25?'#ef5a4a':e<.5?'#f2b838':'#6cc84a';
   let lab,state='';
   if(fish){lab=fish.phase==='wait'?'기다리는 중…':fish.phase==='bite'?'당기기!':'지금!';state=fish.phase==='wait'?'idle':'hot';}
-  else{const p=busy()?null:plan();lab=p?p.l:IT[S.sel].n;state=p?(p.hot?'hot':''):'idle';}
+  else{const ap=busy()?null:actPlan(),p=ap&&ap.p;lab=p?p.l:IT[S.sel].n;state=p?(p.hot||p.a?'hot':''):'idle';}
   setText('aLabel',lab);const ab=$('abtn');ab.classList.toggle('idle',state==='idle');ab.classList.toggle('hot',state==='hot');
 }
 
@@ -3508,7 +3526,7 @@ function tapAt(cx,cy){
   tapFx={x:tx*T+8,y:ty*T+8,t:nowMs};
   if(fish){fishPress();return;}
   const [px,py]=ptile();
-  if(tx===px&&ty===py){const it=IT[S.sel];if(it&&it.warp)askWarp(S.sel);else if(it&&it.eat)eat(S.sel);return;}
+  if(tx===px&&ty===py){const it=IT[S.sel];if(it&&it.warp)askWarp(S.sel);else if(it&&it.eat)askEat(S.sel);return;}
   if(tasks.some(t=>t.tx===tx&&t.ty===ty)||(auto&&auto.t.tx===tx&&auto.t.ty===ty)) return;
   if(tasks.length>=30){toast('할 일이 너무 많이 쌓였어요.');return;}
   tasks.push({tx,ty});
@@ -3677,7 +3695,7 @@ function render(){
   L.sort((a,b)=>a[0]-b[0]);
   L.push([1e9,()=>drawFestDecor(c)]);
   if(M.wild)L.push([1e9+1,()=>drawWildFx(c,se)]);
-  if(!busy()&&!fish){const [tx,ty]=target();if(inMap(tx,ty)){const p=plan();RRp(c,tx*T+.6,ty*T+.6,14.8,14.8,3.4);c.setLineDash(p?[]:[2,2]);st(c,p?'rgba(255,255,255,.95)':'rgba(255,255,255,.45)',p?.9:.6);c.setLineDash([]);}}
+  if(!busy()&&!fish){const ap=actPlan(),[tx,ty]=ap?[ap.x,ap.y]:target();if(inMap(tx,ty)){const p=ap&&ap.p;RRp(c,tx*T+.6,ty*T+.6,14.8,14.8,3.4);c.setLineDash(p?[]:[2,2]);st(c,p?'rgba(255,255,255,.95)':'rgba(255,255,255,.45)',p?.9:.6);c.setLineDash([]);}}
   const mk=t=>{RRp(c,t.tx*T+2.2,t.ty*T+2.2,11.6,11.6,3);c.setLineDash([1.6,1.4]);st(c,'rgba(255,236,150,.95)',.8);c.setLineDash([]);};
   tasks.forEach(mk);if(auto)mk(auto.t);
   if(!auto&&!tasks.length&&sugOk()){const [tx,ty]=target();if(tx!==sug.tx||ty!==sug.ty){const b=Math.sin(nowMs/220)*.8,sx=sug.tx*T+8,sy=sug.ty*T+8;
