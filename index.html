@@ -410,7 +410,7 @@ const FURN={
   tank:{n:'어항',w:2,h:1,price:1200},fire:{n:'벽난로',w:2,h:1,price:2000},bear:{n:'곰 인형',w:1,h:1,price:350},
   piano:{n:'피아노',w:2,h:1,price:3500},clock:{n:'괘종시계',w:1,h:1,price:900},desk:{n:'공부 책상',w:2,h:1,price:700},cushion:{n:'방석',w:1,h:1,price:90,flat:true},
   trophy:{n:'수확제 트로피',w:1,h:1,price:4000,fest:true},xtree:{n:'별빛 트리',w:1,h:1,price:2500,fest:true},
-  pinkbed:{n:'분홍 공주 침대',w:2,h:2,price:1800,sleep:true},fridge:{n:'민트 냉장고',w:1,h:1,price:1200},wardrobe:{n:'원목 옷장',w:2,h:1,price:1500},
+  pinkbed:{n:'분홍 공주 침대',w:2,h:2,price:1800,sleep:true},fridge:{n:'민트 냉장고',w:1,h:1,price:1200,box:true},wardrobe:{n:'원목 옷장',w:2,h:1,price:1500},
   beanbag:{n:'말랑 빈백',w:1,h:1,price:400},cattower:{n:'캣타워',w:1,h:1,price:900},cactus:{n:'선인장 화분',w:1,h:1,price:220},
   storage:{n:'수납장',w:1,h:1,price:600,box:true},
   planter:{n:'실내 화분 텃밭',w:1,h:1,price:1500,planter:true},
@@ -421,6 +421,9 @@ const FURN={
   frame:{n:'꽃 그림 액자',w:1,h:1,price:400,wall:true},frame2:{n:'풍경화',w:2,h:1,price:700,wall:true},wclock:{n:'벽시계',w:1,h:1,price:350,wall:true},
   wreath:{n:'꽃 리스',w:1,h:1,price:300,wall:true},wshelf:{n:'벽 선반',w:2,h:1,price:450,wall:true},mirror:{n:'둥근 거울',w:1,h:1,price:500,wall:true},
   garland:{n:'별 조명줄',w:2,h:1,price:600,wall:true},photo:{n:'📸 사진 액자',w:1,h:1,price:300,wall:true,fest:true},
+  // 욕실 · 부엌 세트
+  bathtub:{n:'🛁 욕조',w:2,h:1,price:1800},sink:{n:'세면대',w:1,h:1,price:700},toilet:{n:'변기',w:1,h:1,price:500},
+  counter:{n:'조리대',w:2,h:1,price:1000},oven:{n:'오븐',w:1,h:1,price:1200},bunk:{n:'이층 침대',w:2,h:2,price:2200,sleep:true},
   // 칸막이 — 방 나누기 (옆에 놓으면 이어진다)
   iwall:{n:'🧱 칸막이 벽',w:1,h:1,price:200},idoor:{n:'🚪 방문',w:1,h:1,price:600,pass:true},
   // 계절 한정 — 그 계절에만 목공소에서 팔아요 (산 건 계속 가져요)
@@ -1375,6 +1378,29 @@ function drawPart(c,id,X,Y,f){
 }
 function drawFurn(c,id,X,Y,night,f){
   if(id==='iwall'||id==='idoor'){drawPart(c,id,X,Y,f);return;}
+  if(id==='bathtub'){E(c,X+16,Y+15,15,1.8,'rgba(40,20,0,.15)');RR(c,X+3,Y+11,3,4,1,'#d8c060');RR(c,X+26,Y+11,3,4,1,'#d8c060');
+    RR(c,X+.6,Y-4,30.8,16,7,'#ffffff','#b8c4d0');RR(c,X+3,Y-2.4,26,8,4,'#9ad4f4');
+    const t=nowMs/700;for(let k=0;k<6;k++)C(c,X+6+k*4.2,Y-2.6+Math.sin(t+k)*.6,2.2+((k*7)%3)*.4,'#ffffff','#d8e4ee');
+    E(c,X+22,Y-5,2.4,1.8,'#ffd23a','#c89a10');C(c,X+23.8,Y-7,1.4,'#ffd23a','#c89a10');PG(c,[X+25,Y-7,X+26.6,Y-6.6,X+25,Y-6.2],'#f08a3a');C(c,X+24,Y-7.4,.35,'#222');
+    RR(c,X+2,Y-9,2,6,.8,'#c8ccd4','#8a8e96');RR(c,X+1,Y-9.6,5,1.6,.6,'#c8ccd4','#8a8e96');return;}
+  if(id==='sink'){E(c,X+8,Y+15,5,1.4,'rgba(40,20,0,.15)');RR(c,X+6,Y+2,4,13,1.4,'#ffffff','#b8c4d0');E(c,X+8,Y+1.6,7,3.4,'#ffffff','#b8c4d0');E(c,X+8,Y+1.2,5,2,'#cfe8f6');
+    RR(c,X+7.2,Y-4,1.6,4.6,.6,'#c8ccd4','#8a8e96');RR(c,X+7.2,Y-4.4,4,1.4,.6,'#c8ccd4','#8a8e96');RR(c,X+2.6,Y-11,10.8,6.4,3,'#dff0fa','#a8b8c4');E(c,X+5,Y-9.4,1.4,.8,'rgba(255,255,255,.8)');C(c,X+12,Y-1,1,'#f8a0c4');return;}
+  if(id==='toilet'){E(c,X+8,Y+15,5,1.4,'rgba(40,20,0,.15)');RR(c,X+3.6,Y-8,8.8,8,2,'#ffffff','#b8c4d0');RR(c,X+5,Y-9.4,6,2,1,'#e8eef4','#b8c4d0');RR(c,X+6,Y+3,4,11,1.4,'#ffffff','#b8c4d0');
+    E(c,X+8,Y+2.4,6.2,3.6,'#ffffff','#b8c4d0');E(c,X+8,Y+2,4.2,2.2,'#d8eaf6');RR(c,X+10.6,Y-6,2,1.2,.5,'#c8ccd4');
+    RR(c,X+12.4,Y+4,3,4,1,'#fbf4e6','#c8b8a0');R(c,'#e8dcc8',X+12.4,Y+5.6,3,.6);return;}
+  if(id==='counter'){E(c,X+16,Y+15,15,1.6,'rgba(40,20,0,.15)');RR(c,X+.6,Y-4,30.8,19,2,'#e8d4b0','#a8885a');RR(c,X,Y-6,32,3.4,1.2,'#f4f0e8','#b8b0a4');
+    RR(c,X+3,Y+1,12,11,1.4,'#d8c098','#a8885a');RR(c,X+17,Y+1,12,11,1.4,'#d8c098','#a8885a');C(c,X+13,Y+6.4,.7,'#8a6a4a');C(c,X+19,Y+6.4,.7,'#8a6a4a');
+    RR(c,X+4,Y-9.6,10,4,1.4,'#c8925a','#8a5432');C(c,X+7,Y-8.4,1.6,'#e85a4a');C(c,X+11,Y-8.6,1.4,'#7ac860');leaf(c,X+11,Y-9.6,2,.4,'#5aae40');
+    E(c,X+23,Y-8.4,4,2,'#c8ccd4','#8a8e96');RR(c,X+26.4,Y-9.2,4,1,.4,'#6a4426');return;}
+  if(id==='oven'){E(c,X+8,Y+15,6,1.4,'rgba(40,20,0,.15)');RR(c,X+1,Y-8,14,23,2,'#f4f0e8','#a8a4a0');RR(c,X+1,Y-10,14,3.4,1.2,'#3a3a46');
+    for(const a of [4.4,8,11.6])C(c,X+a,Y-5.6,1.1,'#5a5a66','#2a2a32');RR(c,X+3,Y-2,10,11,1.6,'#3a3a46','#222');
+    RR(c,X+4.4,Y-.6,7.2,6,1,night?'#ffb050':'#5a4a3a');if(true){const g=Math.sin(nowMs/400)*.3+.7;c.globalAlpha=g*.6;RR(c,X+4.4,Y-.6,7.2,6,1,'#ff9a40');c.globalAlpha=1;}
+    E(c,X+8,Y+3,2.4,1.2,'#d8904a');RR(c,X+4,Y+10,8,1.2,.5,'#c8ccd4');return;}
+  if(id==='bunk'){const WD2='#a8744a',WO2='#7a4e2c';RR(c,X,Y-14,3,45,1.4,WD2,WO2);RR(c,X+29,Y-14,3,45,1.4,WD2,WO2);
+    RR(c,X+2,Y+14,28,15,2.4,'#fffaf2','#c8b8a0');RR(c,X+2,Y+19,28,10,2.4,'#7ab0e8','#5a8ac8');RR(c,X+4,Y+15,9,4.4,2,'#ffffff','#d8ccc0');
+    RR(c,X+2,Y+11,28,3,1,WD2,WO2);RR(c,X+2,Y-4,28,14,2.4,'#fffaf2','#c8b8a0');RR(c,X+2,Y+1,28,9,2.4,'#f8a0b4','#d8708a');RR(c,X+4,Y-3,9,4.4,2,'#ffffff','#d8ccc0');
+    RR(c,X+2,Y-7,28,3,1,WD2,WO2);for(let k=0;k<4;k++)LN(c,X+27,Y-2+k*4,X+31,Y-2+k*4,WO2,.8);
+    for(const [a,b2] of [[18,4],[24,6],[20,23],[12,25]]){c.save();c.translate(X+a,Y+b2);heart(c,0,0,1.1,'#ffffff');c.restore();}return;}
   const WD='#b07a48';
   if(id==='bed'){RR(c,X,Y-7,32,13,4,'#9a6438',true);RR(c,X+2,Y-5,28,3,1.5,'#c08a58');RR(c,X+.5,Y+2,31,29,4,'#9a6438',true);RR(c,X+2.2,Y+3,27.6,26.4,3.4,'#fffaf2');RR(c,X+4,Y+4.4,11,6,3,'#ffffff','#d8ccc0');RR(c,X+17,Y+4.4,11,6,3,'#ffffff','#d8ccc0');
     RR(c,X+2.2,Y+12.4,27.6,17,3.4,'#f27a74',true);RR(c,X+2.2,Y+12.4,27.6,3,2,'#ffb0a8');[[8,20],[16,24],[24,19],[11,27],[22,27.5]].forEach(([a,b2])=>{c.save();c.translate(X+a,Y+b2);heart(c,0,0,1.3,'#ffd0cc');c.restore();});}
@@ -1961,7 +1987,8 @@ function plan(qx,qy){
     if(it&&it.tool&&(!isBed||sel==='t:axe')) return {l:isBed?'침대 옮기기':'가구 손보기',f:()=>furnMenu(f),hot:isBed};
     if(isBed) return {l:S.time<18*60?'침대 (저녁 6시~)':'잠자기',f:askSleep};
     if(f.id==='tv') return {l:'TV 보기',f:watchTV};
-    if(FURN[f.id].box) return {l:'수납장 열기',f:()=>openBox(f,'수납장'),hot:1};
+    const use=furnUse(f);if(use)return use;
+    if(FURN[f.id].box) return {l:(f.id==='fridge'?'냉장고':'수납장')+' 열기',f:()=>openBox(f,FURN[f.id].n),hot:1};
     if(f.id==='wardrobe') return {l:'옷 꾸미기',f:()=>openStyle(),hot:1};
     if(FURN[f.id].planter){const pc=f.crop;
       if(pc&&pc.g>=CROPS[pc.id].d) return {l:'화분에서 거두기',hot:1,f:()=>{const c=CROPS[pc.id];add(pc.id,1);S.stats.harvest++;delete f.crop;sfx('pick');burst(x,y,c.c,6);toast('화분에서 '+eul(c.n)+' 거뒀어요!');refreshBar();}};
@@ -2067,9 +2094,27 @@ function furnPickup(f){
   const isBed=f.id==='bed'||FURN[f.id].sleep,bedLeft=S.house.furn.some(g=>g.id==='bed'||FURN[g.id].sleep);
   toast(eul(FURN[f.id].n)+' 가방에 넣었어요.'+(isBed&&!bedLeft?' 잠을 자려면 침대를 다시 놓아 주세요! (가방에서 들고 바닥을 보고 누르기)':' 가방에서 들고 다른 곳을 보고 누르면 옮겨져요.'));refreshBar();
 }
+/* ---- 가구 쓰기: 앉아 쉬기 · 목욕 · 세수 · 요리 · 연주 ---- */
+const SEATS={chair:'의자',sofa:'소파',beanbag:'빈백',sakchair:'의자',melonbag:'빈백',kotatsu:'코타츠',cushion:'방석',dresser:'의자'};
+function dailyUse(){if(!S.dUse||S.dUse.day!==S.day)S.dUse={day:S.day};return S.dUse;}
+function restAt(mins,gain,msg){
+  if(S.time+mins>24*60){toast('밤이 너무 깊었어요. 이제 침대에서 자요.');return false;}
+  if(S.energy>=MAXE){toast('기운이 가득해요. 지금은 쉴 필요가 없어요.');return false;}
+  S.time+=mins;const before=S.energy;S.energy=Math.min(MAXE,S.energy+gain);$('fade').classList.add('on');
+  const [tx,ty]=ptile();setTimeout(()=>pop(tx,ty-1,'기운 +'+(S.energy-before),'#c8ffb0'),500);toast(msg+' ('+fmtTime(S.time)+')');refreshBar();save();return true;}
+function furnUse(f){
+  const id=f.id,u=dailyUse();
+  if(SEATS[id]){const kot=id==='kotatsu'&&seasonOf(S.day)===3;return {l:'앉아서 쉬기',f:()=>restAt(60,kot?40:25,kot?'코타츠에 쏙 들어가 귤을 까먹었어요. 따뜻해…':SEATS[id]+'에 앉아 한숨 돌렸어요.')};}
+  if(id==='bathtub')return {l:u.bath?'목욕은 하루 한 번':'목욕하기',hot:!u.bath,f:()=>{if(u.bath){toast('오늘은 벌써 목욕했어요. 손가락이 쭈글쭈글해요.');return;}if(restAt(60,60,'거품 목욕을 했어요. 오리도 같이 했어요. 개운해!'))u.bath=1;}};
+  if(id==='sink')return {l:'세수하기',f:()=>{if(u.wash){toast('얼굴이 벌써 반짝반짝해요.');return;}u.wash=1;S.energy=Math.min(MAXE,S.energy+10);sfx('water');toast('찬물로 세수했어요. 정신이 번쩍! 기운 +10');refreshBar();}};
+  if(id==='toilet')return {l:'볼일 보기',f:()=>{if(u.wc){toast('지금은 괜찮아요…');return;}u.wc=1;S.energy=Math.min(MAXE,S.energy+5);toast(['상쾌! 기운 +5','김사장 문자 읽다 보니 다리가 저려요. 기운 +5','휴지가 한 칸 남았어요… 기운 +5'][rnd(3)]);refreshBar();}};
+  if(id==='oven'||id==='counter')return {l:'요리하기',hot:1,f:openCook};
+  if(id==='piano'||id==='gpiano')return {l:'피아노 치기',f:()=>{const N=[523,587,659,698,784,880,988,1047];for(let k=0;k<8;k++){const n=N[[0,2,4,2,4,5,7,7][k]];tone(n,n,.26,'triangle',.09,k*.22);}if(!u.piano){u.piano=1;S.energy=Math.min(MAXE,S.energy+8);toast('딩동댕~ 마음이 편안해졌어요. 기운 +8');refreshBar();}else toast('딩동댕~ ♪');}};
+  return null;
+}
 function furnMenu(f){
   const d=FURN[f.id],isBed=f.id==='bed'||d.sleep,extra=[];
-  if(isBed)extra.push(['💤 잠자기',askSleep]);if(f.id==='wardrobe')extra.push(['👗 옷 꾸미기',()=>openStyle()]);if(f.id==='tv')extra.push(['📺 TV 보기',watchTV]);if(d.box)extra.push(['📦 열기',()=>openBox(f,'수납장')]);
+  if(isBed)extra.push(['💤 잠자기',askSleep]);if(f.id==='wardrobe')extra.push(['👗 옷 꾸미기',()=>openStyle()]);if(f.id==='tv')extra.push(['📺 TV 보기',watchTV]);if(d.box)extra.push(['📦 열기',()=>openBox(f,d.n)]);{const u=furnUse(f);if(u)extra.push([u.l,u.f]);}
   modal(`<h2>${d.n}</h2><div class="row"><img src="${icon('f:'+f.id)}" alt=""><div class="t"><b>어떻게 할까요?</b><span>가방에 넣은 뒤 다시 놓으면 자리를 옮길 수 있어요.</span></div></div>
     <div class="acts" style="flex-wrap:wrap;gap:6px">${extra.map((e,i)=>`<button class="btn plain" id="fx${i}">${e[0]}</button>`).join('')}<button class="btn plain" id="fFlip">↔ 좌우 뒤집기</button><button class="btn plain" id="fBag">🎒 가방에 넣기</button><button class="btn" id="mNo">닫기</button></div>`);
   lastSheet='';
@@ -2948,6 +2993,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:42,d:'12월 1일',t:'가구를 써요',items:['🪑 의자·소파·빈백·방석·코타츠에 앉아 쉬기: 1시간 지나고 기운 +25 (겨울 코타츠 +40)','🛁 목욕(하루 한 번): 1시간 · 기운 +60 · 🚰 세수 +10 · 🚽 +5','🍳 오븐·조리대에서도 요리 · 🧊 냉장고에 물건 보관 · 🎹 피아노 연주','욕실·부엌 세트 추가: 욕조 · 세면대 · 변기 · 조리대 · 오븐 · 이층 침대']},
   {v:40,d:'12월 1일',t:'방 나누기',items:['🧱 칸막이 벽 · 🚪 방문 (목공소 → 가구) — 집 바닥에 놓아서 방을 마음대로 나눠요','벽은 옆에 놓으면 서로 이어지고, 색은 지금 벽지를 따라가요 · 방문은 지나갈 수 있어요','도구를 들고 누르면 다시 가방으로']},
   {v:39,d:'12월 1일',t:'5차 점검 수정',items:['🔧 사진이 8장 꽉 찼을 때 새로 찍으면 벽에 건 액자 사진이 덮어써지던 문제 고침 (안 쓰는 칸만 바꿔요)','사진 액자도 예쁨 점수에 들어가요 · 뒤집어 건 액자의 사진이 거울처럼 뒤집히지 않아요','투자 창 등락 표시 · 펀드 설명 고침']},
   {v:38,d:'12월 1일',t:'옷 4벌 추가',items:['👕 후드티 (뒤에 모자) · 멜빵바지 (뒤에 X자 끈) · 잠옷 (물방울) · 한복 (저고리 + 고름 + 긴 치마)','옷장 → 옷·머리 → 더 많은 옷 · 색은 윗옷/바지/리본 색으로 바꿔요 · 공짜']},
@@ -3316,7 +3362,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201015018';let verShown=false;
+const BUILD='20261201021945';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
