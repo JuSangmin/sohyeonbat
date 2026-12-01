@@ -2768,11 +2768,20 @@ function investNight(){
 }
 function openInvest(){
   S.invest=S.invest||{save:0,fund:0,coin:0};const V=S.invest,ch=S.invChg||{};
-  const total=V.save+V.fund+V.coin;
-  const put=(id,a)=>{a=Math.min(a,S.money);if(a<=0){toast('넣을 돈이 없어요.');return;}S.money-=a;V[id]+=a;if(S.invChg)delete S.invChg[id];sfx('coin');refreshBar();save();openInvest();};
-  const take=(id)=>{const f=INVEST.find(x=>x.id===id).fee,a=V[id],fee=Math.ceil(a*f);if(a<=0)return;S.money+=a-fee;V[id]=0;sfx('coin');toast(won(a-fee)+'을 찾았어요'+(fee?' (수수료 '+won(fee)+')':''));refreshBar();save();openInvest();};
-  sheet({title:'📈 김사장 투자',sub:'맡긴 돈은 밤마다 값이 바뀌어요. 아침 소식에서 결과를 알려 줘요. · 맡긴 돈 합계 <b>'+won(total)+'</b> · 가진 돈 '+won(S.money)+'<br><span style="color:#a0522d">※ 김사장: "원금 보장은… 제 마음만 보장합니다 ^^"</span>',
-    rows:INVEST.map(p=>{const c=ch[p.id];return {t:p.n+' · '+won(V[p.id])+(c!=null&&V[p.id]>0?' <span style="color:'+(c>=0?'#2a9a3a':'#d0402a')+';font-size:13px">'+(c>=0?'▲':'▼')+Math.abs(Math.round(c*1000)/10)+'%</span>':''),s:p.d,
+  // 원금 기록 — 옛 저장은 지금 금액을 원금으로 잡고 여기서부터 센다
+  if(!S.invBase){S.invBase={save:V.save,fund:V.fund,coin:V.coin};S.invBaseDay=(V.save+V.fund+V.coin)>0?S.day:0;}const B=S.invBase;
+  const total=V.save+V.fund+V.coin,base=B.save+B.fund+B.coin,gain=total-base;
+  const pct=(g,b)=>b>0?(g>=0?'+':'')+(Math.round(g/b*1000)/10)+'%':'-';
+  const col=g=>g>0?'#2a9a3a':g<0?'#d0402a':'#8a7a6a';
+  const put=(id,a)=>{a=Math.min(a,S.money);if(a<=0){toast('넣을 돈이 없어요.');return;}S.money-=a;V[id]+=a;B[id]=(B[id]||0)+a;if(S.invChg)delete S.invChg[id];sfx('coin');refreshBar();save();openInvest();};
+  const take=(id)=>{const f=INVEST.find(x=>x.id===id).fee,a=V[id],fee=Math.ceil(a*f);if(a<=0)return;const g=a-fee-(B[id]||0);S.money+=a-fee;V[id]=0;B[id]=0;S.invDone=(S.invDone||0)+g;sfx('coin');toast(won(a-fee)+'을 찾았어요'+(fee?' (수수료 '+won(fee)+')':'')+' · '+(g>=0?'번 돈 +':'잃은 돈 ')+won(Math.abs(g)));refreshBar();save();openInvest();};
+  sheet({title:'📈 김사장 투자',sub:'맡긴 돈은 밤마다 값이 바뀌어요. 아침 소식에서 결과를 알려 줘요. · 가진 돈 '+won(S.money)
+      +'<br><span style="display:inline-block;margin-top:6px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.7);font-size:15px">지금 <b>'+won(total)+'</b> · 넣은 돈 '+won(base)+' · <b style="color:'+col(gain)+'">'+(gain>=0?'+':'−')+won(Math.abs(gain))+' ('+pct(gain,base)+')</b></span>'
+      +(S.invDone?'<br>지금까지 찾은 돈에서 '+(S.invDone>=0?'번 돈 <b style="color:#2a9a3a">+':'잃은 돈 <b style="color:#d0402a">')+won(Math.abs(S.invDone))+'</b>':'')
+      +(S.invBaseDay&&S.invBaseDay>1&&base>0?'<br><span style="font-size:12px;color:#a08a70">수익률은 '+SEASON[seasonOf(S.invBaseDay)]+' '+domOf(S.invBaseDay)+'일부터 계산했어요</span>':'')
+      +'<br><span style="color:#a0522d">※ 김사장: "원금 보장은… 제 마음만 보장합니다 ^^"</span>',
+    rows:INVEST.map(p=>{const c=ch[p.id],g=V[p.id]-(B[p.id]||0);return {t:p.n+' · '+won(V[p.id])+(c!=null&&V[p.id]>0?' <span style="color:'+(c>=0?'#2a9a3a':'#d0402a')+';font-size:13px">어젯밤 '+(c>=0?'▲':'▼')+Math.abs(Math.round(c*1000)/10)+'%</span>':''),
+      s:(V[p.id]>0?'넣은 돈 '+won(B[p.id]||0)+' · <b style="color:'+col(g)+'">'+(g>=0?'+':'−')+won(Math.abs(g))+' ('+pct(g,B[p.id]||0)+')</b><br>':'')+p.d,
       btns:[['+1천',()=>put(p.id,1000),S.money<1,'plain'],['+1만',()=>put(p.id,10000),S.money<1,'plain'],['찾기',()=>take(p.id),V[p.id]<=0]]};})});
 }
 /* ---- 📬 우편함 — 친해지면 마을 사람이 편지와 작은 선물을 보낸다 ({N} = 내 이름) ---- */
@@ -3431,6 +3440,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:58,d:'12월 1일',t:'투자 수익률',items:['📈 김사장 투자에 넣은 돈 · 지금 금액 · 번 돈(잃은 돈) · 전체 수익률 %가 나와요','상품마다 넣은 돈과 수익률, 어젯밤 오르내림도 따로 보여요 · 찾을 때 얼마 벌었는지 알려 주고, 찾은 돈의 수익도 모아서 보여 줘요','예전부터 넣어 둔 돈은 오늘 금액부터 수익률을 계산해요']},
   {v:57,d:'12월 1일',t:'계절 끝 알림',items:['⚠️ 계절이 끝나기 전에 다 못 자라는 씨앗을 심으려 하면 먼저 물어봐요 (실내 화분 텃밭은 계절 상관없어요)','🌱 씨앗 심기 도우미도 다 못 자랄 씨앗은 안 심어요','📅 계절 끝 사흘 전부터 아침 소식으로 "며칠 남았는지 · 꼭 거둘 작물 · 못 자랄 작물"을 알려 줘요','만물상 씨앗 목록에 이번 계절 안에 못 자라는 씨앗은 ⚠️ 표시']},
   {v:56,d:'12월 1일',t:'⛏️ 깊은 광산',items:['광산 깊은 층에 새 광물: 20층 백금 광석(150원) · 25층 루비(260원) · 30층 사파이어(360원) · 35층 에메랄드(480원) · 40층 다이아몬드(750원)','보석이 든 바위는 반짝반짝 빛나요 · 깊을수록 바위가 단단해져요 (20층 4번, 30층 5번)','깊은 층 보물상자에서도 보석이 나와요 · 대장간에서 백금 주괴(1,000원)도 만들어요','업적: 땅속 탐험가(40층) · 반짝반짝(다이아몬드)']},
   {v:55,d:'12월 1일',t:'🏡 친구 농장 놀러 가기',items:['메뉴 → 🏘️ 생활 → 🏡 놀러 가기: 친구가 보내 준 저장 코드를 넣으면 친구 농장과 집을 구경해요 (내 저장은 그대로)','구경하다가 📝 방명록을 남기면 「쪽지 코드」가 나와요. 친구에게 보내면 친구가 같은 칸에 넣어서 받아요','쪽지에 내 가방 물건을 선물로 5개까지 담을 수 있어요 · 받은 쪽지는 📖 받은 쪽지에 모여요']},
@@ -3900,7 +3910,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201072955';let verShown=false;
+const BUILD='20261201073744';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
