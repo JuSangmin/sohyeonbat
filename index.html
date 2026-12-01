@@ -2553,6 +2553,16 @@ function startAutoFish(x,y){
   S.energy-=COST.rod;swing('rod');fish={phase:'auto',auto:1,t:autoFishT(),tx:x,ty:y,n:0,miss:0};
   toast('🎣 자동 낚시를 시작했어요. 손으로 하는 것보다 3배쯤 느려요. 움직이거나 버튼을 누르면 멈춰요.');refreshBar();
 }
+// 화면 꺼짐 막기: 자동 낚시 중에는 화면이 켜져 있게 (Wake Lock · 안 되는 폰은 안내)
+let wakeLk=null,wakeAsk=false,wakeWarned=false;
+function wakeSync(){
+  const want=!!(fish&&fish.auto)&&!document.hidden;
+  if(want&&!wakeLk&&!wakeAsk){
+    if(!('wakeLock' in navigator)){if(!wakeWarned){wakeWarned=true;setTimeout(()=>toast('이 폰은 화면 켜 두기를 못 해요. 설정에서 화면 꺼짐 시간을 길게 해 주세요.'),2600);}return;}
+    wakeAsk=true;navigator.wakeLock.request('screen').then(l=>{wakeAsk=false;if(!(fish&&fish.auto)){l.release().catch(()=>{});return;}wakeLk=l;l.addEventListener('release',()=>{if(wakeLk===l)wakeLk=null;});})
+      .catch(()=>{wakeAsk=false;if(!wakeWarned){wakeWarned=true;toast('화면 켜 두기가 막혔어요. 설정에서 화면 꺼짐 시간을 길게 해 주세요.');}});
+  }else if(!want&&wakeLk&&!document.hidden){const l=wakeLk;wakeLk=null;l.release().catch(()=>{});}
+}
 function stopAutoFish(why){if(!fish||!fish.auto)return;const f=fish;endFish();toast((why||'자동 낚시를 멈췄어요.')+' 잡은 물고기 '+f.n+'마리'+(f.miss?' · 놓친 것 '+f.miss+'마리':''));}
 function autoFishTick(){
   const id=pickFish(),d=FISHES[id].diff;
@@ -3525,6 +3535,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:64,d:'12월 1일',t:'자동 낚시 중 화면 꺼짐 막기',items:['📱 모바일에서 자동 낚시를 돌리면 화면이 꺼져서 멈추던 것을 고쳤어요 — 자동 낚시 중에는 화면이 켜져 있어요','자동 낚시를 멈추면 다시 원래대로 꺼져요 · 아주 옛날 폰은 안 될 수 있어요 (그땐 안내가 나와요)']},
   {v:63,d:'12월 1일',t:'🚲 탈것',items:['만물상에서 탈것을 사요: 🚲 자전거 6,000원 (1.5배) · 🛵 오토바이 30,000원 (2배) · ⚡ 전기차 150,000원 (3배 · 하얀 오픈카)','오른쪽 아래 [타기] 버튼이나 키보드 R로 타고 내려요 · 톡 눌러서 걸어가기도 빨라져요','밖에서만 타요 (집 · 광산에선 저절로 내려요) · 여러 대면 만물상에서 탈 것을 골라요']},
   {v:62,d:'12월 1일',t:'광산 바위가 한눈에',items:['⛏️ 광석마다 바위 모양을 다르게: 철은 붉은 녹 줄무늬, 백금은 짙은 바위에 하얀 덩어리, 금·백금은 은은하게 빛나요','💎 보석(자수정·루비·사파이어·에메랄드·다이아몬드)은 결정이 튀어나와 있고 반짝여요. 다이아몬드는 새까만 바위에 십자 반짝이']},
   {v:61,d:'12월 1일',t:'물고기 팻말',items:['🪧 물이 있는 곳마다 물고기 팻말이 섰어요 (농장 연못 · 마을 강 · 폭포 · 바닷가 · 숲 · 꽃동산 · 산 정상 · 과수원 · 솔내 마을)','누르면 거기서 잡히는 물고기 · 계절 · 지금 잡힐 확률 · 값 · 낚기 난이도 · 크기 · 내 기록이 나와요']},
@@ -4003,7 +4014,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201085256';let verShown=false;
+const BUILD='20261201100358';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -4077,6 +4088,7 @@ function hud(){
   else if(fish){lab=fish.phase==='wait'?'기다리는 중…':fish.phase==='bite'?'당기기!':'지금!';state=fish.phase==='wait'?'idle':'hot';}
   else{const ap=busy()?null:actPlan(),p=ap&&ap.p;lab=p?p.l:IT[S.sel].n;state=p?(p.hot||p.a?'hot':''):'idle';}
   {const rb=$('rideBtn'),own=S.rides&&RIDE_ORDER.some(k=>S.rides[k]);rb.hidden=!(own&&M.out&&!fish&&!busy());if(!rb.hidden){const on=ridingNow();rb.classList.toggle('on',on);setText('rideL',on?'내리기':RIDES[rideBest()].n.split(' ')[0]+' 타기');}}
+  wakeSync();
   {const af=$('afBtn'),on=!!(fish&&fish.auto),can=!fish&&!busy()&&S.sel==='t:rod'&&(()=>{const ap=actPlan();return ap&&ap.p.l==='낚시하기';})();
     af.hidden=!(on||can);af.classList.toggle('on',on);setText('afL',on?'⏹ 자동 낚시 그만':'🎣 자동 낚시');}
   setText('aLabel',lab);const ab=$('abtn');ab.classList.toggle('idle',state==='idle');ab.classList.toggle('hot',state==='hot');
