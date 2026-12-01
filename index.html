@@ -977,10 +977,10 @@ function drawIcon(c,k){
   else if(k==='b:zone'){RR(c,7.2,7,1.6,8,.6,'#8a5a32');RR(c,2,2.5,12,6.5,2,'#f8dc8a',true);leaf(c,8,7.4,4,0,'#6cbf4a');}
 }
 function icon(k){
-  if(!iconUrl[k]){const cv=document.createElement('canvas');cv.width=cv.height=72;const c=cv.getContext('2d');c.scale(4.5,4.5);c.lineJoin='round';c.lineCap='round';try{drawIcon(c,k);}catch(e){}iconUrl[k]=cv.toDataURL();}
+  if(!iconUrl[k]){const cv=document.createElement('canvas');cv.width=cv.height=72;const c=cv.getContext('2d');c.scale(4.5,4.5);c.lineJoin='round';c.lineCap='round';try{drawIcon(c,k);}catch(e){}iconUrl[k]=cv.toDataURL();cv.width=0;cv.height=0;}
   return iconUrl[k];
 }
-function portrait(fn){const cv=document.createElement('canvas');cv.width=80;cv.height=104;const c=cv.getContext('2d');c.scale(4,4);c.lineJoin='round';c.lineCap='round';fn(c);return cv.toDataURL();}
+function portrait(fn){const cv=document.createElement('canvas');cv.width=80;cv.height=104;const c=cv.getContext('2d');c.scale(4,4);c.lineJoin='round';c.lineCap='round';fn(c);const u=cv.toDataURL();cv.width=0;cv.height=0;return u;}
 
 /* =================== 인물 (둥근 꼬마 캐릭터) =================== */
 function eye(c,x,y,big){const rx=big?1.2:1.05,ry=big?1.6:1.45;E(c,x,y,rx,ry,'#2e1e1e');C(c,x+.38,y-.6,big?.5:.45,'#fff');C(c,x-.32,y+.55,.22,'#fff');}
@@ -1263,15 +1263,21 @@ let cam={x:0,y:0}, nowMs=0;
 function blade(c,x,y,col){c.beginPath();c.moveTo(x,y+2.4);c.quadraticCurveTo(x-.5,y+.8,x-1.3,y);c.moveTo(x,y+2.4);c.quadraticCurveTo(x+.2,y+.4,x+.6,y-.8);c.moveTo(x,y+2.4);c.quadraticCurveTo(x+.8,y+1.2,x+1.8,y+.5);st(c,col,.6);}
 function flower(c,x,y,col){for(let k=0;k<5;k++){const a=k/5*TAU;C(c,x+Math.cos(a)*1.05,y+Math.sin(a)*1.05,.85,col);}C(c,x,y,.6,'#ffe08a');}
 /* ---- 그림 조각 캐시 (렉 줄이기): 똑같이 생긴 칸·작물은 한 번 그려 두고 이미지로 찍는다 ---- */
-const SPR={};let sprAt=0,sprN=0;
+// 그림 캐시 — 폰(특히 아이폰)은 캔버스 메모리 한도가 있어서 넘으면 새 캔버스가 안 만들어진다.
+// 전체 픽셀 예산(약 1,000만 px ≈ 40MB)을 넘으면 다 비우고, 비울 때 width=0 으로 메모리를 바로 돌려준다.
+const SPR={};let sprAt=0,sprN=0,sprPx=0;const SPR_BUDGET=10e6;
+function sprFree(){for(const k in SPR){try{SPR[k].width=0;SPR[k].height=0;}catch(e){}delete SPR[k];}sprN=0;sprPx=0;}
 function spr(key,w,h,ox,oy,fn){
-  if(sprAt!==scale){for(const k in SPR)delete SPR[k];sprAt=scale;sprN=0;}
+  if(sprAt!==scale){sprFree();sprAt=scale;}
   let e=SPR[key];
-  if(!e){if(sprN>600){for(const k in SPR)delete SPR[k];sprN=0;}
-    const k=Math.min(scale,10),cv=document.createElement('canvas');cv.width=Math.ceil(w*k);cv.height=Math.ceil(h*k);
-    const c=cv.getContext('2d');c.setTransform(k,0,0,k,ox*k,oy*k);c.lineJoin='round';c.lineCap='round';fn(c);e=SPR[key]=cv;sprN++;}
+  if(!e){const k=Math.min(scale,8),W=Math.ceil(w*k),H=Math.ceil(h*k);
+    if(sprN>400||sprPx+W*H>SPR_BUDGET)sprFree();
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const c=cv.getContext('2d');if(!c){sprFree();return null;}
+    c.setTransform(k,0,0,k,ox*k,oy*k);c.lineJoin='round';c.lineCap='round';try{fn(c);}catch(er){cv.width=0;return null;}e=SPR[key]=cv;sprN++;sprPx+=W*H;}
   return e;
 }
+function dImg(c,e,x,y,w,h){if(e)c.drawImage(e,x,y,w,h);}
 const sprOn=c=>c===ctx&&typeof document!=='undefined';
 function drawSoil(c,X,Y,wet){RR(c,X+.6,Y+.8,14.8,14.8,3.6,wet?'#4e301a':'#7c4e2e');RR(c,X+.6,Y+.4,14.8,14.6,3.6,wet?'#6e4a2e':'#a8714a');
     for(let r=4;r<15;r+=4){c.beginPath();c.moveTo(X+2.6,Y+r);c.quadraticCurveTo(X+8,Y+r+1.1,X+13.4,Y+r);st(c,wet?'#563a22':'#8a5a36',.9);}
@@ -1292,7 +1298,7 @@ function drawGrassTile(c,X,Y,g,se,h){
 function drawGround(c,x,y,se){
   const i=I(x,y),g=M.g[i],h=hash(x,y)^(M.id.length*977),X=x*T,Y=y*T;
   if(g===0&&M.id==='orchard'&&y%2)R(c,'rgba(255,255,240,.10)',X,Y,16,16);
-  if((g===13||g===0)&&sprOn(c)){const v=(h>>>0)%24;c.drawImage(spr('gt'+g+se+'_'+v,16,16,0,0,cc=>drawGrassTile(cc,0,0,g,se,hash(v*31+7,v*17+3+g))),X,Y,16,16);return;}
+  if((g===13||g===0)&&sprOn(c)){const v=(h>>>0)%24;dImg(c,spr('gt'+g+se+'_'+v,16,16,0,0,cc=>drawGrassTile(cc,0,0,g,se,hash(v*31+7,v*17+3+g))),X,Y,16,16);return;}
   if(g===13||g===0){drawGrassTile(c,X,Y,g,se,h);return;}
   if(g===13){// 꽃밭 — 계절마다 꽃 색이 바뀐다
     const gc=GR[se][1];blade(c,X+2+(h>>3)%11,Y+4+(h>>7)%9,gc);
@@ -1322,7 +1328,7 @@ function drawGround(c,x,y,se){
     if(g===0&&se===2&&h%9===0)E(c,X+4+(h>>6)%8,Y+5+(h>>10)%8,1.4,.8,['#e88a38','#d0602a','#f2b040'][h%3],false,h%3);
     if(g===10)[[4.5,4.5,3.6,3],[11.5,4,3.4,3.1],[4,11.5,3.3,3.2],[11.5,11.5,3.6,3]].forEach(([a,b2,rx,ry])=>{E(c,X+a,Y+b2+.6,rx,ry,'#8f8a82');E(c,X+a,Y+b2,rx,ry,'#cfcac0');E(c,X+a-1,Y+b2-1,rx*.4,ry*.3,'#e8e4dc');});
     if(g===12){const dot=h%4===0&&se<3,dz=(cc,X,Y)=>{const F=FO[se];blob(cc,[[X+4,Y+9,5.6],[X+11.5,Y+8,6],[X+8,Y+13,5]],F[0],dk(F[0],-.35));C(cc,X+3,Y+6.5,1.8,F[1]);C(cc,X+10.5,Y+5,2,F[1]);if(dot)C(cc,X+12,Y+11,1,se===2?'#f8aa50':'#ffd84a');};
-      if(sprOn(c))c.drawImage(spr('zone'+se+(dot?1:0),24,24,4,2,cc=>dz(cc,0,0)),X-4,Y-2,24,24);else dz(c,X,Y);}
+      if(sprOn(c))dImg(c,spr('zone'+se+(dot?1:0),24,24,4,2,cc=>dz(cc,0,0)),X-4,Y-2,24,24);else dz(c,X,Y);}
   }else if(g===1){
     R(c,se===3?'#e2dccf':'#e2c48e',X-.3,Y-.3,16.6,16.6);
     E(c,X+3+(h>>4)%10,Y+3+(h>>8)%10,1.4,1,se===3?'#c8c0b0':'#ccaa74');E(c,X+3+(h>>12)%10,Y+3+(h>>16)%10,1,.8,se===3?'#c8c0b0':'#ccaa74');
@@ -1342,10 +1348,10 @@ function drawGround(c,x,y,se){
     if(inMap(x,y-1)&&M.g[I(x,y-1)]===14){const ph=nowMs/200;for(let k=0;k<4;k++)E(c,X+2+k*4,Y+2+Math.sin(ph+k*1.7)*1.2,2.6,1.6,'rgba(255,255,255,.85)');}
   }else if(g===3){
     const wet=M.wet[i]?1:0;
-    if(sprOn(c))c.drawImage(spr('soil'+wet,18,18,1,1,cc=>drawSoil(cc,0,0,wet)),X-1,Y-1,18,18);else drawSoil(c,X,Y,wet);
+    if(sprOn(c))dImg(c,spr('soil'+wet,18,18,1,1,cc=>drawSoil(cc,0,0,wet)),X-1,Y-1,18,18);else drawSoil(c,X,Y,wet);
   }else if(g===4){
     const o=(h%3)-1,f2=se===0&&h%5===0;
-    if(sprOn(c))c.drawImage(spr('hedge'+o+se+(f2?1:0),30,26,7,2,cc=>drawHedge(cc,0,0,se,o,f2)),X-7,Y-2,30,26);else drawHedge(c,X,Y,se,o,f2);
+    if(sprOn(c))dImg(c,spr('hedge'+o+se+(f2?1:0),30,26,7,2,cc=>drawHedge(cc,0,0,se,o,f2)),X-7,Y-2,30,26);else drawHedge(c,X,Y,se,o,f2);
   }else if(g===5){
     const F=FLOORS[S.house.floor];R(c,F.a,X-.3,Y-.3,16.6,16.6);
     if(F.k==='plank'){LN(c,X,Y+8,X+16,Y+8,F.b,.6);LN(c,X,Y+16,X+16,Y+16,F.b,.6);LN(c,X+((x*5)%3)*5+2,Y,X+((x*5)%3)*5+2,Y+8,F.b,.5);LN(c,X+((x*7+3)%3)*5+4,Y+8,X+((x*7+3)%3)*5+4,Y+16,F.b,.5);}
@@ -1444,7 +1450,7 @@ function drawTree(c,key,X,Y,se,hp){
 }
 function drawCrop(c,cr,X,Y){
   if(sprOn(c)){const p=CROPS[cr.id];if(p){const st2=cr.dead?'d':cr.g===0?0:cr.g/p.d<.5?1:cr.g<p.d?2:3;
-    c.drawImage(spr('crop'+cr.id+st2,30,40,7,20,cc=>drawCropRaw(cc,cr.dead?cr:{id:cr.id,g:st2===0?0:st2===1?Math.max(1,Math.floor(p.d*.25)):st2===2?p.d-1:p.d},0,0,true)),X-7,Y-20,30,40);
+    dImg(c,spr('crop'+cr.id+st2,30,40,7,20,cc=>drawCropRaw(cc,cr.dead?cr:{id:cr.id,g:st2===0?0:st2===1?Math.max(1,Math.floor(p.d*.25)):st2===2?p.d-1:p.d},0,0,true)),X-7,Y-20,30,40);
     if(st2===3&&Math.floor(nowMs/350+X)%9===0){const cx=X+8;c.save();c.translate(cx+5,Y+1);c.rotate(nowMs/300);PG(c,[0,-1.6,.4,-.4,1.6,0,.4,.4,0,1.6,-.4,.4,-1.6,0,-.4,-.4],'#fffad0');c.restore();}
     return;}}
   drawCropRaw(c,cr,X,Y);
@@ -1473,7 +1479,7 @@ function drawPlace(c,X,Y,id,pos){
   const pk=id.startsWith('p:sprk')?'p:sprk*':id;
   if(sprOn(c)&&!PLACE_LIVE.has(pk)&&!(pk==='p:sprk*'&&S&&S.time<480&&M&&M.out)){
     const key='pl'+id+(PLACE_TIME.has(pk)?(S.time>=1080?'n':S.time<480?'m':'d'):'')+(PLACE_SE.has(pk)?seasonOf(S.day):'');
-    c.drawImage(spr(key,64,72,24,48,cc=>drawPlaceRaw(cc,0,0,id,null)),X-24,Y-48,64,72);return;}
+    dImg(c,spr(key,64,72,24,48,cc=>drawPlaceRaw(cc,0,0,id,null)),X-24,Y-48,64,72);return;}
   drawPlaceRaw(c,X,Y,id,pos);
 }
 function drawPlaceRaw(c,X,Y,id,pos){
@@ -2905,7 +2911,7 @@ function photoImg(n,day){
   const r=rng(day*31+n.id.length*7);for(let k=0;k<14;k++){const fx=2+r()*56,fy=30+r()*14;C(c,fx,fy,.7,['#ff86b0','#ffd23a','#ffffff','#b890ff'][k%4]);}
   drawChar(c,myChar(),22,39,'down',null,false);drawChar(c,n.look,38,39,'down',null,false);
   heart(c,30,13,2.6,'#ff6a8a');c.globalAlpha=.9;txt(c,SEASON[se]+' '+domOf(day)+'일',30,43.4,2.6,'#ffffff');c.globalAlpha=1;
-  return cv.toDataURL();}
+  const u=cv.toDataURL();cv.width=0;cv.height=0;return u;}
 function takePhoto(n){S.album=S.album||{};const first=!S.album[n.id];S.album[n.id]=S.day;sfx('pick');
   playEnd(n,'<h2>📸 찰칵!</h2><img src="'+photoImg(n,S.day)+'" style="width:100%;border-radius:12px;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2)" alt=""><div class="say">'+['브이! ✌️ 잘 나왔어?','나 눈 감은 거 아니지?','이 사진 나도 하나 줘!'][rnd(3)]+'</div><p class="sub">'+(first?'📒 앨범에 새 사진이 들어갔어요!':'📒 앨범 사진을 새로 바꿨어요.')+' ('+Object.keys(S.album).length+'/'+NPCS.length+')</p>'+playGain(n,20,'같이 사진을 찍었어요.'));}
 function openAlbum(){const A=S.album||{},L=NPCS.filter(n=>A[n.id]);
@@ -3669,6 +3675,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:68,d:'12월 1일',t:'집에서 캐릭터·가구가 안 보이던 것 고침',items:['🏠 꾸민 게 많은 농장에서 집에 들어가면 캐릭터나 가구가 안 보이던 것을 고쳤어요','폰 그림 메모리를 덜 쓰게 줄였어요 (넘칠 것 같으면 알아서 비워요) · 그림 하나가 잘못돼도 나머지는 다 보여요']},
   {v:67,d:'12월 1일',t:'보석 나오는 층 바꿈',items:['💎 다이아몬드는 65층부터, 💗 핑크 다이아몬드는 85층부터 나와요 (광산은 100층까지)']},
   {v:66,d:'12월 1일',t:'마을 사람 새 얼굴 · 같이 놀기 · 광산 100층',items:['👵 마을 사람들 생김새가 다 달라졌어요: 봉순 할머니는 안경에 앞치마, 은비는 땋은 머리 주근깨 멜빵바지, 돌쇠는 덩치 큰 수염 목수, 바다 할아버지는 하얀 수염, 다온이는 작은 꼬마에 삐죽 머리 반창고, 하람이는 포니테일 광부, 서아는 양갈래 교복','🎈 말을 걸면 [같이 놀기]: ✊ 가위바위보 (이기면 선물) · 💭 취향 맞히기 · 🚶 2시간 같이 산책 (따라와요!) · 📸 같이 사진 찍기 (📒 앨범) · 🤗 안아 주기 (하트 6개)','같이 놀면 하루 한 번 호감이 올라요 · 업적 「추억 수집가」「마을 친구」','⛏️ 광산이 100층까지! 깊이 갈수록 보석이 더 자주 나와요 (60층·80층부터 바위가 더 단단)','💗 85층부터 핑크 다이아몬드 (1,600원) · 보석 공방에서 💗 핑크 다이아 목걸이 · 업적 「광산의 끝」「핑크빛 행운」']},
   {v:65,d:'12월 1일',t:'💍 솔내 보석 공방',items:['솔내 마을 위쪽에 보라 지붕 보석 공방이 열렸어요 (오전 8시~오후 8시)','광산 보석 + 주괴로 장신구를 만들어요: 자수정·루비·다이아 반지, 사파이어·에메랄드·다이아 목걸이','반지 하나 · 목걸이 하나를 끼면 힘이 생겨요 — 기운 아끼기 · 나무·바위 세게 · 낚시 잘 · 출하 값 올리기 (낄 때 몸에서 반짝여요)','💎 금 도구를 다이아 도구로 한 단계 더! (40,000원 + 다이아몬드 2 + 백금 주괴 2)','장신구는 팔아도 비싸요 · 한꺼번에 출하할 때는 안 들어가요 · 업적 「멋쟁이」「다이아 장인」']},
@@ -4151,7 +4158,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201110126';let verShown=false;
+const BUILD='20261201115119';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -4456,6 +4463,7 @@ function drawPlayerAt(c){
     if(fish.phase==='bite'){RR(c,S.px-3,S.py-33,6,9,3,'#ffffff','#b8925e');txt(c,'!',S.px,S.py-28.4,7,'#ef5a4a');}
   }
 }
+let drawErrAt=0;function drawErr(er){if(nowMs-drawErrAt<20000)return;drawErrAt=nowMs;console.error(er);try{sprFree();}catch(e){}}
 function render(){
   const c=ctx;
   c.setTransform(1,0,0,1,0,0);
@@ -4499,7 +4507,7 @@ function render(){
     else{E(c,sx,sy-1+b,1.8,2.4,'#b07a44',true);LN(c,sx,sy-3.4+b,sx+1.2,sy-5.6+b,'#7cc35a',.9);}
     c.globalAlpha=1;}}
   if(tapFx&&nowMs-tapFx.t<420){const k=(nowMs-tapFx.t)/420;c.globalAlpha=1-k;c.beginPath();c.arc(tapFx.x,tapFx.y,3+k*7,0,TAU);st(c,'#ffffff',.9);c.globalAlpha=1;}
-  L.forEach(d=>d[1]());
+  for(const d of L){try{d[1]();}catch(er){drawErr(er);try{c.restore();}catch(e2){}c.globalAlpha=1;c.globalCompositeOperation='source-over';}}
   if(showNpc)NPCS.forEach(n=>{const s=NST[n.id],near=Math.hypot(S.px-s.x,S.py-s.y)<56,bob=Math.sin(nowMs/300)*.6;
     if(S.rel[n.id].mad){const sh=s.flee>0?Math.sin(nowMs/40)*1.2:0,mx=s.x+6+sh,my=s.y-31+bob;
       for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;LN(c,mx+Math.cos(a)*1.2,my+Math.sin(a)*1.2,mx+Math.cos(a)*3.4,my+Math.sin(a)*3.4,'#e8402a',1.3);}
