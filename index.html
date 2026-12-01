@@ -852,7 +852,8 @@ function human(c,L,side,back,walk,sw){
   const sleeve=o==='sailor'?'#ffffff':o==='blazer'?'#34406e':top;
   if(side){E(c,.4+sw*1.4,-8.6,1.5,2.7,sleeve,true,sw*.3);C(c,.6+sw*1.8,-6.2,1.1,SK,true);}
   else{const a=walk?sw*.6:0;E(c,-5.2,-8.8+a,1.5,2.6,sleeve,true,.25);E(c,5.2,-8.8-a,1.5,2.6,sleeve,true,-.25);C(c,-5.6,-6.6+a,1.1,SK,true);C(c,5.6,-6.6-a,1.1,SK,true);}
-  // 머리
+  // 머리 (큰 리본은 앞·옆에서 머리 뒤에 있다 — 고리가 귀처럼 보인다)
+  if(L.hat==='skybow'&&!back&&!side)skyBow(c,false,false);
   C(c,0,-15.4,6.5,SK,true);
   if(back){C(c,0,-15.6,6.8,H,true);if(L.long)RR(c,-6.6,-15.6,13.2,10.4,4.4,H,true);}
   else{
@@ -873,21 +874,25 @@ function human(c,L,side,back,walk,sw){
   else if(hat==='band'){c.beginPath();c.arc(0,-15.4,7,Math.PI*1.12,Math.PI*1.88);st(c,L.accent||'#fbf4e6',1.5);}
   else if(hat==='fisher'){E(c,0,-19,8.4,2,'#9aaa78',true);c.beginPath();c.arc(0,-19.4,5.4,Math.PI,0);c.closePath();fl(c,'#9aaa78');out(c,'#9aaa78',true);}
   else if(hat==='helmet'){c.beginPath();c.arc(0,-17.4,7.1,Math.PI,0);c.closePath();fl(c,'#f8c838');out(c,'#f8c838',true);E(c,0,-17.4,7.8,1.3,'#e0a820',true);if(!back)C(c,side?3:0,-21.6,1.5,'#fffad0',true);}
-  else if(hat==='skybow')skyBow(c,side,back);
+  else if(hat==='skybow'&&(back||side))skyBow(c,side,back);
   else if(hat==='ribbon'){const bx=side?-3.6:4.4,by=-20.4;PG(c,[bx,by,bx-3.2,by-2.4,bx-3.2,by+2],L.accent||'#e0404e',true);PG(c,[bx,by,bx+3.2,by-2.4,bx+3.2,by+2],L.accent||'#e0404e',true);C(c,bx,by,1,L.accent||'#e0404e',true);}
 }
-// 빨간 큰 리본 — 앞: 머리 위 큰 나비 리본 / 뒤: 뒤통수 리본 + 허리까지 내려오는 긴 꼬리 / 옆: 뒤쪽으로 꼬리
+// 빨간 큰 리본 — 앞·뒤·옆 모두 머리 위 큰 나비 리본 (뒤에서는 머리카락이 그대로 보인다)
+// 빨간 큰 리본 — 뒤: 뒤통수 위 나비 리본 + 허리까지 긴 꼬리 / 앞·옆: 머리 뒤에 숨어 고리 끝만 귀처럼 위로 삐죽
 function skyBow(c,side,back){
-  const B='#f04a58',D='#b8283a',x0=side?-3.4:0,y0=back?-18.6:-21.2,sc=side?.72:1;
-  const tail=(x1,y1,cx,cy,x2,y2)=>{c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(cx,cy,x2,y2);st(c,D,2.6);c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(cx,cy,x2,y2);st(c,B,1.7);
-    PG(c,[x2-1.3,y2,x2+1.3,y2,x2,y2-1.1],D);};
-  if(back){tail(-.6,y0+.6,-4.8,-10,-3.6,-1.6);tail(.6,y0+.6,4.8,-10,3.8,-2.2);}
-  else if(side){tail(x0-.4,y0+.6,-8.4,-12,-6.8,-3.4);tail(x0,y0+.6,-6.6,-12,-4.8,-4);}
-  const loop=d=>{c.beginPath();c.moveTo(x0,y0);c.bezierCurveTo(x0+d*3*sc,y0-5.2*sc,x0+d*7.6*sc,y0-3.6*sc,x0+d*6.8*sc,y0);c.bezierCurveTo(x0+d*7.6*sc,y0+3.4*sc,x0+d*3*sc,y0+3.8*sc,x0,y0);c.closePath();fl(c,B);out(c,B,true);
-    c.beginPath();c.moveTo(x0+d*1.4*sc,y0-.4);c.quadraticCurveTo(x0+d*4*sc,y0-2.6*sc,x0+d*5.4*sc,y0-.6);st(c,D,.5);};
-  if(side)loop(-1),loop(1);else{loop(-1);loop(1);}
-  if(!back&&!side){tail(-.4,y0+.8,-1.6,y0+2.6,-2.4,y0+4.2);tail(.4,y0+.8,1.6,y0+2.6,2.4,y0+4.2);}
-  E(c,x0,y0,1.5*sc,1.7*sc,B,true);E(c,x0-.4,y0-.5,.5,.4,'rgba(255,255,255,.7)');
+  const B='#f04a58',D='#b8283a';
+  const loop=(x,y,d,rot,sc)=>{c.save();c.translate(x,y);c.rotate(rot);c.scale(sc,sc);
+    c.beginPath();c.moveTo(0,0);c.bezierCurveTo(d*3,-5.2,d*7.6,-3.6,d*6.8,0);c.bezierCurveTo(d*7.6,3.4,d*3,3.8,0,0);c.closePath();fl(c,B);out(c,B,true);
+    c.beginPath();c.moveTo(d*1.4,-.4);c.quadraticCurveTo(d*4,-2.6,d*5.4,-.6);st(c,D,.5);c.restore();};
+  if(back){const y0=-21.2;
+    const tail=(x1,cx,cy,x2,y2)=>{c.lineCap='round';c.beginPath();c.moveTo(x1,y0+.6);c.quadraticCurveTo(cx,cy,x2,y2);st(c,D,2.6);c.beginPath();c.moveTo(x1,y0+.6);c.quadraticCurveTo(cx,cy,x2,y2);st(c,B,1.7);PG(c,[x2-1.3,y2,x2+1.3,y2,x2,y2-1.1],D);};
+    tail(-.6,-4.8,-10,-3.6,-1.6);tail(.6,4.8,-10,3.8,-2.2);
+    loop(0,y0,-1,0,1);loop(0,y0,1,0,1);E(c,0,y0,1.5,1.7,B,true);E(c,-.4,y0-.5,.5,.4,'rgba(255,255,255,.7)');return;}
+  if(side){const x0=-5.4,y0=-19.2;
+    const tl=(cx,cy,x2,y2)=>{c.lineCap='round';c.beginPath();c.moveTo(x0,y0+.6);c.quadraticCurveTo(cx,cy,x2,y2);st(c,D,2.6);c.beginPath();c.moveTo(x0,y0+.6);c.quadraticCurveTo(cx,cy,x2,y2);st(c,B,1.7);PG(c,[x2-1.3,y2,x2+1.3,y2,x2,y2-1.1],D);};
+    tl(-8,-13,-10.6,-5.4);tl(-6.6,-12,-7.6,-3.6);
+    loop(x0,y0,-1,.85,1.05);loop(x0,y0,1,-1.25,.95);E(c,x0,y0,1.3,1.6,B,true);E(c,x0-.3,y0-.5,.45,.35,'rgba(255,255,255,.7)');return;}
+  loop(-1.2,-19.4,-1,.95,1.2);loop(1.2,-19.4,1,-.95,1.2);
 }
 function critter(c,ch,side,back,walk,sw){
   if(ch.acc&&!ch.accCol)ch=Object.assign({},ch,{accCol:'#ef5a6a'});
@@ -2505,20 +2510,28 @@ const OUTFITS=[['','평상복'],['sailor','세일러 교복'],['blazer','블레�
 const PAL=['#f06a5a','#ff9ab8','#ffd23a','#7ac860','#5a9ad8','#9a78d8','#ffffff','#3a3a46','#c8925a'];
 const HAIRS=['#2a1e1a','#4a2c26','#7a4424','#c8823a','#f2d06a','#e8e4dc','#d86a8a','#7a9ad8','#9a6ac8'];
 const ACCS=[['','장식 없음',0],['bow','리본',0],['scarf','목도리',600],['bell','방울',600]];
+let styleTry=null; // 사기 전에 입어 보는 것 — 저장하지 않는다
 function openStyle(tab){
-  S.style=S.style||{};S.hatOwn=S.hatOwn||{};const base=CHARS.find(c=>c.id===S.char)||CHARS[0],me=myChar(),st=S.style,human=base.t==='h';
+  if(!tab)styleTry=null;
+  S.style=S.style||{};S.hatOwn=S.hatOwn||{};const base=CHARS.find(c=>c.id===S.char)||CHARS[0],me0=myChar(),st=S.style,human=base.t==='h';
+  const me=styleTry?Object.assign({},me0,styleTry):me0;
+  const tryOn=(k,v)=>{styleTry={[k]:v};openStyle(tab);};
   tab=tab||(human?'hat':'acc');
-  const set=(k,v)=>{if(v===undefined)delete st[k];else st[k]=v;save();openStyle(tab);};
+  const set=(k,v)=>{styleTry=null;if(v===undefined)delete st[k];else st[k]=v;save();openStyle(tab);};
   const sw=(col,on)=>'<span style="display:inline-block;width:22px;height:22px;border-radius:7px;background:'+col+';border:'+(on?'3px solid #e0503a':'1.5px solid rgba(0,0,0,.25)')+';vertical-align:middle"></span>';
   const palRow=(key,list,label)=>({t:label,s:list.map((c,i)=>'<button class="tx" data-sw="'+key+'|'+c+'" style="background:none;border:0;padding:2px;cursor:pointer">'+sw(c,me[key]===c)+'</button>').join('')});
   let rows=[],tabs;
   if(human){tabs=[['hat','모자'],['look','옷·머리']];
-    if(tab==='hat')rows=HATS.map(([id,n,p])=>{const have=!p||S.hatOwn[id]||base.hat===id,on=(me.hat||'none')===id;return {t:n+(on?' · 쓰는 중':''),s:have?'가지고 있어요':won(p),btns:[[on?'쓰는 중':have?'쓰기':'사서 쓰기',()=>{if(!have){if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn[id]=1;refreshBar();}set('hat',id);},on||(!have&&S.money<p)]]};});
+    if(tab==='hat')rows=HATS.map(([id,n,p])=>{const have=!p||S.hatOwn[id]||base.hat===id,on=(me0.hat||'none')===id,trying=!!styleTry&&styleTry.hat===id;
+      const buy=()=>{if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn[id]=1;refreshBar();set('hat',id);};
+      return {t:n+(on?' · 쓰는 중':trying?' · 입어 보는 중':''),s:have?'가지고 있어요':won(p),btns:have?[[on?'쓰는 중':'쓰기',()=>set('hat',id),on]]:[[trying?'보는 중':'입어 보기',()=>tryOn('hat',id),trying,'plain'],['사기',buy,S.money<p]]};});
     else rows=[{t:'옷',s:'',btns:OUTFITS.map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},palRow('shirt',PAL,'윗옷 색 (평상복)'),palRow('pants',PAL,'바지 색 (평상복)'),palRow('accent',PAL,'리본·넥타이 색'),palRow('hair',HAIRS,'머리 색'),
-      {t:'머리 길이',s:'',btns:[['짧게',()=>set('long',false),!me.long,'plain'],['길게',()=>set('long',true),!!me.long,'plain']]},{t:'처음 모습으로',s:'고른 캐릭터 원래 모습으로 돌아가요',btns:[['되돌리기',()=>{S.style={};save();openStyle(tab);},false,'plain']]}];
+      {t:'머리 길이',s:'',btns:[['짧게',()=>set('long',false),!me.long,'plain'],['길게',()=>set('long',true),!!me.long,'plain']]},{t:'처음 모습으로',s:'고른 캐릭터 원래 모습으로 돌아가요',btns:[['되돌리기',()=>{styleTry=null;S.style={};save();openStyle(tab);},false,'plain']]}];
   }else{tabs=[['acc','장식']];
-    rows=ACCS.map(([id,n,p])=>{const have=!p||S.hatOwn['a_'+id]||base.acc===id,on=(me.acc||'')===id;return {t:n+(on?' · 하는 중':''),s:have?'가지고 있어요':won(p),btns:[[on?'하는 중':have?'하기':'사서 하기',()=>{if(!have){if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn['a_'+id]=1;refreshBar();}set('acc',id);},on||(!have&&S.money<p)]]};}).concat([palRow('accCol',PAL,'장식 색'),{t:'처음 모습으로',s:'',btns:[['되돌리기',()=>{S.style={};save();openStyle(tab);},false,'plain']]}]);}
-  sheet({title:'👗 옷 꾸미기',sub:'<img src="'+portrait(c=>drawChar(c,me,10,25,'down',null,true))+'" alt="앞" style="width:64px;height:64px;vertical-align:middle"><img src="'+portrait(c=>drawChar(c,me,10,25,'up',null,true))+'" alt="뒤" style="width:64px;height:64px;vertical-align:middle;margin-right:6px">앞·뒤 모습 · 바꾸면 바로 입어요. 모자는 한 번 사면 계속 써요. · 가진 돈 '+won(S.money),tabs,tab,onTab:openStyle,rows});
+    rows=ACCS.map(([id,n,p])=>{const have=!p||S.hatOwn['a_'+id]||base.acc===id,on=(me0.acc||'')===id,trying=!!styleTry&&styleTry.acc===id;
+      const buy=()=>{if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn['a_'+id]=1;refreshBar();set('acc',id);};
+      return {t:n+(on?' · 하는 중':trying?' · 해 보는 중':''),s:have?'가지고 있어요':won(p),btns:have?[[on?'하는 중':'하기',()=>set('acc',id),on]]:[[trying?'보는 중':'해 보기',()=>tryOn('acc',id),trying,'plain'],['사기',buy,S.money<p]]};}).concat([palRow('accCol',PAL,'장식 색'),{t:'처음 모습으로',s:'',btns:[['되돌리기',()=>{styleTry=null;S.style={};save();openStyle(tab);},false,'plain']]}]);}
+  sheet({title:'👗 옷 꾸미기',sub:'<img src="'+portrait(c=>drawChar(c,me,10,25,'down',null,true))+'" alt="앞" style="width:64px;height:64px;vertical-align:middle"><img src="'+portrait(c=>drawChar(c,me,10,25,'up',null,true))+'" alt="뒤" style="width:64px;height:64px;vertical-align:middle;margin-right:6px">앞·뒤 모습'+(styleTry?' · <b>입어 보는 중</b> (사야 계속 써요)':'')+' · 안 가진 건 먼저 입어 보고 살 수 있어요. · 가진 돈 '+won(S.money),tabs,tab,onTab:openStyle,rows});
   $('modal').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.sw.split('|');set(k,v);});
 }
 /* ---- 업적 · 칭호 ---- */
@@ -2559,7 +2572,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
-  {v:25,d:'12월 1일',t:'빨간 큰 리본',items:['🎀 새 모자 「빨간 큰 리본」 (1,500원, 원목 옷장) — 앞에선 머리 위 큰 리본, 뒤에선 허리까지 내려오는 긴 리본 꼬리','👗 옷장 미리보기에 앞모습 · 뒷모습이 같이 나와요']},
+  {v:25,d:'12월 1일',t:'빨간 큰 리본 · 입어 보기',items:['🎀 새 모자 「빨간 큰 리본」 (1,500원, 원목 옷장) — 앞에선 머리 뒤 리본이 귀처럼 쏙, 뒤에선 허리까지 내려오는 긴 리본 꼬리','👗 옷장: 안 가진 모자·장식은 [입어 보기]로 먼저 써 보고 [사기]로 사요 (입어 보기는 공짜)','👗 옷장 미리보기에 앞모습 · 뒷모습이 같이 나와요']},
   {v:24,d:'11월 30일',t:'3차 점검 수정',items:['🔧 하린·도윤 평상복, 일부 동물 캐릭터 장식에서 화면이 멈추던 문제 고침','떡빵도 장식(리본 · 목도리 · 방울 · 없음)이 바뀌어요','캐릭터가 원래 가진 모자·장식은 공짜','도우미는 할 일이 없는 날엔 돈을 안 받아요','쉼터 벤치가 축제 부스와 겹치지 않게']},
   {v:23,d:'11월 30일',t:'김사장 한마디 · 돈 다시 맞춤',items:['📱 김사장이 하루 한 번쯤 내 상태를 보고 한마디 (50가지)','💰 지난번에 너무 깎은 수입을 다시 올렸어요: 작물 처음 값의 90% · 특가 1.4배 · 골고루 +8%/+15% · 오늘 할 일 250원 · 구경 손님 입장료 올림','🏙️ 서울 아파트: 계약금 60,000원 · 잔금 200,000원 · 시작 돈 1,000원']},
   {v:22,d:'11월 30일',t:'별똥별',items:['🌠 맑은 밤(9시 이후) 바깥에서 가끔 별똥별이 떨어져요 — 3초 안에 화면을 누르면 소원 선물 (하룻밤 한 번)']},
@@ -2888,7 +2901,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261130235957';let verShown=false;
+const BUILD='20261201001752';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
