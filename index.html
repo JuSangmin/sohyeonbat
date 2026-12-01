@@ -366,6 +366,7 @@ const YARD=[
   ['p:minipond','꼬마 연못',900,'금붕어가 헤엄쳐요.'],
   ['p:well','돌 우물',2500,'두레박 달린 우물.'],
   ['p:windmill','꼬마 풍차',3000,'바람개비가 빙글빙글.'],
+  ['p:stall','🧺 내 가판대',2000,'물건을 진열해 두면 밤사이 손님이 사 가요 (출하보다 25% 비싸게). 주말엔 손님 두 배!'],
   ['p:stepstone','징검돌',300,'5개 묶음. 밟고 지나갈 수 있어요.',5],
   ['p:hedge','생울타리',500,'5개 묶음. 옆에 놓으면 초록 담장으로 이어져요.',5],
   ['p:picnic','피크닉 돗자리',700,'바구니 올린 체크 돗자리. 밟고 지나갈 수 있어요.'],
@@ -1226,6 +1227,13 @@ function drawPlace(c,X,Y,id,pos){
     const t=nowMs/180;for(let k=0;k<6;k++){const a=k/6*TAU+t*.2,h=(t+k)%3;C(c,X+8+Math.cos(a)*(1+h*1.3),Y-6+h*h*1.3,.7,'rgba(200,235,255,.9)');}C(c,X+8,Y-6.4,1,'#ffffff');}
   else if(id==='p:goldbear'){E(c,X+8,Y+14.6,6.6,1.8,'rgba(40,20,0,.2)');RR(c,X+2,Y+11,12,4,1.2,'#8a6a2a',true);RR(c,X+2.6,Y+11.6,10.8,1,.4,'#c8a050');const G='#f2c84a',GD='#b88a18';E(c,X+8,Y+6.8,4.8,4.4,G,GD);C(c,X+8,Y,4,G,GD);C(c,X+4.6,Y-2.8,1.6,G,GD);C(c,X+11.4,Y-2.8,1.6,G,GD);E(c,X+8,Y+1.2,1.8,1.2,'#ffe48a');C(c,X+6.6,Y-.6,.5,GD);C(c,X+9.4,Y-.6,.5,GD);C(c,X+8,Y+.8,.55,GD);
     E(c,X+5.6,Y-1.6,1.2,2,'rgba(255,255,255,.55)');const tw=(Math.sin(nowMs/400)+1)/2;c.globalAlpha=tw;PG(c,[X+13,Y-6,X+13.6,Y-4.6,X+15,Y-4,X+13.6,Y-3.4,X+13,Y-2,X+12.4,Y-3.4,X+11,Y-4,X+12.4,Y-4.6],'#ffffff');c.globalAlpha=1;}
+  else if(id==='p:stall'){const o=pos&&inMap(pos[0],pos[1])?M.obj[I(pos[0],pos[1])]:null,full=o&&!boxEmpty(o);
+    E(c,X+8,Y+14.6,8.4,1.8,'rgba(40,20,0,.18)');RR(c,X-.6,Y+1,1.6,13.6,.6,'#8a5a32',true);RR(c,X+15,Y+1,1.6,13.6,.6,'#8a5a32',true);
+    RR(c,X-.4,Y+7.4,16.8,7.2,1.4,'#c8925a','#8a5432');LN(c,X+.4,Y+10.6,X+15.6,Y+10.6,'#a8744a',.5);RR(c,X-1,Y+6.4,18,1.8,.7,'#b07a48','#8a5432');
+    if(full){const cols=['#e85a4a','#ffd23a','#7ac860','#f08a3a','#c87ad8'];for(let k=0;k<5;k++)C(c,X+1.8+k*3.1,Y+5.2-(k%2)*.6,1.5,cols[k],true);}
+    else{RR(c,X+5,Y+3,6,3.4,.8,'#fbf4e6','#a8784a');}
+    for(let k=0;k<5;k++){c.beginPath();c.moveTo(X-1.4+k*3.76,Y-2.6);c.lineTo(X-1.4+(k+1)*3.76,Y-2.6);c.lineTo(X-1.4+(k+1)*3.76,Y+.6);c.quadraticCurveTo(X-1.4+(k+.5)*3.76,Y+2.4,X-1.4+k*3.76,Y+.6);c.closePath();fl(c,k%2?'#ffffff':'#e85a5a');out(c,'#b83a3a',true);}
+    RR(c,X-1.8,Y-4,19.6,1.8,.8,'#b83a3a');}
   else if(id==='p:stepstone'){[[4.6,4.6,3.4,2.6],[11.4,8,3.6,2.8],[5.4,12.4,3.2,2.4]].forEach(([a,b2,rx,ry])=>{E(c,X+a,Y+b2+.7,rx,ry,'#7a766e');E(c,X+a,Y+b2,rx,ry,'#d8d2c6','#9a948a');E(c,X+a-1,Y+b2-.8,rx*.4,ry*.3,'rgba(255,255,255,.45)');});}
   else if(id==='p:hedge'){
     let l=true,r=true,u=false,d=false;const fa=(a,b)=>fenceAt(a,b,'p:hedge');
@@ -1869,6 +1877,7 @@ function plan(qx,qy){
   if(o&&o.k==='ladder') return {l:'아래층으로',f:descend,hot:1};
   if(o&&o.k==='chest') return {l:'보물상자 열기',f:()=>openChest(i,x,y),hot:1};
   if(o&&o.k==='place'&&SIGNS[o.id]&&sel!=='t:axe') return {l:'팻말 글자 쓰기',f:()=>editSign(o)};
+  if(o&&o.k==='place'&&o.id==='p:stall'){if(sel!=='t:axe')return {l:'가판대 열기',f:()=>openStall(o),hot:1};if(!boxEmpty(o))return {l:'진열대 비우기 먼저',f:()=>toast('진열한 물건을 다 꺼내야 치울 수 있어요.')};}
   if(o&&o.k==='place'&&o.id==='p:box'){if(sel!=='t:axe')return {l:'상자 열기',f:()=>openBox(o,'보관 상자'),hot:1};if(!boxEmpty(o))return {l:'상자 비우기 먼저',f:()=>toast('안에 든 걸 다 꺼내야 치울 수 있어요.')};}
   if(cr&&!cr.dead&&cr.g>=CROPS[cr.id].d) return {l:'거두기',f:()=>harvest(i,x,y),hot:1};
   if(cr&&cr.dead&&it&&it.tool) return {l:'치우기',f:()=>work('scythe',()=>{delete M.crop[i];burst(x,y,'#9a7a4a');})};
@@ -1973,8 +1982,22 @@ function furnMenu(f){
 }
 /* ---- 보관 상자 · 수납장 ---- */
 function boxEmpty(holder){return !holder.box||!Object.values(holder.box).some(n=>n>0);}
-function openBox(holder,title,tab){
-  holder.box=holder.box||{};tab=tab||'out';const B=holder.box,again=t=>openBox(holder,title,t||tab);
+/* ---- 🧺 내 가판대: 밤사이 손님이 진열품을 사 간다 ---- */
+const STALL_CAT=['작물','채집','낚시','광물','목축','가공','요리'];
+function stallGuests(day){const wk=(day-1)%7>=5;let n=2+Math.floor(decorScore()/150);n=Math.min(14,n);if(wk)n*=2;if(S.rain)n=Math.ceil(n/2);return n;}
+function openStall(o){openBox(o,'🧺 내 가판대',null,n=>'진열 '+n+'개 · 밤사이 손님이 와서 출하보다 <b>25% 비싸게</b> 사 가요. 오늘 손님 예상 '+stallGuests(S.day)+'명'+((S.day-1)%7>=5?' (주말 두 배!)':' · 주말엔 두 배')+' · 마당이 예쁠수록 손님이 늘어요.');}
+function stallSell(day){
+  let cnt=0,money=0;const sold={};
+  const stalls=Object.values(S.farm.obj).filter(o=>o.k==='place'&&o.id==='p:stall'&&o.box);if(!stalls.length)return null;
+  let g=stallGuests(day);
+  while(g-->0){const pool=[];stalls.forEach(o=>Object.keys(o.box).forEach(t=>{if(o.box[t]>0&&IT[t]&&IT[t].sell>0&&STALL_CAT.includes(IT[t].cat))pool.push([o,t]);}));if(!pool.length)break;
+    const [o,t]=pool[rnd(pool.length)];const take=Math.min(o.box[t],1+rnd(2));o.box[t]-=take;if(!o.box[t])delete o.box[t];
+    money+=Math.round(priceOf(t)*1.25)*take;cnt+=take;sold[t]=(sold[t]||0)+take;}
+  if(cnt){S.money+=money;S.stats.stall=(S.stats.stall||0)+cnt;}
+  return cnt?{cnt,money,sold}:null;
+}
+function openBox(holder,title,tab,sub){
+  holder.box=holder.box||{};tab=tab||'out';const B=holder.box,again=t=>openBox(holder,title,t||tab,sub);
   const n=Object.values(B).reduce((a,b)=>a+b,0);
   let rows;
   if(tab==='out')rows=Object.keys(B).filter(k=>B[k]>0&&IT[k]).map(k=>({ico:k,t:IT[k].n+' '+B[k]+'개',btns:[
@@ -1982,7 +2005,7 @@ function openBox(holder,title,tab){
   else rows=itemsList().filter(k=>!IT[k].tool&&S.inv[k]>0).map(k=>({ico:k,t:IT[k].n+' '+S.inv[k]+'개',btns:[
     ['1개',()=>{add(k,-1);B[k]=(B[k]||0)+1;if(S.sel===k&&!has(k,1))S.sel='t:hoe';refreshBar();again();},false,'plain'],['전부',()=>{B[k]=(B[k]||0)+S.inv[k];delete S.inv[k];if(S.sel===k)S.sel='t:hoe';refreshBar();again();}]]}));
   const all=tab==='in'&&rows.length?`<div class="acts" style="justify-content:flex-start;margin:0 0 6px"><button class="btn plain" id="bxAll" style="font-size:13px">작물·채집·물고기·광물 몽땅 넣기</button></div>`:'';
-  sheet({title,sub:`상자 안 ${n}개 · 칸 제한 없이 넣을 수 있어요.`,tabs:[['out','상자 안'],['in','가방에서 넣기']],tab,onTab:t=>again(t),rows,foot:all,
+  sheet({title,sub:sub?sub(n):`상자 안 ${n}개 · 칸 제한 없이 넣을 수 있어요.`,tabs:[['out',sub?'진열대':'상자 안'],['in','가방에서 넣기']],tab,onTab:t=>again(t),rows,foot:all,
     empty:tab==='out'?'상자가 비어 있어요. [가방에서 넣기]에서 넣어 보세요.':'넣을 물건이 없어요.'});
   const ba=$('bxAll');if(ba)ba.onclick=()=>{Object.keys(S.inv).forEach(k=>{if(['작물','채집','낚시','광물','목축'].includes(IT[k].cat)){B[k]=(B[k]||0)+S.inv[k];delete S.inv[k];if(S.sel===k)S.sel='t:hoe';}});refreshBar();toast('몽땅 넣었어요!');again();};
 }
@@ -2528,6 +2551,7 @@ function endDay(passed){
     S.money+=total;S.ship={};
     soldLog(lines,vb);
     let lost=0;if(passed){lost=Math.min(1000,Math.floor(S.money*.1));S.money-=lost;}
+    const stall=stallSell(S.day);
     const os=seasonOf(S.day);S.day++;const ns=seasonOf(S.day);
     const F=S.farm;let withered=0,eaten=0;
     const crows=Object.keys(F.obj).filter(k=>F.obj[k].k==='place'&&F.obj[k].id==='p:scarecrow').map(k=>[k%32,Math.floor(k/32)]);
@@ -2580,6 +2604,7 @@ function endDay(passed){
       {const nf=FEST[seasonOf(S.day+1)];if(nf&&domOf(S.day+1)===nf.d)notes.push(['p:lantern','내일은 '+nf.n+'! 마을 광장에서 열려요.']);}
       if(ft)notes.push(['p:lantern','오늘은 '+ft.n+'! 마을 광장에서 오전 9시~밤 10시.']);
       NPCS.forEach(n=>{if(isBday(n.id))notes.push(['c:pudding','오늘은 '+n.n+'의 생일이에요! 선물을 주면 호감이 세 배로 올라요.']);});
+      if(stall)notes.push([Object.keys(stall.sold)[0],'🧺 가판대 손님들이 '+Object.keys(stall.sold).map(k=>IT[k].n+' '+stall.sold[k]+'개').slice(0,4).join(', ')+(Object.keys(stall.sold).length>4?' 등을':'를')+' 사 갔어요! +'+won(stall.money)]);
       if(tour.money)notes.push(['p:sign','농장 구경 온 손님 '+tour.n+'명이 입장료 '+won(tour.money)+'을 내고 갔어요!'+(S.rain?' (비가 와서 손님이 적었어요)':'')+' · 예쁨 점수 '+tour.pts+'점']);
       if(S.market)notes.push([S.market.items[0],'오늘의 특가: '+S.market.items.map(k=>IT[k].n).join('·')+' — 출하하면 1.4배 값을 쳐 줘요!']);
       helpNotes.forEach(t=>notes.push(['t:can',t]));
@@ -2793,6 +2818,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:30,d:'12월 1일',t:'내 가판대',items:['🧺 새 마당 장식 「내 가판대」 (목공소 → 마당) — 작물·잼·요리·물고기를 진열해 두면 밤사이 손님이 출하보다 25% 비싸게 사 가요','손님 수 = 마당 예쁨 점수에 따라 늘어요 · 주말(토·일)엔 두 배 · 비 오면 절반','아침 소식에서 뭐가 팔렸는지 알려 줘요']},
   {v:29,d:'12월 1일',t:'원피스 · 머리 모양',items:['👗 새 옷: 앞치마 원피스 · 메이드 원피스 (원피스 색 = 윗옷 색, 하늘색 추가)','💇 머리 모양 5가지: 양갈래 · 포니테일 · 똥머리 · 단발 · 땋은 머리 (머리끈 색 = 리본·넥타이 색)','옷장 → 옷·머리에서 골라요. 전부 공짜!']},
   {v:28,d:'12월 1일',t:'큰 리본 염색',items:['🎨 큰 리본도 염색돼요 — 옷장 → 옷·머리 → 리본·넥타이 색 (안 고르면 빨강)']},
   {v:27,d:'12월 1일',t:'우편함 · 새 마당 장식',items:['📬 우편함: 마을 사람과 하트 2·4·7개가 되면 아침에 편지와 작은 선물이 와요 (7명 × 3통) · 메뉴 → 📬 우편함','🌳 마당 장식 10가지 추가 (목공소 → 마당): 징검돌 · 생울타리 · 피크닉 돗자리 · 바람개비 · 눈사람 · 바비큐 그릴 · 흔들의자 · 연꽃 연못 · 해먹 · ✨ 별 망원경']},
@@ -3126,7 +3152,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201004921';let verShown=false;
+const BUILD='20261201005332';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
