@@ -832,15 +832,32 @@ function hairFront(c,L,side){
     E(c,-6.2,-12.4,1.3,3,H,true);E(c,6.2,-12.4,1.3,3,H,true);
   }
 }
+// 머리 모양 (L.hs) — pre: 머리(얼굴)보다 먼저 = 뒤에 / post: 머리카락 다 그린 뒤
+const HSTYLES=[['','기본'],['twin','양갈래'],['pony','포니테일'],['bun','똥머리'],['bob','단발'],['braid','땋은 머리']];
+function hairStyle(c,L,side,back,pre){
+  const hs=L.hs,H=L.hair,A=L.accent||'#e0404e';if(!hs)return;
+  const tail=(x,d)=>{E(c,x,-10.4,2,4.6,H,true,d*.22);C(c,x-d*.5,-14.8,1.05,A,true);};
+  const braid=(x)=>{for(let k=0;k<5;k++)E(c,x+(k%2?.35:-.35),-12+k*1.55,1.25,1,H,true);C(c,x,-4.6,.8,A,true);};
+  if(hs==='twin'){if(pre&&!back){if(side)tail(-6.6,-1);else{tail(-7.6,-1);tail(7.6,1);}}if(!pre&&back){tail(-7.4,-1);tail(7.4,1);}if(!pre&&!back){if(side)C(c,-6.1,-14.8,1.05,A,true);else{C(c,-7.1,-14.8,1.05,A,true);C(c,7.1,-14.8,1.05,A,true);}}}
+  else if(hs==='pony'){if(pre&&side){E(c,-7,-11.8,2.1,5.2,H,true,.18);}if(!pre&&side)C(c,-6.2,-16.6,1.05,A,true);
+    if(!pre&&back){E(c,0,-11.8,2.5,5.6,H,true);C(c,0,-17.6,1.15,A,true);}}
+  else if(hs==='bun'){if(!pre){C(c,side?-1.4:0,-22,3.1,H,true);c.beginPath();c.arc(side?-1.4:0,-22,1.8,Math.PI*1.1,Math.PI*1.7);st(c,dk(H,-.25),.5);E(c,side?-1.2:0,-19.6,2.3,.75,A,true);}}
+  else if(hs==='bob'){if(pre&&side)RR(c,-7,-17.4,6,8.6,2.4,H,true);
+    if(!pre&&!back&&!side){RR(c,-7.4,-17,2.8,8.6,1.4,H,true);RR(c,4.6,-17,2.8,8.6,1.4,H,true);}
+    if(pre&&back)RR(c,-7.2,-16.4,14.4,8,3.6,H,true);}
+  else if(hs==='braid'){if(!pre){if(back){braid(-3.6);braid(3.6);}else if(side)braid(-4.6);else{braid(-6);braid(6);}}}
+}
 function human(c,L,side,back,walk,sw){
   const SK=L.skin,H=L.hair,o=L.outfit;
   const top=o==='sailor'?'#ffffff':o==='blazer'?'#34406e':(L.shirt||'#f06a5a');
-  const legC=o==='sailor'?SK:o==='blazer'?'#6a6e7a':(L.pants||'#4a6ab0');
+  const dressO=o==='apron'||o==='maid',DC=L.shirt||'#5a9ad8',WH='#ffffff',WO='#c4c0cc';
+  const legC=o==='sailor'?SK:o==='blazer'?'#6a6e7a':dressO?'#fbfbff':(L.pants||'#4a6ab0');
   const accent=L.accent||'#e0404e';
   if(L.wings){E(c,-6.5,-10,3,5,'rgba(220,238,255,.85)','#b4d0ee',-.5);E(c,6.5,-10,3,5,'rgba(220,238,255,.85)','#b4d0ee',.5);}
-  if(L.long&&!back){if(side)RR(c,-6.6,-17,8.5,12.5,4,H,true);else RR(c,-6.8,-17,13.6,13,5,H,true);}
+  const lng=L.long&&!L.hs;
+  if(lng&&!back){if(side)RR(c,-6.6,-17,8.5,12.5,4,H,true);else RR(c,-6.8,-17,13.6,13,5,H,true);}
   // 다리
-  const lg=(lx,ly)=>{RR(c,lx,ly-5.4,2.7,5.2,1.3,legC,true);if(o==='sailor')RR(c,lx,ly-2.6,2.7,2.2,1,'#2e3a64');E(c,lx+1.35,ly-.3,1.7,1,o==='sailor'||o==='blazer'?'#3a2a2a':'#6a4426',true);};
+  const lg=(lx,ly)=>{RR(c,lx,ly-5.4,2.7,5.2,1.3,legC,true);if(o==='sailor')RR(c,lx,ly-2.6,2.7,2.2,1,'#2e3a64');E(c,lx+1.35,ly-.3,1.7,1,o==='sailor'||o==='blazer'||dressO?'#2a2a32':'#6a4426',true);};
   if(side){lg(-2.2+sw*1.6,0);lg(-.4-sw*1.6,0);}else{lg(-3.3,walk?sw*.7:0);lg(.6,walk?-sw*.7:0);}
   // 몸
   if(o==='sailor'){
@@ -850,6 +867,21 @@ function human(c,L,side,back,walk,sw){
     if(back){RR(c,-4.4,-11.6,8.8,3.6,1,'#34406e','#232c52');LN(c,-4,-8.6,4,-8.6,'#fff',.4);}
     else if(side){PG(c,[-3.4,-11.4,.6,-11.4,-2,-8.2],'#34406e','#232c52');PG(c,[1.6,-9.8,3.4,-10.6,3,-8.4],accent,true);}
     else{PG(c,[-4.4,-11.4,4.4,-11.4,0,-7.8],'#34406e','#232c52');LN(c,-3.2,-11,0,-8.6,'#fff',.35);LN(c,3.2,-11,0,-8.6,'#fff',.35);PG(c,[0,-8.6,-2.2,-9.8,-2,-7.4],accent,true);PG(c,[0,-8.6,2.2,-9.8,2,-7.4],accent,true);C(c,0,-8.6,.7,accent);}
+  }else if(dressO){
+    // 앞치마 원피스 · 메이드 원피스 — 원피스 색 = 윗옷 색
+    const hem=o==='maid'?-2.2:-2.8,lace=(x1,x2,y,r)=>{for(let x=x1;x<=x2+.01;x+=r*2)C(c,x,y,r,WH,WO);};
+    if(side)PG(c,[-3.8,-8.4,3.2,-8.4,5,hem,-6.2,hem],DC,true);else{c.beginPath();c.moveTo(-4.4,-8.8);c.lineTo(4.4,-8.8);c.quadraticCurveTo(6.6,-6,7.6,hem);c.quadraticCurveTo(0,hem+1.2,-7.6,hem);c.quadraticCurveTo(-6.6,-6,-4.4,-8.8);fl(c,DC);out(c,DC,true);}
+    if(side)lace(-5.8,4.6,hem+.2,.55);else for(let x=-7.2;x<=7.21;x+=1.2)C(c,x,hem+.55-Math.abs(x)*.08,.55,WH,WO);
+    RR(c,-4.5,-11.6,9,4.6,2.4,DC,true);
+    if(back){LN(c,-3.2,-11.4,2.8,-8.4,WH,1.2);LN(c,3.2,-11.4,-2.8,-8.4,WH,1.2);RR(c,-4.6,-9,9.2,1.3,.6,WH,WO);
+      PG(c,[0,-8.4,-3.4,-10,-3.2,-6.8],WH,WO);PG(c,[0,-8.4,3.4,-10,3.2,-6.8],WH,WO);LN(c,-.4,-8,-1.8,-3.8,WH,1.1);LN(c,.4,-8,1.8,-4.2,WH,1.1);C(c,0,-8.4,.9,WH,WO);
+      E(c,0,-11.7,3.4,.9,WH,WO);}
+    else if(side){PG(c,[1.6,-8.6,3.2,-8.6,4.4,hem+1.8,2.2,hem+2],WH,WO);RR(c,1.6,-11,2.2,2.6,.6,WH,WO);RR(c,-4.4,-9,8.8,1.2,.5,WH,WO);
+      E(c,-5.2,-8.6,1.7,1.1,WH,WO,.5);E(c,-5.2,-7.6,1.4,1,WH,WO,-.5);LN(c,-4.8,-8,-6.2,-5,WH,.9);E(c,1.8,-11.5,1.9,.9,WH,WO);}
+    else{c.beginPath();c.moveTo(-2.6,-8.8);c.lineTo(2.6,-8.8);c.lineTo(3.8,hem+2);c.quadraticCurveTo(0,hem+2.8,-3.8,hem+2);c.closePath();fl(c,WH);out(c,WO,true);for(let x=-3.4;x<=3.41;x+=1.13)C(c,x,hem+2.3+(1-Math.abs(x)/3.4)*.4,.42,WH,WO);
+      RR(c,-1.9,-11.2,3.8,2.8,.7,WH,WO);if(o==='maid'){E(c,-2.6,-10.6,1,1.5,WH,WO);E(c,2.6,-10.6,1,1.5,WH,WO);}
+      RR(c,-4.5,-9.3,9,1.1,.5,WH,WO);E(c,-1.5,-11.5,1.8,.95,WH,WO);E(c,1.5,-11.5,1.8,.95,WH,WO);
+      if(o==='maid'){PG(c,[0,-11,-1.8,-12,-1.8,-10],accent,true);PG(c,[0,-11,1.8,-12,1.8,-10],accent,true);C(c,0,-11,.6,accent);}}
   }else if(o==='blazer'){
     RR(c,-4.7,-11.6,9.4,7.8,3,'#34406e','#232c52');
     if(!back&&!side){PG(c,[-1.8,-11.4,1.8,-11.4,0,-7.6],'#ffffff');PG(c,[-.6,-10.6,.6,-10.6,.9,-7.6,0,-6.8,-.9,-7.6],'#d8404a');C(c,-2.6,-6.6,.4,'#f0c860');C(c,-2.6,-5.2,.4,'#f0c860');}
@@ -859,13 +891,17 @@ function human(c,L,side,back,walk,sw){
     if(L.hat==='straw'&&!back){RR(c,-3.2,-8.2,6.4,4.6,1.6,L.pants);if(!side){LN(c,-2.4,-8,-2.8,-11.4,L.pants,.9);LN(c,2.4,-8,2.8,-11.4,L.pants,.9);C(c,-2.4,-8.2,.5,'#f0c860');C(c,2.4,-8.2,.5,'#f0c860');}}
   }
   // 팔
-  const sleeve=o==='sailor'?'#ffffff':o==='blazer'?'#34406e':top;
-  if(side){E(c,.4+sw*1.4,-8.6,1.5,2.7,sleeve,true,sw*.3);C(c,.6+sw*1.8,-6.2,1.1,SK,true);}
-  else{const a=walk?sw*.6:0;E(c,-5.2,-8.8+a,1.5,2.6,sleeve,true,.25);E(c,5.2,-8.8-a,1.5,2.6,sleeve,true,-.25);C(c,-5.6,-6.6+a,1.1,SK,true);C(c,5.6,-6.6-a,1.1,SK,true);}
+  const sleeve=o==='sailor'?'#ffffff':o==='blazer'?'#34406e':o==='apron'?SK:o==='maid'?DC:top;
+  if(side){E(c,.4+sw*1.4,-8.6,1.5,2.7,sleeve,true,sw*.3);if(o==='apron')E(c,.3+sw*1.2,-10,2.1,1.7,DC,true);if(o==='maid')C(c,.55+sw*1.7,-6.9,1.2,WH,WO);C(c,.6+sw*1.8,-6.2,1.1,SK,true);}
+  else{const a=walk?sw*.6:0;E(c,-5.2,-8.8+a,1.5,2.6,sleeve,true,.25);E(c,5.2,-8.8-a,1.5,2.6,sleeve,true,-.25);
+    if(o==='apron'){E(c,-5.1,-10+a*.5,2.4,2,DC,true);E(c,5.1,-10-a*.5,2.4,2,DC,true);LN(c,-6.6,-8.6+a*.5,-3.8,-8.6+a*.5,WH,.5);LN(c,3.8,-8.6-a*.5,6.6,-8.6-a*.5,WH,.5);}
+    if(o==='maid'){C(c,-5.5,-7.1+a,1.25,WH,WO);C(c,5.5,-7.1-a,1.25,WH,WO);}
+    C(c,-5.6,-6.6+a,1.1,SK,true);C(c,5.6,-6.6-a,1.1,SK,true);}
   // 머리 (큰 리본은 앞·옆에서 머리 뒤에 있다 — 고리가 귀처럼 보인다)
   if(L.hat==='skybow'&&!back&&!side)skyBow(c,false,false,L.bowCol);
+  hairStyle(c,L,side,back,true);
   C(c,0,-15.4,6.5,SK,true);
-  if(back){C(c,0,-15.6,6.8,H,true);if(L.long)RR(c,-6.6,-15.6,13.2,10.4,4.4,H,true);}
+  if(back){C(c,0,-15.6,6.8,H,true);if(lng)RR(c,-6.6,-15.6,13.2,10.4,4.4,H,true);}
   else{
     hairFront(c,L,side);
     if(L.pretty){c.beginPath();c.arc(side?-1:-.6,-15.4,5.4,Math.PI*1.22,Math.PI*1.5);st(c,'rgba(255,255,255,.45)',.9);}
@@ -874,6 +910,7 @@ function human(c,L,side,back,walk,sw){
     else if(side){eye(c,3.1,-13.6);E(c,3.4,-11.5,1.3,.75,'rgba(255,130,140,.45)');c.beginPath();c.arc(3.8,-11.6,.8,.2,2.6);st(c,'#8a3a2a',.45);}
     else{eye(c,-2.4,-13.6);eye(c,2.4,-13.6);E(c,-3.9,-11.4,1.3,.75,'rgba(255,130,140,.45)');E(c,3.9,-11.4,1.3,.75,'rgba(255,130,140,.45)');c.beginPath();c.arc(0,-11.7,.85,.2,Math.PI-.2);st(c,'#8a3a2a',.45);}
   }
+  hairStyle(c,L,side,back,false);
   // 모자·머리 장식
   const hat=L.hat;
   if(hat==='straw'){E(c,0,-19.6,8.8,2.3,'#f2d278',true);E(c,0,-21,5,3.2,'#f2d278',true);RR(c,-5,-20.6,10,1.3,.6,'#e0584a');}
@@ -2685,8 +2722,8 @@ function openTodo(){
 }
 /* ---- 옷 꾸미기 (원목 옷장) ---- */
 const HATS=[['none','모자 없음',0],['straw','밀짚모자',0],['ribbon','큰 리본',800],['skybow','빨간 큰 리본',1500],['cap','야구모자',800],['band','머리띠',600],['fisher','낚시 모자',1000],['helmet','광부 헬멧',1200],['witch','마녀 모자',3000],['tiara','반짝 티아라',8000]];
-const OUTFITS=[['','평상복'],['sailor','세일러 교복'],['blazer','블레이저 교복']];
-const PAL=['#f06a5a','#ff9ab8','#ffd23a','#7ac860','#5a9ad8','#9a78d8','#ffffff','#3a3a46','#c8925a'];
+const OUTFITS=[['','평상복'],['sailor','세일러 교복'],['blazer','블레이저 교복'],['apron','앞치마 원피스'],['maid','메이드 원피스']];
+const PAL=['#f06a5a','#ff9ab8','#ffd23a','#7ac860','#8ccaf0','#5a9ad8','#9a78d8','#ffffff','#3a3a46','#c8925a'];
 const HAIRS=['#2a1e1a','#4a2c26','#7a4424','#c8823a','#f2d06a','#e8e4dc','#d86a8a','#7a9ad8','#9a6ac8'];
 const ACCS=[['','장식 없음',0],['bow','리본',0],['scarf','목도리',600],['bell','방울',600]];
 let styleTry=null; // 사기 전에 입어 보는 것 — 저장하지 않는다
@@ -2704,8 +2741,10 @@ function openStyle(tab){
     if(tab==='hat')rows=HATS.map(([id,n,p])=>{const have=!p||S.hatOwn[id]||base.hat===id,on=(me0.hat||'none')===id,trying=!!styleTry&&styleTry.hat===id;
       const buy=()=>{if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn[id]=1;refreshBar();set('hat',id);};
       return {t:n+(on?' · 쓰는 중':trying?' · 입어 보는 중':''),s:have?'가지고 있어요':won(p),btns:have?[[on?'쓰는 중':'쓰기',()=>set('hat',id),on]]:[[trying?'보는 중':'입어 보기',()=>tryOn('hat',id),trying,'plain'],['사기',buy,S.money<p]]};});
-    else rows=[{t:'옷',s:'',btns:OUTFITS.map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},palRow('shirt',PAL,'윗옷 색 (평상복)'),palRow('pants',PAL,'바지 색 (평상복)'),palRow('accent',PAL,'리본·넥타이 색 (큰 리본도 같이)'),palRow('hair',HAIRS,'머리 색'),
-      {t:'머리 길이',s:'',btns:[['짧게',()=>set('long',false),!me.long,'plain'],['길게',()=>set('long',true),!!me.long,'plain']]},{t:'처음 모습으로',s:'고른 캐릭터 원래 모습으로 돌아가요',btns:[['되돌리기',()=>{styleTry=null;S.style={};save();openStyle(tab);},false,'plain']]}];
+    else rows=[{t:'옷',s:'',btns:OUTFITS.slice(0,3).map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},{t:'원피스',s:'색은 윗옷 색으로 바꿔요',btns:OUTFITS.slice(3).map(([id,n])=>[n,()=>set('outfit',id),(me.outfit||'')===id,'plain'])},palRow('shirt',PAL,'윗옷 색 (평상복 · 원피스)'),palRow('pants',PAL,'바지 색 (평상복)'),palRow('accent',PAL,'리본·넥타이 색 (큰 리본도 같이)'),palRow('hair',HAIRS,'머리 색'),
+      {t:'머리 모양',s:'',btns:HSTYLES.slice(0,3).map(([id,n])=>[n,()=>set('hs',id||undefined),(me.hs||'')===id,'plain'])},
+      {t:'',s:'',btns:HSTYLES.slice(3).map(([id,n])=>[n,()=>set('hs',id),(me.hs||'')===id,'plain'])},
+      {t:'머리 길이',s:'기본 모양일 때',btns:[['짧게',()=>set('long',false),!me.long,'plain'],['길게',()=>set('long',true),!!me.long,'plain']]},{t:'처음 모습으로',s:'고른 캐릭터 원래 모습으로 돌아가요',btns:[['되돌리기',()=>{styleTry=null;S.style={};save();openStyle(tab);},false,'plain']]}];
   }else{tabs=[['acc','장식']];
     rows=ACCS.map(([id,n,p])=>{const have=!p||S.hatOwn['a_'+id]||base.acc===id,on=(me0.acc||'')===id,trying=!!styleTry&&styleTry.acc===id;
       const buy=()=>{if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;S.hatOwn['a_'+id]=1;refreshBar();set('acc',id);};
@@ -2754,6 +2793,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:29,d:'12월 1일',t:'원피스 · 머리 모양',items:['👗 새 옷: 앞치마 원피스 · 메이드 원피스 (원피스 색 = 윗옷 색, 하늘색 추가)','💇 머리 모양 5가지: 양갈래 · 포니테일 · 똥머리 · 단발 · 땋은 머리 (머리끈 색 = 리본·넥타이 색)','옷장 → 옷·머리에서 골라요. 전부 공짜!']},
   {v:28,d:'12월 1일',t:'큰 리본 염색',items:['🎨 큰 리본도 염색돼요 — 옷장 → 옷·머리 → 리본·넥타이 색 (안 고르면 빨강)']},
   {v:27,d:'12월 1일',t:'우편함 · 새 마당 장식',items:['📬 우편함: 마을 사람과 하트 2·4·7개가 되면 아침에 편지와 작은 선물이 와요 (7명 × 3통) · 메뉴 → 📬 우편함','🌳 마당 장식 10가지 추가 (목공소 → 마당): 징검돌 · 생울타리 · 피크닉 돗자리 · 바람개비 · 눈사람 · 바비큐 그릴 · 흔들의자 · 연꽃 연못 · 해먹 · ✨ 별 망원경']},
   {v:26,d:'12월 1일',t:'엔딩 장면 · 2부',items:['🏙️ 서울 아파트 잔금을 내면 엔딩 장면: 서울 집 그림 · 지금까지의 기록 · 김사장 인사','😱 2부: "사실 반지하였습니다 ^^" — 지상층(250,000원) → 한강뷰(500,000원) → 강남 펜트하우스(900,000원)','🏆 새 칭호 셋: 서울 시민 (지상) · 한강뷰 보유자 · 강남 건물주','📜 할 일 목록 → 🏙️ 내 서울 집 보기 (그림 + 기록)']},
@@ -3086,7 +3126,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201003809';let verShown=false;
+const BUILD='20261201004921';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
