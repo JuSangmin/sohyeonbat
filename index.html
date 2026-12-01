@@ -420,7 +420,7 @@ const FURN={
   // 벽에 거는 것 — 집 안 위쪽 벽을 보고 놓는다
   frame:{n:'꽃 그림 액자',w:1,h:1,price:400,wall:true},frame2:{n:'풍경화',w:2,h:1,price:700,wall:true},wclock:{n:'벽시계',w:1,h:1,price:350,wall:true},
   wreath:{n:'꽃 리스',w:1,h:1,price:300,wall:true},wshelf:{n:'벽 선반',w:2,h:1,price:450,wall:true},mirror:{n:'둥근 거울',w:1,h:1,price:500,wall:true},
-  garland:{n:'별 조명줄',w:2,h:1,price:600,wall:true},
+  garland:{n:'별 조명줄',w:2,h:1,price:600,wall:true},photo:{n:'📸 사진 액자',w:1,h:1,price:0,wall:true,fest:true},
   // 계절 한정 — 그 계절에만 목공소에서 팔아요 (산 건 계속 가져요)
   sakura:{n:'🌸 벚꽃 화분',w:1,h:1,price:900,season:0},sakchair:{n:'🌸 벚꽃 쿠션 의자',w:1,h:1,price:600,season:0},
   melonbag:{n:'🍉 수박 빈백',w:1,h:1,price:500,season:1},fan:{n:'🍉 선풍기',w:1,h:1,price:700,season:1},
@@ -1335,7 +1335,9 @@ function drawPlace(c,X,Y,id,pos){
       else{for(let k=0;k<3;k++)C(c,X+6+k*2,Y+1-((nowMs/400+k*.7)%3)*2,.6,'rgba(255,255,255,.7)');}}}
   else if(id==='p:flowerbed'){RR(c,X+.8,Y+3,14.4,11.6,4,'#a8714a','#7c4e2e');['#f8a0c4','#ffd84a','#ffffff','#c0a8f6','#ff8a6a'].forEach((col,k)=>{leaf(c,X+3+k*2.6,Y+12,4,(k%2?.4:-.4),'#5aae40');flower(c,X+3+k*2.6,Y+6+(k%2)*3,col);});}
 }
-function drawFurn(c,id,X,Y,night){
+const photoImgs={};
+function photoImg(i){const src=S&&S.photos&&S.photos[i];if(!src)return null;let im=photoImgs[i];if(!im||im.src0!==src){im=new Image();im.src0=src;im.src=src;photoImgs[i]=im;}return im.complete&&im.naturalWidth?im:null;}
+function drawFurn(c,id,X,Y,night,f){
   const WD='#b07a48';
   if(id==='bed'){RR(c,X,Y-7,32,13,4,'#9a6438',true);RR(c,X+2,Y-5,28,3,1.5,'#c08a58');RR(c,X+.5,Y+2,31,29,4,'#9a6438',true);RR(c,X+2.2,Y+3,27.6,26.4,3.4,'#fffaf2');RR(c,X+4,Y+4.4,11,6,3,'#ffffff','#d8ccc0');RR(c,X+17,Y+4.4,11,6,3,'#ffffff','#d8ccc0');
     RR(c,X+2.2,Y+12.4,27.6,17,3.4,'#f27a74',true);RR(c,X+2.2,Y+12.4,27.6,3,2,'#ffb0a8');[[8,20],[16,24],[24,19],[11,27],[22,27.5]].forEach(([a,b2])=>{c.save();c.translate(X+a,Y+b2);heart(c,0,0,1.3,'#ffd0cc');c.restore();});}
@@ -1409,6 +1411,8 @@ function drawFurn(c,id,X,Y,night){
   else if(id==='dresser'){E(c,X+8,Y+15,6.6,1.4,'rgba(40,20,0,.15)');RR(c,X+1,Y+2,14,13,1.6,'#fbf4ea','#c8b8a0');RR(c,X+2.6,Y+4,10.8,4,1,'#f0e4d4');RR(c,X+2.6,Y+9,10.8,4,1,'#f0e4d4');C(c,X+8,Y+6,.7,'#e0b85a');C(c,X+8,Y+11,.7,'#e0b85a');
     E(c,X+8,Y-6,5.2,6.6,'#fbf4ea','#c8b8a0');E(c,X+8,Y-6,4,5.4,'#cfeaf8');E(c,X+6.4,Y-8,1.2,2.4,'rgba(255,255,255,.8)');RR(c,X+3,Y,2.4,2.4,.6,'#f8a0c4');C(c,X+12,Y+.8,1.2,'#b89ae8');}
   // 벽에 거는 것 (벽 둘째 줄: 아래 걸레받이가 Y+12.6)
+  else if(id==='photo'){RR(c,X+1.4,Y-6.6,13.2,14.4,1.4,'#f4f0e8','#a8987e');const im=f&&f.pi!=null?photoImg(f.pi):null;
+    if(im)c.drawImage(im,X+2.8,Y-5.2,10.4,10.4);else{R(c,'#bfe0f4',X+2.8,Y-5.2,10.4,10.4);C(c,X+8,Y,2.6,'#ffd84a');}c.strokeStyle='#d8d0c0';c.lineWidth=.4;c.strokeRect(X+2.8,Y-5.2,10.4,10.4);RR(c,X+6.4,Y+6,3.2,1.4,.5,'#d8d0c0');}
   else if(id==='frame'){RR(c,X+2,Y-6,12,14,1.4,'#c8925a','#8a5432');RR(c,X+3.6,Y-4.4,8.8,10.8,.6,'#fffaf0');LN(c,X+8,Y+5,X+8,Y,'#5aae40',.7);flower(c,X+8,Y-.4,'#f8a0c4');flower(c,X+5.6,Y+1.6,'#ffd84a');flower(c,X+10.4,Y+1.8,'#c0a8f6');}
   else if(id==='frame2'){RR(c,X+1.4,Y-6,29.2,14,1.6,'#e8c070','#a8803a');RR(c,X+3.2,Y-4.4,25.6,10.8,.6,'#bfe6fa');E(c,X+12,Y+5,9,3.6,'#7ac860');E(c,X+23,Y+5.4,8,3,'#5aae40');PG(c,[X+14,Y+3,X+19,Y-3,X+24,Y+3],'#9aa8c0');PG(c,[X+17.4,Y-1.2,X+19,Y-3,X+20.6,Y-1.2],'#ffffff');C(c,X+7,Y-1.6,1.8,'#ffd84a');}
   else if(id==='wclock'){C(c,X+8,Y+1,6,'#ffffff','#c88a5a');C(c,X+8,Y+1,4.6,'#fffaf0');const a=(S?S.time:0)/60/12*TAU,b=(S?S.time:0)%60/60*TAU;LN(c,X+8,Y+1,X+8+Math.sin(a)*2.6,Y+1-Math.cos(a)*2.6,'#3a2a1a',.8);LN(c,X+8,Y+1,X+8+Math.sin(b)*3.8,Y+1-Math.cos(b)*3.8,'#3a2a1a',.5);C(c,X+8,Y+1,.6,'#ef5a4a');}
@@ -1964,7 +1968,7 @@ function plan(qx,qy){
     if(sel==='p:path'&&g===0&&!o&&!cr) return {l:'돌길 깔기',f:()=>{M.g[i]=10;add(sel,-1);refreshBar();}};
     if(sel!=='p:path'&&(g===0||g===1||g===10||(g===3&&sel.startsWith('p:sprk')))&&!o&&!cr) return {l:'놓기',f:()=>{const no={k:'place',id:sel};M.obj[i]=no;add(sel,-1);burst(x,y,'#ffe8a0',5);refreshBar();if(SIGNS[sel])editSign(no);}};
   }
-  if(it&&it.furn&&M.house&&canPlaceFurn(it.furn,x,y)) return {l:'가구 놓기',f:()=>{S.house.furn.push({id:it.furn,x,y});if(FURN[it.furn].flat)S.house.furn.sort((a,b)=>(FURN[b.id].flat?1:0)-(FURN[a.id].flat?1:0));add(sel,-1);refreshBar();toast(eul(FURN[it.furn].n)+' 놓았어요. 도구를 들고 누르면 다시 치워요.');}};
+  if(it&&it.furn&&M.house&&canPlaceFurn(it.furn,x,y)) return {l:'가구 놓기',f:()=>{const nf={id:it.furn,x,y};if(it.furn==='photo'){S.photoQ=S.photoQ||[];nf.pi=S.photoQ.length?S.photoQ.shift():Math.max(0,(S.photos||[]).length-1);}S.house.furn.push(nf);if(FURN[it.furn].flat)S.house.furn.sort((a,b)=>(FURN[b.id].flat?1:0)-(FURN[a.id].flat?1:0));add(sel,-1);refreshBar();toast(eul(FURN[it.furn].n)+' 놓았어요. 도구를 들고 누르면 다시 치워요.');}};
   if(it&&it.warp) return {l:'귀환서 펼치기',f:()=>askWarp(sel)};
   if(it&&it.eat) return {l:'먹기',f:()=>eat(sel)};
   return null;
@@ -2022,7 +2026,7 @@ const WARPS={town:{map:'town',x:12,y:9,dir:'down',where:'마을 광장',here:['t
 function furnPickup(f){
   if(FURN[f.id].box&&!boxEmpty(f)){toast('수납장 안에 든 걸 다 꺼내야 옮길 수 있어요.');return;}
   if(f.crop){toast('화분에 자라는 게 있어요. 다 거둔 뒤에 옮겨 주세요.');return;}
-  S.house.furn.splice(S.house.furn.indexOf(f),1);add('f:'+f.id,1);
+  S.house.furn.splice(S.house.furn.indexOf(f),1);add('f:'+f.id,1);if(f.id==='photo'&&f.pi!=null){S.photoQ=S.photoQ||[];S.photoQ.unshift(f.pi);}
   const isBed=f.id==='bed'||FURN[f.id].sleep,bedLeft=S.house.furn.some(g=>g.id==='bed'||FURN[g.id].sleep);
   toast(eul(FURN[f.id].n)+' 가방에 넣었어요.'+(isBed&&!bedLeft?' 잠을 자려면 침대를 다시 놓아 주세요! (가방에서 들고 바닥을 보고 누르기)':' 가방에서 들고 다른 곳을 보고 누르면 옮겨져요.'));refreshBar();
 }
@@ -2907,6 +2911,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:37,d:'12월 1일',t:'사진 액자',items:['📸 사진 모드(메뉴 → 사진 모드)에서 화면을 누르면 그 장면을 사진 액자로 만들 수 있어요 (500원)','액자는 집 위쪽 벽에 걸어요 · 사진은 8장까지 보관']},
   {v:36,d:'12월 1일',t:'신발 · 양말',items:['👟 옷장 → 옷·머리 → 신발: 노란 장화 · 운동화 · 메리제인 구두 · 무릎 양말 (공짜)','운동화 줄 · 양말 띠 색은 리본·넥타이 색을 따라가요']},
   {v:35,d:'12월 1일',t:'김사장 투자',items:['📈 메뉴 → 김사장 투자: 🐷 소현밭 적금(하루 +0.3%) · 🏢 서울 부동산 펀드(하루 -4~+5%) · 🪙 김사장 코인(하루 -17~+18%, 가끔 떡상·떡락)','밤마다 값이 바뀌고 아침에 병맛 뉴스로 알려 줘요 · 펀드·코인은 찾을 때 수수료 1%']},
   {v:34,d:'12월 1일',t:'반려동물 옷',items:['🐶 강아지·고양이 옷: 리본 · 반다나 · 고깔모자 · 망토 · 꽃 화관 (은비네 목장 → 반려동물)','먼저 입어 보고 사요 · 옷 색도 골라요']},
@@ -3226,8 +3231,20 @@ function photoMode(){
 }
 document.addEventListener('pointerdown',e=>{
   if(!photoOn||performance.now()-(photoMode.at||0)<400)return;
-  e.stopPropagation();e.preventDefault();photoOn=false;document.body.classList.remove('photo');const h=$('photoHint');if(h)h.style.opacity=0;swallowUntil=performance.now()+400;
+  e.stopPropagation();e.preventDefault();
+  let shot=null;try{const W=cv.width,H=cv.height,sz=Math.min(W,H),t=document.createElement('canvas');t.width=t.height=96;t.getContext('2d').drawImage(cv,(W-sz)/2,(H-sz)/2,sz,sz,0,0,96,96);shot=t.toDataURL('image/jpeg',.72);}catch(err){}
+  photoOn=false;document.body.classList.remove('photo');const h=$('photoHint');if(h)h.style.opacity=0;swallowUntil=performance.now()+400;
+  if(shot)setTimeout(()=>askPhoto(shot),60);
 },true);
+const PHOTO_COST=500,PHOTO_MAX=8;
+function askPhoto(shot){
+  S.photos=S.photos||[];const full=S.photos.length>=PHOTO_MAX;
+  modal('<h2>📸 사진 액자로 만들까요?</h2><img src="'+shot+'" alt="" style="width:160px;height:160px;display:block;margin:6px auto;border-radius:10px;border:6px solid #f4f0e8;box-shadow:0 2px 6px rgba(0,0,0,.2)"><p class="sub" style="text-align:center">'+won(PHOTO_COST)+' · 집 벽에 거는 액자가 가방에 들어가요.'+(full?'<br>사진이 '+PHOTO_MAX+'장 꽉 차서 가장 오래된 사진이 이 사진으로 바뀌어요.':'')+'</p><div class="acts"><button class="btn plain" id="mNo">그냥 닫기</button><button class="btn" id="mOk"'+(S.money<PHOTO_COST?' disabled':'')+'>액자 만들기</button></div>');
+  $('mNo').onclick=closeModal;
+  $('mOk').onclick=()=>{if(S.money<PHOTO_COST){toast('돈이 모자라요.');return;}S.money-=PHOTO_COST;let i;
+    if(full){S.photoOld=((S.photoOld||0))%PHOTO_MAX;i=S.photoOld;S.photoOld++;}else{i=S.photos.length;}
+    S.photos[i]=shot;delete photoImgs[i];S.photoQ=S.photoQ||[];S.photoQ.push(i);add('f:photo',1);sfx('yay');refreshBar();save();closeModal();toast('사진 액자가 가방에 들어갔어요! 집 안에서 들고 위쪽 벽을 보고 누르면 걸려요.');};
+}
 /* ---- 진짜 시계로 밤 10시 30분이 넘으면 15분마다 자라고 한다 ---- */
 const batchim=s=>{const c=(s||'').charCodeAt((s||'').length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;};
 const eul=s=>s+(batchim(s)?'을':'를'),iga=s=>s+(batchim(s)?'이':'가');
@@ -3256,7 +3273,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201012036';let verShown=false;
+const BUILD='20261201012611';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -3544,7 +3561,7 @@ function render(){
     if(o){L.push([y*T+(o.k==='weed'||o.k==='pick'||o.k==='ladder'||(o.k==='place'&&FLAT_PLACE[o.id])?(o.id==='p:brick'||o.id==='p:deck'?-50:9):o.k==='place'&&o.id==='p:arch'?17:16),()=>drawObj(c,o,i,x,y,se)]);if(o.k==='place'&&(o.id==='p:lamp'||o.id==='p:lantern'||o.id==='p:pumpkinlamp'||o.id==='p:glamp'))lights.push(['lamp',x*T+8,y*T-(o.id==='p:lamp'?8:2)]);}
   }
   M.st.forEach(s=>L.push([(s.y+s.h)*T-(s.k==='kitchen'?8:0),()=>drawStruct(c,s,night,lights)]));
-  if(M.house)S.house.furn.forEach(f=>{const d=FURN[f.id];L.push([d.flat||d.wall?-1:(f.y+d.h)*T,()=>{if(f.flip){c.save();c.translate((f.x*2+d.w)*T/2,0);c.scale(-1,1);c.translate(-(f.x*2+d.w)*T/2,0);}drawFurn(c,f.id,f.x*T,f.y*T,night);if(f.flip)c.restore();}]);if(f.id==='lamp'||f.id==='fire'||f.id==='moodlamp'||f.id==='chandelier')lights.push(['lamp',f.x*T+8,f.y*T-6]);if(f.id==='garland')lights.push(['lamp',f.x*T+16,f.y*T]);});
+  if(M.house)S.house.furn.forEach(f=>{const d=FURN[f.id];L.push([d.flat||d.wall?-1:(f.y+d.h)*T,()=>{if(f.flip){c.save();c.translate((f.x*2+d.w)*T/2,0);c.scale(-1,1);c.translate(-(f.x*2+d.w)*T/2,0);}drawFurn(c,f.id,f.x*T,f.y*T,night,f);if(f.flip)c.restore();}]);if(f.id==='lamp'||f.id==='fire'||f.id==='moodlamp'||f.id==='chandelier')lights.push(['lamp',f.x*T+8,f.y*T-6]);if(f.id==='garland')lights.push(['lamp',f.x*T+16,f.y*T]);});
   if(petHere()){const p=S.pet;L.push([p.y,()=>drawPet(c,p.type,p.x,p.y,p.dir||'right',p.mv?(p.an||0)*12:null,false,p.wear,p.wcol)]);}
   if(MAPID==='farm')S.animals.forEach(a=>L.push([a.y,()=>drawAnimal(c,a.type,a.x,a.y,a.dir||'right',a.mv?(a.an||0)*8:null)]));
   const showNpc=MAPID==='town'&&npcOut();
