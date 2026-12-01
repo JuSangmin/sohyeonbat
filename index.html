@@ -307,7 +307,7 @@ def('wildberry','산딸기',45,{cat:'채집',eat:12});def('acorn','도토리',35
 Object.entries(FISHES).forEach(([id,f])=>def(id,f.n,f.sell,{cat:'낚시',fish:true,eat:10}));
 def('copper','구리 광석',15,{cat:'광물',ore:'#e0844a'});
 def('platinum','백금 광석',150,{cat:'광물',ore:'#dfe8f2'});def('ruby','루비',260,{cat:'광물',ore:'#e0304a',gem:1});def('sapphire','사파이어',360,{cat:'광물',ore:'#3a6ae0',gem:1});
-def('emerald','에메랄드',480,{cat:'광물',ore:'#28b06a',gem:1});def('diamond','다이아몬드',750,{cat:'광물',ore:'#e8f8ff',gem:1});
+def('emerald','에메랄드',480,{cat:'광물',ore:'#28b06a',gem:1});def('diamond','다이아몬드',750,{cat:'광물',ore:'#e8f8ff',gem:1});def('pinkdia','핑크 다이아몬드',1600,{cat:'광물',ore:'#ff9ad0',gem:1});
 def('bar:platinum','백금 주괴',1000,{cat:'가공',bar:'#e4ecf4'});def('iron','철 광석',35,{cat:'광물',ore:'#e6ded4'});def('gold','금 광석',80,{cat:'광물',ore:'#ffd23a'});def('amethyst','자수정',220,{cat:'광물'});
 def('scroll:town','마을 귀환서',30,{cat:'재료',warp:'town'});def('scroll:home','집 귀환서',30,{cat:'재료',warp:'home'});
 // 새 구역 채집물 — 숲·꽃동산·폭포
@@ -322,8 +322,10 @@ const JW={'jw:amring':{n:'💜 자수정 반지',slot:'ring',gem:'amethyst',g:3,
   'jw:spneck':{n:'💙 사파이어 목걸이',slot:'neck',gem:'sapphire',g:3,bar:'bar:gold',fee:800,sell:3000,fish:1,d:'낚시 판이 넓어지고 자동 낚시가 더 빠르고 잘 잡혀요'},
   'jw:emneck':{n:'💚 에메랄드 목걸이',slot:'neck',gem:'emerald',g:3,bar:'bar:gold',fee:1000,sell:3600,sellp:.08,d:'출하 값이 8% 올라요'},
   'jw:diring':{n:'💎 다이아 반지',slot:'ring',gem:'diamond',g:2,bar:'bar:platinum',fee:3000,sell:6500,save:.25,pow:1,d:'4번에 1번 기운 안 씀 + 나무·바위 +1 (자수정+루비 반지를 합친 힘)'},
+  'jw:pkneck':{n:'💗 핑크 다이아 목걸이',slot:'neck',gem:'pinkdia',g:2,bar:'bar:platinum',fee:8000,sell:16000,fish:1,sellp:.15,save:.1,d:'낚시 힘 + 출하 값 15% + 가끔 기운 아낌 (제일 좋은 목걸이)'},
   'jw:dineck':{n:'💎 다이아 목걸이',slot:'neck',gem:'diamond',g:3,bar:'bar:platinum',fee:5000,sell:11000,fish:1,sellp:.1,d:'낚시 힘 + 출하 값 10% (사파이어+에메랄드 목걸이를 합친 힘)'}};
-const JW_GEMCOL={amethyst:'#b878ee',ruby:'#ff2a4a',sapphire:'#3a82ff',emerald:'#22d070',diamond:'#eafcff'};
+{const pk=JW['jw:pkneck'];delete JW['jw:pkneck'];JW['jw:pkneck']=pk;}
+const JW_GEMCOL={pinkdia:'#ff9ad0',amethyst:'#b878ee',ruby:'#ff2a4a',sapphire:'#3a82ff',emerald:'#22d070',diamond:'#eafcff'};
 Object.entries(JW).forEach(([k,j])=>def(k,j.n.replace(/^\S+ /,''),j.sell,{cat:'장신구',jw:1}));
 def('bar:copper','구리 주괴',120,{cat:'가공',bar:'#e0844a'});def('bar:iron','철 주괴',260,{cat:'가공',bar:'#d8dce4'});def('bar:gold','금 주괴',620,{cat:'가공',bar:'#ffd23a'});
 def('pie:cherry','체리 파이',380,{cat:'가공',eat:60,pie:'#d8243a'});def('pie:peach','복숭아 파이',560,{cat:'가공',eat:70,pie:'#ffa890'});def('pie:apple','사과 파이',460,{cat:'가공',eat:65,pie:'#e8b050'});def('pie:tangerine','귤 타르트',340,{cat:'가공',eat:55,pie:'#ff9a2a'});
@@ -499,37 +501,37 @@ const CHARS=[
   {id:'mage',n:'별이',t:'h',skin:'#fbdcc0',hair:'#4a4a8a',shirt:'#5a6ac4',pants:'#34345a',hat:'witch',d:'꼬마 마법사'}
 ];
 const NPCS=[
-  {id:'bongsun',n:'봉순',role:'만물상 주인',look:{t:'h',skin:'#f6d4b4',hair:'#e4e4e4',shirt:'#7a9ee0',pants:'#6a5a8a',hat:'bun'},spot:[9,7],shop:'store',
+  {id:'bongsun',n:'봉순',role:'만물상 주인',look:{t:'h',skin:'#f6d4b4',hair:'#e8e8ec',shirt:'#b08ad8',pants:'#6a5a8a',outfit:'apron',hat:'bun',glasses:'#8a5a3a',sz:.92},spot:[9,7],shop:'store',
     love:['strawberry','flower','c:berrymilk'],like:['egg','lettuce','c:jeon','c:pudding'],hate:['stone','copper','iron'],gift:['seed:strawberry',5],
     lines:[["어서 와요. 새로 이사 온 농부구나?","씨앗은 계절마다 바뀌니까 자주 들러요.","밭일은 물 주는 게 반이에요.","감자는 봄에 심어야 제맛이에요.","서울에서 왔다면서요? 여기 공기 좋죠?","씨앗 봉지 뒤에 며칠 걸리는지 적혀 있어요.","김사장 그 사람, 말은 번지르르하지요. 조심해요.","가게는 아침 8시에 열고 저녁 8시에 닫아요."],
       ["요즘 표정이 밝아졌네요. 농장이 잘 되나 봐요.","우리 손주도 딸기를 그렇게 좋아했지요.","비 오는 날엔 물 안 줘도 되니 쉬엄쉬엄해요.","단골이니까 이번엔 덤으로 웃음 하나 줄게요. 호호.","어제 다온이가 사탕 사러 왔다가 씨앗을 사 갔어요. 뭘 심으려나.","출하함은 밤사이에 정산돼요. 아침에 통장 확인해요.","서울 아파트? 그 돈이면 여기선 산을 사요, 산을.","손이 많이 거칠어졌네요. 장갑 끼고 해요."],
       ["당신이 와서 마을이 환해졌어요.","옛날엔 저 광산에서 금이 많이 났대요.","딸기 철이면 당신 생각이 나요.","당신 밭 지나가면 기분이 좋아져요.","가게 물려줄 사람이 없었는데… 아, 농담이에요.","오늘은 그냥 얼굴 보러 온 거죠? 다 알아요.","서울 가도 가끔 들러요. 꼭이요."]]},
-  {id:'eunbi',n:'은비',role:'목장 주인',look:{t:'h',skin:'#fde0c8',hair:'#d06a32',shirt:'#fbf4e6',pants:'#5a8a48',hat:'cap',long:true},spot:[10,13],shop:'ranch',
+  {id:'eunbi',n:'은비',role:'목장 주인',look:{t:'h',skin:'#fde0c8',hair:'#d06a32',shirt:'#fbf4e6',pants:'#5a8a48',outfit:'overall',hat:'cap',hs:'braid',accent:'#f8c838',freckles:true,shoes:'boots'},spot:[10,13],shop:'ranch',
     love:['c:pudding','wool','c:hwachae'],like:['milk','egg','corn','hay'],hate:['c:fish','catfish'],gift:['milk',3],
     lines:[["안녕! 동물 키워 볼래? 먼저 목공소에서 축사를 지어야 해.","건초는 잡초를 낫으로 베면 가끔 나와.","동물은 매일 쓰다듬어 주면 더 좋아해.","닭은 하루에 달걀 하나씩 낳아.","여물통에 건초를 넣어 두면 밤에 알아서 먹어.","반려동물도 우리 목장에서 데려갈 수 있어!","소는 이틀에 한 번 우유를 줘.","서울엔 소가 없다며? 상상이 안 돼."],
       ["우리 소 누렁이가 너 오면 꼬리를 흔들더라.","양털은 사흘에 한 번 깎을 수 있어.","달걀은 아침에 바로 주워야 신선해!","오늘 아침에 송아지가 내 신발 끈을 먹었어…","동물들은 이름 불러 주면 진짜 알아들어.","배고프면 우리 집 우유 한 잔 마시고 가.","김사장 아저씨가 소를 '움직이는 관리비'라고 했대. 무례해!","비 오는 날엔 동물들도 축사에서 뒹굴거려."],
       ["너랑 얘기하면 하루가 금방 가.","언젠가 같이 목장 축제 열자!","네 동물들 정말 행복해 보여.","너 오는 발소리 이제 구분할 수 있어.","언젠가 같이 목장 하나 더 차릴까? 히히.","네가 서울 가면 누렁이가 울 거야. 나도… 아니 누렁이가.","오늘 별 보러 언덕 올라갈래?"]]},
-  {id:'dolsoe',n:'돌쇠',role:'목수',look:{t:'h',skin:'#e6aa7a',hair:'#3e2e1e',shirt:'#d0604a',pants:'#6a5a44',hat:'band'},spot:[20,6],shop:'carpenter',
+  {id:'dolsoe',n:'돌쇠',role:'목수',look:{t:'h',skin:'#e0a070',hair:'#3e2e1e',shirt:'#c8503a',pants:'#6a5a44',hat:'band',accent:'#f4e4c4',beard:'#7a5232',sz:1.12},spot:[20,6],shop:'carpenter',
     love:['c:fish','c:jeon','gold'],like:['wood','stone','iron','salmon'],hate:['flower','c:berrymilk'],gift:['wood',50],
     lines:[["집 늘리기, 축사, 땅, 가구. 돈이랑 나무만 가져와.","나무는 도끼로 세 번 찍으면 넘어가.","울타리는 '만들기'에서 나무로 직접 만들어.","목공소는 낮에만 열어. 밤엔 망치도 자야지.","땅 더 사고 싶으면 나한테 말해.","돌길 깔면 밭 사이 다니기 편하다.","서울 아파트? 거긴 벽에 못 하나 박아도 민원 들어와.","허리 조심해. 농사는 허리가 재산이야."],
       ["집 벽지 바꿔 봤어? 분위기가 확 달라져.","광산 깊은 곳 철광석 좀 구해 주면 좋겠어.","생선구이가 최고지.","어제 의자 만들다 다리를 세 개만 달았어. 그것도 멋이지.","나무 많이 모아 놔. 집 늘릴 때 어마어마하게 들어.","스프링클러 만들어 봤어? 물 주기 확 줄어.","다온이가 내 망치 숨겼어. 또.","요즘 손님이 너밖에 없다. 고맙다."],
       ["네 집은 특별히 정성껏 지어 주지.","내 망치도 너만큼 부지런하진 않아.","언제든 와. 차 한 잔 내줄게.","네 집 기둥엔 내 이름 새겨 놨다. 몰래.","서울 가도 가구는 내가 만들어 보내 주마.","너랑 일하면 망치질이 신나.","어이, 친구. 밥은 먹고 다니냐?"]]},
-  {id:'bada',n:'바다 할아버지',role:'낚시꾼',look:{t:'h',skin:'#ecbc94',hair:'#f4f4f4',shirt:'#4a7a9a',pants:'#5a5a4a',hat:'fisher'},spot:[13,16],
+  {id:'bada',n:'바다 할아버지',role:'낚시꾼',look:{t:'h',skin:'#ecbc94',hair:'#f4f4f4',shirt:'#4a7a9a',pants:'#5a5a4a',hat:'fisher',beard:'#f4f4f4',mustache:'#ffffff',sz:.96},spot:[13,16],
     love:['salmon','catfish','c:fish'],like:['trout','sweetfish','carp','c:juk'],hate:['wool','amethyst'],gift:['salmon',1],
     lines:[["허허, 낚싯대는 챙겼나? 물가를 보고 던져 보게.","찌 위에 '!'가 뜨면 바로 당겨야 해.","강에선 송어, 연못에선 붕어가 잘 물지.","물고기도 아침 저녁에 더 잘 물지.","비 오는 날엔 물고기가 수면 가까이 올라온다네.","낚시는 기다림이야. 서울 사람들은 그걸 못 하지.","잡은 고기는 구워 먹으면 기운이 펄펄 나.","허허, 바늘에 손가락 찔리지 말게."],
       ["가을 강엔 연어가 올라온다네.","메기는 여름 연못에서 잘 잡혀.","겨울엔 빙어가 제철이지.","젊었을 적엔 고래도 봤다네. 진짜야. 아마도.","자네 찌 던지는 폼이 좋아졌어.","김사장? 그 친구 어릴 때 내 낚싯대 부러뜨렸지.","강물 소리 들으면 마음이 편해져.","잉어는 성질이 급해. 조심하게."],
       ["자네 낚시 솜씨가 나보다 낫구먼.","바다가 그리울 때면 여기 앉아 있지.","손주 같아서 정이 가네.","내 비밀 낚시터를 알려 줄까… 나중에.","자네가 오면 물고기들이 숨는 것 같구먼. 허허.","오래 살다 보니 이런 이웃도 생기는구먼.","낚싯대 물려줄 사람이 생겨서 좋네."]]},
-  {id:'daon',n:'다온',role:'동네 꼬마',look:{t:'h',skin:'#fde0c8',hair:'#30201a',shirt:'#f8c838',pants:'#4a8ad0',hat:'none'},area:[10,8,20,13],
+  {id:'daon',n:'다온',role:'동네 꼬마',look:{t:'h',skin:'#fde0c8',hair:'#30201a',shirt:'#f8c838',pants:'#4a8ad0',outfit:'hoodie',hat:'none',hs:'spiky',bandaid:true,shoes:'sneak',sz:.82},area:[10,8,20,13],
     love:['strawberry','c:matang','wildberry','shell'],like:['flower','c:berrymilk','egg','acorn'],hate:['spinach','c:namul','c:kimchi'],gift:['flower',3],
     lines:[["안녕! 나 다온이야!","나 조개 모으는 거 좋아해. 강가 모래밭에 있어!","시금치는 싫어…","농부는 흙 만져도 안 혼나? 부럽다.","오늘 개미 백 마리 셌어!","분수에 동전 던지면 소원 이뤄진대!","나 달리기 엄청 빨라. 잡아 봐!","서울엔 놀이터가 지붕 위에 있대. 진짜야?"],
       ["오늘 분수에서 개구리 봤다!","딸기 있으면 나 줘. 헤헤.","커서 너처럼 농부 될 거야.","엄마가 시금치 먹으면 키 큰대. 거짓말 같아.","나 어제 김사장 아저씨 차에 낙서했어. 비밀!","네 강아지랑 놀아도 돼?","도토리 모으면 다람쥐가 화낼까?","크면 나도 서울 아파트 살 거야! …근데 그게 뭐야?"],
       ["너가 제일 좋아!","비밀인데, 광산 안에 보라색 보석이 있대.","내일도 놀아 줘!","너 서울 가지 마! 여기 살아!","내 보물 상자 보여 줄까? 조개 세 개 있어.","오늘 꿈에 너 나왔어! 수박 들고!","너랑 노는 게 제일 재밌어!"]]},
-  {id:'haram',n:'하람',role:'광부',look:{t:'h',skin:'#f2c8a0',hair:'#6a3a7a',shirt:'#7a7a8c',pants:'#44445a',hat:'helmet',long:true},area:[11,3,19,5],
+  {id:'haram',n:'하람',role:'광부',look:{t:'h',skin:'#f2c8a0',hair:'#6a3a7a',shirt:'#e8dcc8',pants:'#4a5a7a',outfit:'overall',hat:'helmet',hs:'pony',accent:'#f8c838',smudge:true,shoes:'boots'},area:[11,3,19,5],
     love:['amethyst','c:bibim','gold'],like:['iron','copper','c:corn','mushroom'],hate:['lettuce','flower'],gift:['amethyst',1],
     lines:[["광산은 내려갈수록 좋은 광석이 나와.","돌을 깨다 보면 사다리가 나와. 그걸로 아래층에 가.","기운 떨어지면 바로 올라와.","광석은 돌쇠 아저씨한테 가져가면 도구를 강화해 줘.","곡괭이 날 무뎌지기 전에 갈아.","구리는 위층, 철은 더 아래층에 많아.","어두운 데 오래 있으면 해가 그리워져.","광산에선 욕심부리면 안 돼. 기운부터 챙겨."],
       ["다섯 층마다 승강기가 있어서 거기서부터 다시 갈 수 있어.","자수정은 귀해. 찾으면 비싸게 팔려.","비빔밥 먹고 내려가면 힘이 나.","오늘 바위에서 화석 같은 걸 봤는데 그냥 감자였어.","광산 다녀오면 비빔밥이 최고야.","김사장이 광산 분양한다고 왔다가 박쥐 보고 도망갔어.","자수정은 빛에 비추면 반짝여. 예쁘지?","너 체력 좋아졌다. 진짜로."],
       ["너랑 같이 탐험하면 무섭지 않아.","언젠가 제일 깊은 층에 가 보자.","내 헬멧 빌려줄까? 농담이야.","너랑 같이 내려가면 바위도 쉽게 깨져.","내 헬멧 진짜 빌려줄게. 이번엔 진심.","광산 맨 아래에 뭐가 있을지 같이 보자.","땀 흘린 뒤에 마시는 우유 맛 알지?"]]},
-  {id:'seoa',n:'서아',role:'마을 학생',look:{t:'h',skin:'#fde6d6',hair:'#8a5032',outfit:'sailor',hat:'band',long:true,accent:'#4a8ad0'},area:[16,8,27,10],
+  {id:'seoa',n:'서아',role:'마을 학생',look:{t:'h',skin:'#fde6d6',hair:'#8a5032',outfit:'sailor',hat:'band',hs:'twin',accent:'#4a8ad0',pretty:true,shoes:'knee',sz:.94},area:[16,8,27,10],
     love:['c:berrymilk','strawberry','c:pudding'],like:['flower','shell','c:matang','milk'],hate:['stone','catfish','c:kimchi'],gift:['c:berrymilk',1],
     lines:[["안녕하세요! 저 방과 후엔 광장에서 놀아요.","시험 기간엔 딸기우유가 최고예요.","농장 일 힘들지 않아요?","숙제 다 하고 나왔어요! 거의요.","교복 리본은 매일 아침 제가 직접 묶어요.","서울에서 오셨어요? 연예인 봤어요?","방학엔 저도 농장 일 도와 드릴 수 있어요!","분수 옆 벤치가 제 지정석이에요."],
       ["오늘 학교에서 그림 그렸는데 농장 그렸어요!","친구처럼 리본 두 개 묶어 볼까 고민 중이에요.","분수에 동전 던지면 소원이 이뤄진대요.","시험 망쳤어요… 딸기우유 있으면 기분 나아질 것 같은데.","광장 앞 꽃 진짜 예쁘지 않아요?","장래희망이 매일 바뀌어요. 오늘은 농부!","김사장 아저씨가 학교 앞에서 '아파트 퀴즈' 내고 다녀요. 이상해요.","비 오는 날 우산 쓰고 밭 보는 거 낭만 있어요."],
@@ -728,7 +730,10 @@ const TOWN_G=genTown();
 const TOWN_ST=[{k:'store',x:3,y:4,w:6,h:4},{k:'ranch',x:3,y:12,w:6,h:4},{k:'carpenter',x:21,y:4,w:6,h:4},{k:'vhouse',x:21,y:12,w:5,h:4},
   {k:'fishsign',x:5,y:17,w:1,h:1,wt:'river'},{k:'cave',x:14,y:0,w:3,h:3},{k:'fountain',x:17,y:11,w:2,h:2},{k:'board',x:12,y:8,w:1,h:1},
   {k:'tree',x:11,y:4,w:1,h:1},{k:'tree',x:19,y:3,w:1,h:1},{k:'tree',x:11,y:14,w:1,h:1},{k:'tree',x:19,y:14,w:1,h:1},{k:'tree',x:27,y:9,w:1,h:1},{k:'tree',x:2,y:9,w:1,h:1},{k:'tree',x:27,y:14,w:1,h:1}];
-const DEEP=[[40,'diamond',.03],[35,'emerald',.05],[30,'sapphire',.07],[25,'ruby',.09],[20,'platinum',.13]];
+const MINE_MAX=100;
+// [시작 층, 광석, 확률] — 시작 층보다 깊을수록 확률이 올라간다 (최대 2.2배)
+const deepP=(f,lv,p)=>p*Math.min(2.2,1+(f-lv)/30);
+const DEEP=[[50,'pinkdia',.02],[40,'diamond',.03],[35,'emerald',.05],[30,'sapphire',.07],[25,'ruby',.09],[20,'platinum',.13]];
 function genMine(f){
   const W=20,H=15,g=new Array(W*H).fill(7),obj={},I=(x,y)=>y*W+x,r=rng(f*7919+(S?S.day:1)*31);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++) if(x===0||x===W-1||y<=1||y===H-1) g[I(x,y)]=8;
@@ -738,8 +743,8 @@ function genMine(f){
     const i=I(x,y); if(g[i]!==7) continue; if(x<=3&&y<=4) continue;
     if(r()<.34){const v=r();let ore='stone';
       if(v<.02+Math.min(f,30)*.002) ore='amethyst'; else if(f>=10&&v<.13) ore='gold'; else if(f>=5&&v<.27) ore='iron'; else if(v<.42) ore='copper';
-      if(f>=20){let v2=r();for(const [lv,o,p] of DEEP){if(f>=lv){if(v2<p){ore=o;break;}v2-=p;}}}
-      obj[i]={k:'rock',ore,hp:f<5?1:f<10?2:f<20?3:f<30?4:5,col:Math.floor(r()*3)}; n++;}
+      if(f>=20){let v2=r();for(const [lv,o,p] of DEEP){if(f>=lv){const q=deepP(f,lv,p);if(v2<q){ore=o;break;}v2-=q;}}}
+      obj[i]={k:'rock',ore,hp:f<5?1:f<10?2:f<20?3:f<30?4:f<60?5:f<80?6:7,col:Math.floor(r()*3)}; n++;}
   }
   if(f%5===0||r()<.3){for(let t=0;t<60;t++){const x=1+Math.floor(r()*(W-2)),y=2+Math.floor(r()*(H-3)),i=I(x,y);if(g[i]===7&&!obj[i]&&!(x<=3&&y<=4)){obj[i]={k:'chest'};break;}}}
   return {g,obj,total:n,ladder:false,floor:f};
@@ -944,7 +949,8 @@ function drawIcon(c,k){
     LN(c,8,5,8.6,1.4,'#6a4a2a',.9);leaf(c,9,2.6,3.6,.8,'#6ac050');E(c,5,7.4,1.2,2,'rgba(255,255,255,.55)');}
   else if(k==='tangerine'){C(c,8,9.4,5.4,'#ff9a2a',true);C(c,8,4.6,.8,'#6a8a3a');leaf(c,8.4,4.2,3.4,.8,'#5aae40');for(const [a,b2] of [[5,8],[10,11],[7,12],[11,7]])C(c,a,b2,.35,'#e07a10');C(c,5.6,7,1,'#ffd08a');}
   else if(k==='shell'){c.beginPath();c.moveTo(8,14);c.lineTo(2,7);c.quadraticCurveTo(8,1,14,7);c.closePath();fl(c,'#f8c8b8');out(c,'#f8c8b8',true);for(let a=-2;a<=2;a++)LN(c,8,13.4,8+a*2.4,4+Math.abs(a)*1.2,'#e09a88',.5);}
-  else if(IT[k]&&IT[k].gem){const col=IT[k].ore;if(k==='diamond'){PG(c,[3,6,6,2.6,10,2.6,13,6,8,14.6],'#dff4ff',true);PG(c,[3,6,13,6,8,14.6],'#bfe6fb');LN(c,6,2.6,8,6,'#9ccce8',.5);LN(c,10,2.6,8,6,'#9ccce8',.5);C(c,5.6,4.4,.7,'#fff');}
+  else if(IT[k]&&IT[k].gem){const col=IT[k].ore;if(k==='pinkdia'){PG(c,[3,6,6,2.6,10,2.6,13,6,8,14.6],'#ffc8ea','#d0408a');PG(c,[3,6,13,6,8,14.6],'#ff9ad0');LN(c,6,2.6,8,6,'#ff70b8',.5);LN(c,10,2.6,8,6,'#ff70b8',.5);C(c,5.6,4.4,.8,'#fff');C(c,12.4,2.4,.6,'#fff');}
+    else if(k==='diamond'){PG(c,[3,6,6,2.6,10,2.6,13,6,8,14.6],'#dff4ff',true);PG(c,[3,6,13,6,8,14.6],'#bfe6fb');LN(c,6,2.6,8,6,'#9ccce8',.5);LN(c,10,2.6,8,6,'#9ccce8',.5);C(c,5.6,4.4,.7,'#fff');}
     else{PG(c,[8,1.6,13,6,11.6,13,4.4,13,3,6],col,true);PG(c,[8,1.6,10,6,8,13,6,6],dk(col,-.35));PG(c,[3,6,13,6,8,8],'rgba(255,255,255,.35)');C(c,6,4.6,.8,'#fff');}}
   else if(IT[k]&&IT[k].ore){blob(c,[[6,9.5,4.4],[10.4,9.5,4],[8,7,3.6]],'#8e949c',true);C(c,5.8,9,1.5,IT[k].ore,true);C(c,10,8,1.2,IT[k].ore,true);C(c,9,11.6,1,IT[k].ore,true);C(c,5.4,8.5,.4,'#fff');}
   else if(k==='amethyst'){PG(c,[8,1.5,11.5,6,10,14.5,6,14.5,4.5,6],'#a868e0',true);PG(c,[8,1.5,9.4,6,8,14.5,6.6,6],'#d0a4f8');PG(c,[3,8,5,6,6,14.5,3.6,13],'#8a4ac4',true);}
@@ -985,7 +991,7 @@ function prettyEye(c,x,y,s){
   c.beginPath();c.moveTo(x+s*1.5,y-1.1);c.lineTo(x+s*2.3,y-1.7);st(c,'#2a1418',.4);
 }
 function drawChar(c,ch,x,y,dir,ph,noShadow){
-  c.save();c.translate(x,y);
+  c.save();c.translate(x,y);if(ch.sz&&!noShadow)c.scale(ch.sz,ch.sz);
   if(!noShadow) E(c,0,0,5.4,1.8,'rgba(40,20,0,.2)');
   const walk=ph!=null, sw=walk?Math.sin(ph):0;
   c.translate(0,walk?-Math.abs(sw)*.9:Math.sin(nowMs/600)*.18);
@@ -1019,7 +1025,22 @@ function hairStyle(c,L,side,back,pre){
   else if(hs==='bob'){if(pre&&side)RR(c,-7,-17.4,6,8.6,2.4,H,true);
     if(!pre&&!back&&!side){RR(c,-7.4,-17,2.8,8.6,1.4,H,true);RR(c,4.6,-17,2.8,8.6,1.4,H,true);}
     if(pre&&back)RR(c,-7.2,-16.4,14.4,8,3.6,H,true);}
+  else if(hs==='spiky'){if(!pre){const sx=side?-1:0;for(const k of [-4.6,-2.2,.2,2.6,4.6])PG(c,[sx+k-1.5,-20.2,sx+k+.3,-23.8,sx+k+1.6,-20],H,true);}}
   else if(hs==='braid'){if(!pre){if(back){braid(-3.6);braid(3.6);}else if(side)braid(-4.6);else{braid(-6);braid(6);}}}
+}
+// 얼굴 꾸밈: 주근깨 · 검댕 · 반창고 · 수염 · 콧수염 · 안경
+function faceExtra(c,L,side){
+  if(L.freckles){const f=(x,y)=>{C(c,x,y,.3,'#c8805a');C(c,x+.9,y+.3,.3,'#c8805a');C(c,x+.3,y+.9,.3,'#c8805a');};if(side)f(2.6,-12.4);else{f(-4.8,-12.4);f(3.6,-12.4);}}
+  if(L.smudge)E(c,side?1.4:-3.8,-11.2,1.5,.8,'rgba(70,60,60,.38)');
+  if(L.bandaid){c.save();c.translate(side?1.6:3.8,-11.8);c.rotate(-.5);RR(c,-1.9,-.65,3.8,1.3,.5,'#f6d2a8','#c89a70');LN(c,-.3,-.5,-.3,.5,'#c89a70',.3);LN(c,.3,-.5,.3,.5,'#c89a70',.3);c.restore();}
+  if(L.beard){const B=L.beard;
+    if(side){c.beginPath();c.moveTo(-1.2,-12.8);c.quadraticCurveTo(-.8,-7.8,3,-8);c.quadraticCurveTo(6.4,-9.4,6.3,-12.6);c.quadraticCurveTo(4,-11,1.4,-12.2);c.closePath();fl(c,B);out(c,B,true);}
+    else{c.beginPath();c.moveTo(-6.2,-12.6);c.quadraticCurveTo(-5.6,-7.8,0,-7.4);c.quadraticCurveTo(5.6,-7.8,6.2,-12.6);c.quadraticCurveTo(3.4,-10.6,0,-11.2);c.quadraticCurveTo(-3.4,-10.6,-6.2,-12.6);c.closePath();fl(c,B);out(c,B,true);
+      c.beginPath();c.arc(0,-10.2,.9,.2,Math.PI-.2);st(c,'#6a3a2a',.5);}}
+  if(L.mustache){const B=L.mustache;if(side)E(c,3.6,-12.2,1.8,.8,B,true,-.2);else{E(c,-1.5,-12.2,1.9,.85,B,true,.25);E(c,1.5,-12.2,1.9,.85,B,true,-.25);}}
+  if(L.glasses){const G=L.glasses;
+    if(side){c.beginPath();c.arc(3.1,-13.6,2,0,TAU);fl(c,'rgba(255,255,255,.2)');st(c,G,.6);LN(c,1.1,-13.8,-2.8,-14.6,G,.5);}
+    else{[-2.4,2.4].forEach(x=>{c.beginPath();c.arc(x,-13.6,2,0,TAU);fl(c,'rgba(255,255,255,.2)');st(c,G,.6);});LN(c,-.4,-13.9,.4,-13.9,G,.6);}}
 }
 function human(c,L,side,back,walk,sw){
   const SK=L.skin,H=L.hair,o=L.outfit;
@@ -1109,6 +1130,7 @@ function human(c,L,side,back,walk,sw){
     else{eye(c,-2.4,-13.6);eye(c,2.4,-13.6);E(c,-3.9,-11.4,1.3,.75,'rgba(255,130,140,.45)');E(c,3.9,-11.4,1.3,.75,'rgba(255,130,140,.45)');c.beginPath();c.arc(0,-11.7,.85,.2,Math.PI-.2);st(c,'#8a3a2a',.45);}
   }
   hairStyle(c,L,side,back,false);
+  if(!back)faceExtra(c,L,side);
   // 모자·머리 장식
   const hat=L.hat;
   if(hat==='straw'){E(c,0,-19.6,8.8,2.3,'#f2d278',true);E(c,0,-21,5,3.2,'#f2d278',true);RR(c,-5,-20.6,10,1.3,.6,'#e0584a');}
@@ -1388,7 +1410,7 @@ function drawWeed(c,X,Y,se){
   [[-1.1,4.5],[-.45,5.6],[.3,5.8],[1,4.6]].forEach(([r,len],k)=>{c.save();c.translate(X+8+(k-1.5)*1.2,Y+13.4);c.rotate(r*.55);E(c,0,-len/2,1.5,len/2,k%2?l:a,dk(a,-.3));c.restore();});
 }
 // 광석마다 바위 모양: rock=바위 색 · col=광석 색 · edge=테두리 · sh=모양(dot 덩어리 · streak 줄무늬 · shard 결정) · glow=반짝
-const ORE_LOOK={copper:{col:'#f08a48',edge:'#8a3a10',sh:'dot'},iron:{rock:'#8a7a74',col:'#c8582a',edge:'#6a2a10',sh:'streak'},gold:{col:'#ffd23a',edge:'#9a7008',sh:'dot',glow:1},
+const ORE_LOOK={pinkdia:{rock:'#3a2a3e',col:'#ffa8dc',edge:'#d0408a',sh:'shard',glow:2},copper:{col:'#f08a48',edge:'#8a3a10',sh:'dot'},iron:{rock:'#8a7a74',col:'#c8582a',edge:'#6a2a10',sh:'streak'},gold:{col:'#ffd23a',edge:'#9a7008',sh:'dot',glow:1},
   platinum:{rock:'#5e6880',col:'#f4faff',edge:'#3a4a6a',sh:'dot',glow:1},amethyst:{col:'#c088f8',edge:'#6a2ab0',sh:'shard'},ruby:{rock:'#7a6a6e',col:'#ff2a4a',edge:'#7a0a1a',sh:'shard',glow:1},
   sapphire:{rock:'#6a7080',col:'#3a82ff',edge:'#102a7a',sh:'shard',glow:1},emerald:{rock:'#6a7a72',col:'#22d070',edge:'#0a5a2a',sh:'shard',glow:1},diamond:{rock:'#363a4a',col:'#eafcff',edge:'#5ab0e0',sh:'shard',glow:2}};
 function drawStone(c,X,Y,ore,col){
@@ -1869,6 +1891,10 @@ const npcOut=()=>S.time>=7*60&&S.time<(festToday()?22:21)*60;
 function npcUpdate(dt){
   if(MAPID!=='town') return;
   NPCS.forEach(n=>{const s=NST[n.id];s.mv=false;
+    if(S.walk&&S.walk.id===n.id&&!s.flee){const w=S.walk;w.dist+=Math.min(40,Math.hypot(S.px-w.lx,S.py-w.ly))/T;w.lx=S.px;w.ly=S.py;
+      const dx=S.px-s.x,dy=S.py-s.y,L=Math.hypot(dx,dy)||1;
+      if(L>150){s.x=S.px-(S.dir==='left'?-14:14);s.y=S.py;}else if(L>20){const sp=Math.max(70,L*2.6)*dt,m=Math.min(sp,L-18);s.x+=dx/L*m;s.y+=dy/L*m;s.mv=true;s.anim+=dt*1.4;}
+      s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');s.tx=null;return;}
     if(s.flee>0){// 맞고 도망가는 중
       s.flee-=dt;const dx=s.x-S.px,dy=s.y-S.py,L=Math.hypot(dx,dy)||1,sp=62*dt;
       const nx=s.x+dx/L*sp,ny=s.y+dy/L*sp;
@@ -2554,7 +2580,7 @@ function breakRock(i,x,y,o){
   if(o.ore==='stone'||Math.random()<.5) add('stone',1);
   if(o.ore!=='stone'){add(o.ore,1);pop(x,y,IT[o.ore].n+' +1','#ffe8a0');S.stats.ore++;}
   const left=Object.values(M.obj).filter(v=>v.k==='rock').length;
-  if(!MINE.ladder&&(left===0||Math.random()<.06+(1-left/MINE.total)*.25)){MINE.ladder=true;M.obj[i]={k:'ladder'};toast('아래로 가는 사다리를 찾았어요!');}
+  if(!MINE.ladder&&MINE.floor<MINE_MAX&&(left===0||Math.random()<.06+(1-left/MINE.total)*.25)){MINE.ladder=true;M.obj[i]={k:'ladder'};toast('아래로 가는 사다리를 찾았어요!');}
 }
 function petAnimal(a){
   if(a.pet){toast(a.name+' ('+ANIM[a.type].n+') · 마음 '+'♥'.repeat(Math.max(1,Math.round(a.love/200)))+(a.fedToday===false?' · 어제 굶었어요':''));return;}
@@ -2680,7 +2706,8 @@ function openChest(i,x,y){
   toast('보물상자에서 '+got.join(', ')+'을(를) 찾았어요!');
 }
 function descend(){
-  const f=MINE.floor+1;S.mineFloor=f;S.mineMax=Math.max(S.mineMax,f);MINE=genMine(f);goMap('mine',2,3,'down');const nd=DEEP.find(x=>x[0]===f);banner('반짝 광산 '+f+'층'+(nd?' · ✨ 여기부터 '+IT[nd[1]].n+'이(가) 나와요!':f%5===0?' · 승강기가 생겼어요':''));
+  if(MINE.floor>=MINE_MAX){toast('여기가 맨 아래층이에요!');return;}
+  const f=MINE.floor+1;S.mineFloor=f;S.mineMax=Math.max(S.mineMax,f);MINE=genMine(f);goMap('mine',2,3,'down');const nd=DEEP.find(x=>x[0]===f);if(f===MINE_MAX)setTimeout(()=>toast('🏁 반짝 광산 맨 아래 100층! 더는 내려갈 수 없어요. 핑크 다이아를 찾아봐요!'),1200);banner('반짝 광산 '+f+'층'+(f===MINE_MAX?' · 🏁 맨 아래층!':'')+(nd?' · ✨ 여기부터 '+IT[nd[1]].n+'이(가) 나와요!':f%5===0?' · 승강기가 생겼어요':''));
 }
 
 /* =================== 마을 사람 =================== */
@@ -2829,6 +2856,64 @@ function bonk(n){
   const say=(again?BONK_SAY2:BONK_SAY)[rnd(again?BONK_SAY2.length:BONK_SAY.length)];
   setTimeout(()=>toast(n.n+': "'+say+'" (호감 −'+(again?80:40)+')'),350);
 }
+/* ---- 🎈 마을 사람이랑 놀기: 가위바위보 · 취향 맞히기 · 산책 · 사진 · 안아 주기 (호감은 하루 한 번) ---- */
+const jr=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?'이랑':'랑';};
+function playGain(n,p,why){const r=S.rel[n.id];if(r.playDay===S.day)return '<p class="sub">'+why+' (호감은 하루 한 번만 올라요)</p>';r.playDay=S.day;r.pt=Math.min(1000,r.pt+p);S.stats.play=(S.stats.play||0)+1;
+  const s=NST[n.id];if(s&&MAPID==='town')burst(Math.floor(s.x/T),Math.floor((s.y-8)/T),'#ef5a7a',6,true);save();return '<p class="sub">💕 '+why+' 호감 +'+p+'</p>';}
+function openPlay(n){
+  const h=hearts(n.id),done=S.rel[n.id].playDay===S.day;
+  const B=(id,ic,t,d,lock)=>'<button class="btn'+(lock?' plain':'')+'" data-p="'+id+'" '+(lock?'disabled':'')+' style="display:block;width:100%;margin:6px 0;text-align:left;line-height:1.35">'+ic+' <b>'+t+'</b><br><span style="font-size:12px;font-weight:400">'+d+'</span></button>';
+  modal('<div class="dlg"><img src="'+npcPortrait(n)+'" alt=""><div class="t"><b>🎈 '+n.n+jr(n.n)+' 놀기</b><span class="sub">'+(done?'오늘은 이미 같이 놀았어요 · 더 놀아도 돼요':'같이 놀면 호감이 올라요 (하루 한 번)')+'</span>'+heartsHTML(h)+'</div></div>'+
+    B('rps','✊','가위바위보','이기면 작은 선물을 줘요')+B('quiz','💭','내 취향 맞혀 봐','제일 좋아하는 걸 맞히면 호감이 크게 올라요')+
+    B('walk','🚶','같이 산책하기',S.walk?'지금 다른 산책 중이에요':'2시간 동안 마을을 같이 걸어요 · 많이 걸을수록 좋아해요',!!S.walk)+
+    B('photo','📸','같이 사진 찍기',h<2?'하트 2개부터 · 조금 더 친해져요':'찍은 사진은 앨범에 모여요',h<2)+B('hug','🤗','꼭 안아 주기',h<6?'하트 6개부터':'하트 6개 단짝만!',h<6)+
+    '<div class="acts"><button class="btn plain" id="mAlb">📒 앨범</button><button class="btn plain" id="mNo">닫기</button></div>');
+  lastSheet='';$('mNo').onclick=closeModal;$('mAlb').onclick=openAlbum;
+  $('modal').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>({rps:playRps,quiz:playQuiz,walk:startWalk,photo:takePhoto,hug:playHug})[b.dataset.p](n));
+}
+function playEnd(n,html){modal(html+'<div class="acts"><button class="btn plain" id="mBack">다른 놀이</button><button class="btn" id="mOk">좋아요</button></div>');lastSheet='';$('mOk').onclick=closeModal;$('mBack').onclick=()=>openPlay(n);refreshBar();}
+function playRps(n){
+  const H=['✊','✌️','✋'],HN=['바위','가위','보'];
+  modal('<h2>✊✌️✋ '+n.n+jr(n.n)+' 가위바위보</h2><p class="sub">가위, 바위… 하나 골라요!</p><div class="acts">'+H.map((h,i)=>'<button class="btn" data-h="'+i+'" style="font-size:26px;padding:8px 16px">'+h+'</button>').join('')+'</div>');lastSheet='';
+  $('modal').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const me=+b.dataset.h,you=rnd(3),res=me===you?'draw':(me+1)%3===you?'win':'lose';
+    let prize='';if(res==='win'){const [k,q]=n.gift,m=Math.max(1,Math.round(q/5));add(k,m);prize='<p class="sub">🎁 '+IT[k].n+' '+m+'개를 받았어요!</p>';sfx('yay');}else sfx(res==='draw'?'pick':'talk');
+    const say={win:['으앗, 졌다! 너 가위바위보 고수구나?','억울해! 한 판 더 해!','졌다… 약속대로 선물!'],lose:['이겼다! 헤헤.','내가 이겼지롱~','다음엔 봐줄게!'],draw:['비겼네! 마음이 통했나 봐.','또 같은 거 냈어! 신기하다.']}[res];
+    if(res==='draw'){toast(n.n+': "'+say[rnd(say.length)]+'" 다시 한 번!');return;}
+    playEnd(n,'<h2>'+(res==='win'?'🎉 이겼어요!':'😝 졌어요!')+'</h2><p style="text-align:center;font-size:34px;margin:6px 0">'+H[me]+' <span style="font-size:16px">vs</span> '+H[you]+'</p><p style="text-align:center" class="sub">나: '+HN[me]+' · '+esc(n.n)+': '+HN[you]+'</p><div class="say">'+say[rnd(say.length)]+'</div>'+prize+playGain(n,15,'가위바위보를 했어요.'));});
+}
+function playQuiz(n){
+  const ans=n.love[rnd(n.love.length)],pool=n.hate.concat(['stone','wood','weed','hay','pebble']).filter(k=>IT[k]&&!n.love.includes(k)&&!n.like.includes(k)&&k!==ans);
+  const ch=[ans];while(ch.length<3&&pool.length)ch.push(pool.splice(rnd(pool.length),1)[0]);ch.sort(()=>Math.random()-.5);
+  modal('<h2>💭 '+n.n+'의 취향 맞히기</h2><div class="say">"내가 제일 좋아하는 건 뭘까~? 맞혀 봐!"</div><div class="acts" style="flex-wrap:wrap">'+ch.map(k=>'<button class="btn plain" data-k="'+k+'" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:84px"><img src="'+icon(k)+'" style="width:40px;height:40px" alt="">'+IT[k].n+'</button>').join('')+'</div>');lastSheet='';
+  $('modal').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,ok=k===ans;S.rel[n.id].known[ans]='love';
+    sfx(ok?'yay':'talk');playEnd(n,'<h2>'+(ok?'⭕ 정답!':'❌ 땡!')+'</h2><div class="say">'+(ok?'우와, 어떻게 알았어? 나 '+IT[ans].n+' 진짜 좋아해!':'아니야~ 나는 '+IT[ans].n+'을(를) 제일 좋아해! 기억해 줘.')+'</div>'+
+      '<p class="sub">선물 칸에 '+IT[ans].n+' = 💖 좋아함 으로 적어 뒀어요.</p>'+playGain(n,ok?30:8,ok?'취향을 맞혔어요!':'취향을 알게 됐어요.'));});
+}
+function startWalk(n){if(!npcOut()){toast('밤이라 산책은 내일 해요.');return;}if(MAPID!=='town'){toast('마을에서만 같이 걸을 수 있어요.');return;}
+  const s=NST[n.id];S.walk={id:n.id,until:S.time+120,dist:0,lx:S.px,ly:S.py};if(s)s.tx=null;closeModal();sfx('yay');banner('🚶 '+n.n+jr(n.n)+' 산책 시작! 2시간 동안 같이 걸어요');}
+function walkTick(){const w=S.walk;if(!w)return;if(MAPID!=='town'){endWalk(true);return;}if(S.time>=w.until||!npcOut())endWalk(false);}
+function endWalk(left){const w=S.walk;S.walk=null;const n=NPCS.find(x=>x.id===w.id);if(!n)return;const d=Math.round(w.dist);
+  const p=d>=60?40:d>=25?25:10;let extra='';
+  if(d>=60){const [k,q]=n.gift,m=Math.max(1,Math.round(q/4));add(k,m);extra='<p class="sub">🎁 산책하다 '+n.n+'이(가) '+IT[k].n+' '+m+'개를 줬어요.</p>';}
+  const say=left?'마을 밖까지는 못 가~ 다음에 또 같이 걷자!':d>=60?'와, 오늘 진짜 많이 걸었다! 너랑 걸으니까 하나도 안 힘들어.':d>=25?'산책 좋았어! 바람이 시원했지?':'헤헤, 오늘은 별로 안 걸었네. 다음엔 더 멀리 가자!';
+  sfx('yay');playEnd(n,'<div class="dlg"><img src="'+npcPortrait(n)+'" alt=""><div class="t"><b>🚶 '+n.n+jr(n.n)+' 산책 끝</b><span class="sub">같이 '+d+'칸 걸었어요</span>'+heartsHTML(hearts(n.id))+'</div></div><div class="say">'+say+'</div>'+extra+playGain(n,p,'같이 '+d+'칸 걸었어요.'));}
+function photoImg(n,day){
+  const cv=document.createElement('canvas');cv.width=240;cv.height=180;const c=cv.getContext('2d');c.scale(4,4);c.lineJoin='round';c.lineCap='round';
+  const se=seasonOf(day),sky=['#ffe0ee','#bfe6ff','#ffe2c0','#e4ecf8'][se],gr=['#9ad46a','#6cc04a','#d8b060','#f4f8fc'][se];
+  const g=c.createLinearGradient(0,0,0,45);g.addColorStop(0,sky);g.addColorStop(.62,'#ffffff');g.addColorStop(.63,gr);g.addColorStop(1,dk(gr,.12));c.fillStyle=g;c.fillRect(0,0,60,45);
+  C(c,51,7,3.6,'#fff6c0');E(c,12,8,5,2,'rgba(255,255,255,.9)');E(c,16,7,3.4,2.2,'rgba(255,255,255,.9)');
+  const r=rng(day*31+n.id.length*7);for(let k=0;k<14;k++){const fx=2+r()*56,fy=30+r()*14;C(c,fx,fy,.7,['#ff86b0','#ffd23a','#ffffff','#b890ff'][k%4]);}
+  drawChar(c,myChar(),22,39,'down',null,false);drawChar(c,n.look,38,39,'down',null,false);
+  heart(c,30,13,2.6,'#ff6a8a');c.globalAlpha=.9;txt(c,SEASON[se]+' '+domOf(day)+'일',30,43.4,2.6,'#ffffff');c.globalAlpha=1;
+  return cv.toDataURL();}
+function takePhoto(n){S.album=S.album||{};const first=!S.album[n.id];S.album[n.id]=S.day;sfx('pick');
+  playEnd(n,'<h2>📸 찰칵!</h2><img src="'+photoImg(n,S.day)+'" style="width:100%;border-radius:12px;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2)" alt=""><div class="say">'+['브이! ✌️ 잘 나왔어?','나 눈 감은 거 아니지?','이 사진 나도 하나 줘!'][rnd(3)]+'</div><p class="sub">'+(first?'📒 앨범에 새 사진이 들어갔어요!':'📒 앨범 사진을 새로 바꿨어요.')+' ('+Object.keys(S.album).length+'/'+NPCS.length+')</p>'+playGain(n,20,'같이 사진을 찍었어요.'));}
+function openAlbum(){const A=S.album||{},L=NPCS.filter(n=>A[n.id]);
+  modal('<h2>📒 추억 앨범 '+L.length+'/'+NPCS.length+'</h2><p class="sub">마을 사람과 같이 찍은 사진이에요. 모두 모으면 업적!</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
+    NPCS.map(n=>A[n.id]?'<div style="text-align:center;font-size:12px"><img src="'+photoImg(n,A[n.id])+'" style="width:100%;border-radius:8px;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)" alt="">'+esc(n.n)+'</div>':'<div style="text-align:center;font-size:12px;color:#a89a88;border:2px dashed #d8c8b0;border-radius:8px;padding:30px 4px">'+esc(n.n)+'<br>아직 없어요</div>').join('')+
+    '</div><div class="acts"><button class="btn" id="mOk">닫기</button></div>');lastSheet='';$('mOk').onclick=closeModal;}
+function playHug(n){const s=NST[n.id];if(s&&MAPID==='town')for(let k=0;k<3;k++)setTimeout(()=>burst(Math.floor(s.x/T),Math.floor((s.y-10)/T),'#ff7a9a',8,true),k*200);sfx('yay');
+  playEnd(n,'<div class="dlg"><img src="'+npcPortrait(n)+'" alt=""><div class="t"><b>🤗 꼬옥</b>'+heartsHTML(hearts(n.id))+'</div></div><div class="say">'+['에헤헤… 갑자기 안아 주니까 쑥스럽다.','따뜻하다. 너랑 친구라서 좋아.','오늘 힘들었는데 다 풀렸어!','…조금만 더 이러고 있자.'][rnd(4)]+'</div>'+playGain(n,25,'꼭 안아 줬어요.'));}
 function talk(n){
   const r=S.rel[n.id];let add2='';
   if(!r.mad&&npcOut()&&heartEvent(n))return;
@@ -2845,8 +2930,8 @@ function talk(n){
   if(isBday(n.id))text=['오늘 내 생일인 거 알아? 헤헤.','생일이라 그런지 기분이 좋아!','오늘 내 생일이야! …선물은 없어도 돼. 진짜로. 아마도.'][rnd(3)];
   if(h>=3&&!r.got){r.got=true;const [k,q]=n.gift;add(k,q);refreshBar();add2=`<p class="sub">${n.n}에게서 ${IT[k].n} ${q}개를 받았어요.</p>`;text='늘 고마워서 준비했어. 받아 줘!';}
   if(!npcOut()) text='벌써 밤이네. 이만 들어가 봐야겠어.';
-  dialog(n,text,add2+`<div class="acts" style="margin-top:6px;justify-content:flex-start"><button class="btn plain" id="mBonk" style="font-size:13px;padding:6px 12px">🔨 뿅망치로 콩!</button></div>`);
-  $('mBonk').onclick=()=>bonk(n);
+  dialog(n,text,add2+`<div class="acts" style="margin-top:6px;justify-content:flex-start">${npcOut()?'<button class="btn" id="mPlay" style="font-size:14px;padding:6px 14px">🎈 같이 놀기</button>':''}<button class="btn plain" id="mBonk" style="font-size:13px;padding:6px 12px">🔨 뿅망치로 콩!</button></div>`);
+  $('mBonk').onclick=()=>bonk(n);if($('mPlay'))$('mPlay').onclick=()=>openPlay(n);
 }
 function gift(n,k){
   const r=S.rel[n.id];
@@ -3157,6 +3242,7 @@ let questAcc=0,payNow=false;
 function questTick(dt){
   questAcc+=dt;if(questAcc<.8)return;questAcc=0;if(VISIT)return;
   {const t=tournNow();if(t&&S.time>=t.start+120&&!busy()&&!fish){finishTourn();return;}}
+  if(S.walk&&!busy())walkTick();
   if(seoulPending)return;
   if(kreqOn()&&S.kreqTold!==S.day&&kreqReady()){S.kreqTold=S.day;banner('📦 김사장 의뢰를 들어줄 수 있어요! 메뉴 → 아파트 대작전');}
   const q=QUESTS[S.quest];if(!q)return;
@@ -3176,7 +3262,7 @@ function questTick(dt){
 if(alv)seoulPending=true;
   letterModal(AGENT+'의 문자',q.letter,`<p class="sub">${rw}${rw?tail:tail.replace(/^ · /,'')}</p>`,()=>{if(alv){banner(APT_LV[alv].b);burst(Math.floor(S.px/T),Math.floor(S.py/T)-1,'#ffd23a',20);setTimeout(function go(){if(busy())setTimeout(go,400);else seoulScene(alv,()=>{seoulPending=false;});},900);}});
 }
-function questText(){if(VISIT)return '🏡 '+S.name+'네 구경 중 · 눌러서 메뉴';{const t=tournNow();if(t)return '🎣 낚시 대회 · 최고 '+(t.best?t.best+'cm':'-')+' · 남은 '+Math.max(0,t.start+120-S.time)+'분';}const q=QUESTS[S.quest];if(!q)return '👑 강남 펜트하우스 주인';if(q.rw.pay){const [a,b]=q.p();if(a>=b)return '💸 '+q.t+' 낼 수 있어요! (눌러서 내기)';}const [a,b]=q.p();return '할 일 · '+q.t+' '+(b>=1000?Math.floor(a/b*100)+'%':Math.min(a,b)+'/'+b);}
+function questText(){if(VISIT)return '🏡 '+S.name+'네 구경 중 · 눌러서 메뉴';if(S.walk){const n=NPCS.find(x=>x.id===S.walk.id);if(n)return '🚶 '+n.n+jr(n.n)+' 산책 중 · '+Math.round(S.walk.dist)+'칸 · 남은 '+Math.max(0,S.walk.until-S.time)+'분';}{const t=tournNow();if(t)return '🎣 낚시 대회 · 최고 '+(t.best?t.best+'cm':'-')+' · 남은 '+Math.max(0,t.start+120-S.time)+'분';}const q=QUESTS[S.quest];if(!q)return '👑 강남 펜트하우스 주인';if(q.rw.pay){const [a,b]=q.p();if(a>=b)return '💸 '+q.t+' 낼 수 있어요! (눌러서 내기)';}const [a,b]=q.p();return '할 일 · '+q.t+' '+(b>=1000?Math.floor(a/b*100)+'%':Math.min(a,b)+'/'+b);}
 function openQuests(tab){
   if(typeof tab!=='string')tab='main';const tabs=kreqOn()?[['main','🏙️ 대작전'],['req','📦 김사장 의뢰'+(kreqReady()?' ●':'')]]:null;
   if(tab==='req'&&tabs){const L=kreqs(),dn=S.kreq.done,nx=KREQ_GIFT.find(x=>x[0]>dn),sw=S.kreq.swap===S.day;
@@ -3540,6 +3626,10 @@ const ACH=[
   ['rainbow','무지개를 낚다','무지개송어 낚기',()=>!!(S.dex&&S.dex.rainbow),400,'무지개 낚시꾼'],
   ['mine10','광부','광산 10층 가기',()=>S.mineMax>=10,300,'광부'],
   ['mine20','깊은 곳으로','광산 20층 가기',()=>S.mineMax>=20,1000,'두더지'],
+  ['mine100','광산의 끝','광산 100층 가기',()=>S.mineMax>=100,10000,'땅끝 광부'],
+  ['pinkdia','핑크빛 행운','핑크 다이아몬드 캐기',()=>!!(S.dex&&S.dex.pinkdia),5000,'핑크 다이아'],
+  ['album','추억 수집가','마을 사람 모두와 사진 찍기',()=>!!S.album&&NPCS.every(n=>S.album[n.id]),2000,'추억 수집가'],
+  ['play30','마을 친구','마을 사람이랑 30번 놀기',()=>(S.stats.play||0)>=30,1500,'마을 친구'],
   ['jewel1','멋쟁이','보석 공방에서 장신구 만들기',()=>(S.jwMade||0)>=1,500,'멋쟁이'],
   ['diatool','다이아 장인','도구 하나를 다이아로 강화',()=>S.tools&&Object.values(S.tools).some(v=>v>=4),3000,'다이아 장인'],
   ['mine40','땅속 탐험가','광산 40층 가기',()=>S.mineMax>=40,5000,'땅속 탐험가'],
@@ -3579,6 +3669,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:66,d:'12월 1일',t:'마을 사람 새 얼굴 · 같이 놀기 · 광산 100층',items:['👵 마을 사람들 생김새가 다 달라졌어요: 봉순 할머니는 안경에 앞치마, 은비는 땋은 머리 주근깨 멜빵바지, 돌쇠는 덩치 큰 수염 목수, 바다 할아버지는 하얀 수염, 다온이는 작은 꼬마에 삐죽 머리 반창고, 하람이는 포니테일 광부, 서아는 양갈래 교복','🎈 말을 걸면 [같이 놀기]: ✊ 가위바위보 (이기면 선물) · 💭 취향 맞히기 · 🚶 2시간 같이 산책 (따라와요!) · 📸 같이 사진 찍기 (📒 앨범) · 🤗 안아 주기 (하트 6개)','같이 놀면 하루 한 번 호감이 올라요 · 업적 「추억 수집가」「마을 친구」','⛏️ 광산이 100층까지! 깊이 갈수록 보석이 더 자주 나와요 (60층·80층부터 바위가 더 단단)','💗 50층부터 핑크 다이아몬드 (1,600원) · 보석 공방에서 💗 핑크 다이아 목걸이 · 업적 「광산의 끝」「핑크빛 행운」']},
   {v:65,d:'12월 1일',t:'💍 솔내 보석 공방',items:['솔내 마을 위쪽에 보라 지붕 보석 공방이 열렸어요 (오전 8시~오후 8시)','광산 보석 + 주괴로 장신구를 만들어요: 자수정·루비·다이아 반지, 사파이어·에메랄드·다이아 목걸이','반지 하나 · 목걸이 하나를 끼면 힘이 생겨요 — 기운 아끼기 · 나무·바위 세게 · 낚시 잘 · 출하 값 올리기 (낄 때 몸에서 반짝여요)','💎 금 도구를 다이아 도구로 한 단계 더! (40,000원 + 다이아몬드 2 + 백금 주괴 2)','장신구는 팔아도 비싸요 · 한꺼번에 출하할 때는 안 들어가요 · 업적 「멋쟁이」「다이아 장인」']},
   {v:64,d:'12월 1일',t:'자동 낚시 중 화면 꺼짐 막기',items:['📱 모바일에서 자동 낚시를 돌리면 화면이 꺼져서 멈추던 것을 고쳤어요 — 자동 낚시 중에는 화면이 켜져 있어요','자동 낚시를 멈추면 다시 원래대로 꺼져요 · 아주 옛날 폰은 안 될 수 있어요 (그땐 안내가 나와요)']},
   {v:63,d:'12월 1일',t:'🚲 탈것',items:['만물상에서 탈것을 사요: 🚲 자전거 6,000원 (1.5배) · 🛵 오토바이 30,000원 (2배) · ⚡ 전기차 150,000원 (3배 · 하얀 오픈카)','오른쪽 아래 [타기] 버튼이나 키보드 R로 타고 내려요 · 톡 눌러서 걸어가기도 빨라져요','밖에서만 타요 (집 · 광산에선 저절로 내려요) · 여러 대면 만물상에서 탈 것을 골라요']},
@@ -4059,7 +4150,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201101153';let verShown=false;
+const BUILD='20261201105320';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -4391,7 +4482,7 @@ function render(){
   if(petHere()){const p=S.pet;L.push([p.y,()=>drawPet(c,p.type,p.x,p.y,p.dir||'right',p.mv?(p.an||0)*12:null,false,p.wear,p.wcol)]);}
   if(MAPID==='farm')S.animals.forEach(a=>L.push([a.y,()=>drawAnimal(c,a.type,a.x,a.y,a.dir||'right',a.mv?(a.an||0)*8:null)]));
   const showNpc=MAPID==='town'&&npcOut();
-  if(showNpc)NPCS.forEach(n=>{const s=NST[n.id];L.push([s.y,()=>drawChar(c,n.look,s.x,s.y,s.dir,s.mv?s.anim*10:null)]);});
+  if(showNpc)NPCS.forEach(n=>{const s=NST[n.id];L.push([s.y,()=>{drawChar(c,n.look,s.x,s.y,s.dir,s.mv?s.anim*10:null);if(S.walk&&S.walk.id===n.id)heart(c,s.x,s.y-31+Math.sin(nowMs/300),2.2,'#ff6a8a');}]);});
   L.push([S.py,()=>drawPlayerAt(c)]);
   drawTownFund(c,L);
   L.sort((a,b)=>a[0]-b[0]);
