@@ -2027,8 +2027,29 @@ function drawPet(c,type,x,y,dir,ph,noShadow,wear,wcol){
 }
 const petHere=()=>!!(S&&S.pet&&M&&M.out&&!M.mine);
 function petAt(tx,ty){const p=S.pet;if(!p||!petHere())return null;return Math.floor(p.x/T)===tx&&Math.floor((p.y-2)/T)===ty?p:null;}
+let fetchBall=null;
+function throwBall(p){
+  const d={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]}[S.dir];let n=5,[tx,ty]=ptile();
+  for(let k=1;k<=5;k++){const x=tx+d[0]*k,y=ty+d[1]*k;if(!inMap(x,y)||solid(x,y)){n=k-1;break;}}
+  if(n<2){toast('여긴 좁아요. 넓은 쪽을 보고 던져 주세요.');return;}
+  const ex=(tx+d[0]*n)*T+8,ey=(ty+d[1]*n)*T+12;
+  fetchBall={x:S.px,y:S.py-8,sx:S.px,sy:S.py-8,ex,ey,t:0,phase:'fly',cat:p.type==='cat'};swing('rod');sfx('pick');
+}
+function fetchUpdate(dt){
+  const b=fetchBall,p=S.pet;if(!b)return false;if(!p||!petHere()){fetchBall=null;return false;}
+  if(b.phase==='fly'){b.t+=dt*1.6;const k=Math.min(1,b.t);b.x=b.sx+(b.ex-b.sx)*k;b.y=b.sy+(b.ey-b.sy)*k-Math.sin(k*Math.PI)*(b.cat?4:18);if(k>=1)b.phase='chase';return false;}
+  if(b.phase==='chase'){const dx=b.x-p.x,dy=b.y-p.y,L=Math.hypot(dx,dy);if(L<4){b.phase='back';sfx('pick');return true;}
+    const sp=110*dt;p.x+=dx/L*Math.min(sp,L);p.y+=dy/L*Math.min(sp,L);p.mv=true;p.an=(p.an||0)+dt*1.5;if(Math.abs(dx)>.5)p.dir=dx<0?'left':'right';return true;}
+  if(b.phase==='back'){b.x=p.x+(p.dir==='left'?-5:5);b.y=p.y-5;const dx=S.px-p.x,dy=S.py-p.y;if(Math.hypot(dx,dy)<14){fetchBall=null;dailyUse().fetch=1;p.love=Math.min(1000,p.love+25);
+      burst(Math.floor(p.x/T),Math.floor((p.y-8)/T),'#ef5a7a',8,true);sfx('yay');toast(p.type==='cat'?iga(p.name)+' 털실을 굴려 왔어요! 골골골~ (마음 +25)':iga(p.name)+' 공을 물어 왔어요! 꼬리가 프로펠러예요. (마음 +25)');return false;}}
+  return false;
+}
+function drawFetchBall(c){const b=fetchBall;if(!b)return;E(c,b.x,b.phase==='fly'?b.sy+(b.ey-b.sy)*Math.min(1,b.t)+8:b.y+8,2.4,.8,'rgba(40,20,0,.18)');
+  if(b.cat){C(c,b.x,b.y,2.4,'#f08ab0','#c0608a');LN(c,b.x-1.6,b.y-.6,b.x+1.4,b.y+1,'#ffd0e0',.5);LN(c,b.x-1,b.y+1.4,b.x+1.6,b.y-1,'#ffd0e0',.5);}
+  else{C(c,b.x,b.y,2.2,'#d8f050','#a8c030');c.beginPath();c.arc(b.x-2.6,b.y,2.4,-.9,.9);st(c,'#ffffff',.5);}}
 function petUpdate(dt){
   const p=S.pet;if(!p||!petHere())return;
+  if(fetchUpdate(dt))return;
   const bx=S.px+(S.dir==='left'?13:S.dir==='right'?-13:8),by=S.py+(S.dir==='up'?10:S.dir==='down'?-4:2);
   const dx=bx-p.x,dy=by-p.y,L=Math.hypot(dx,dy);
   if(L>3){const sp=Math.min(95,30+L*2.4)*dt;p.x+=dx/L*Math.min(sp,L);p.y+=dy/L*Math.min(sp,L);p.mv=true;p.an=(p.an||0)+dt;if(Math.abs(dx)>.5)p.dir=dx<0?'left':'right';}
@@ -2214,6 +2235,7 @@ function plan(qx,qy){
   const ans=animalsAt(x,y),anU=ans.find(a=>!a.pet),o0=M.obj[I(x,y)];
   if(anU) return {l:'쓰다듬기',f:()=>petAnimal(anU),hot:1,a:1};
   if(ans.length&&o0&&o0.k==='pick') return {l:'줍기',f:()=>{add(o0.item,1);delete M.obj[I(x,y)];burst(x,y,'#fff8c0',5);sfx('pick');pop(x,y,IT[o0.item].n+' +1');refreshBar();},hot:1,a:1};
+  if(pt&&pt.pet&&!dailyUse().fetch&&!fetchBall) return {l:pt.type==='cat'?'🧶 털실 굴려 주기':'🎾 공 던지기',hot:1,a:1,f:()=>throwBall(pt)};
   if(pt) return {l:pt.pet?pt.name+' 보기':'쓰다듬기',hot:!pt.pet,a:!pt.pet,weak:pt.pet,f:()=>{if(!pt.pet){pt.pet=true;pt.love=Math.min(1000,pt.love+20);burst(Math.floor(pt.x/T),Math.floor((pt.y-8)/T),'#ef5a7a',5,true);sfx('pick');toast(iga(pt.name)+(pt.type==='dog'?' 꼬리를 흔들어요!':' 골골송을 불러요.'));}else toast(pt.name+' · 마음 '+'♥'.repeat(Math.max(1,Math.round(pt.love/200))));}};
   if(ans.length) return {l:ANIM[ans[0].type].n+' 보기',f:()=>petAnimal(ans[0]),weak:1};
   const st=structAt(x,y);
@@ -3142,7 +3164,7 @@ function endDay(passed){
     const reqMiss=reqNext();if(reqMiss)setTimeout(()=>toast(reqMiss),2600);
     let petGift=null;
     if(S.pet){S.pet.love=Math.max(0,Math.min(1000,S.pet.love+(S.pet.pet?10:-5)));S.pet.pet=false;
-      if(S.pet.love>=150&&Math.random()<.35){const it=FORAGE[ns][rnd(FORAGE[ns].length)];for(let t=0;t<20;t++){const x=6+rnd(6),y=6+rnd(3),i=y*32+x;if(F.g[i]===0&&!F.obj[i]){F.obj[i]={k:'pick',item:it};petGift=it;break;}}}}
+      if(S.pet.love>=150&&Math.random()<(S.pet.love>=400?.55:.35)){const HI=['clover','amethyst','gold','songi','ginseng','scroll:town','scroll:home'],it=S.pet.love>=400&&Math.random()<.35?HI[rnd(HI.length)]:FORAGE[ns][rnd(FORAGE[ns].length)];for(let t=0;t<20;t++){const x=6+rnd(6),y=6+rnd(3),i=y*32+x;if(F.g[i]===0&&!F.obj[i]){F.obj[i]={k:'pick',item:it};petGift=it;break;}}}}
     const helpNotes=runHelpers();
     const mailN=mailMorning();
     const invNews=investNight();
@@ -3440,6 +3462,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:59,d:'12월 1일',t:'🐶 반려동물이랑 놀기',items:['쓰다듬은 다음 한 번 더 누르면 🎾 공 던지기 (고양이는 🧶 털실 굴려 주기) — 달려가서 물어 와요! 하루 한 번 마음 +25','마음이 4칸 넘으면 밤사이 물어 오는 보물이 좋아져요: 네잎클로버 · 자수정 · 금 · 송이 · 산삼 · 귀환서','바라보는 쪽에 넓은 자리가 있어야 던질 수 있어요']},
   {v:58,d:'12월 1일',t:'투자 수익률',items:['📈 김사장 투자에 넣은 돈 · 지금 금액 · 번 돈(잃은 돈) · 전체 수익률 %가 나와요','상품마다 넣은 돈과 수익률, 어젯밤 오르내림도 따로 보여요 · 찾을 때 얼마 벌었는지 알려 주고, 찾은 돈의 수익도 모아서 보여 줘요','예전부터 넣어 둔 돈은 오늘 금액부터 수익률을 계산해요']},
   {v:57,d:'12월 1일',t:'계절 끝 알림',items:['⚠️ 계절이 끝나기 전에 다 못 자라는 씨앗을 심으려 하면 먼저 물어봐요 (실내 화분 텃밭은 계절 상관없어요)','🌱 씨앗 심기 도우미도 다 못 자랄 씨앗은 안 심어요','📅 계절 끝 사흘 전부터 아침 소식으로 "며칠 남았는지 · 꼭 거둘 작물 · 못 자랄 작물"을 알려 줘요','만물상 씨앗 목록에 이번 계절 안에 못 자라는 씨앗은 ⚠️ 표시']},
   {v:56,d:'12월 1일',t:'⛏️ 깊은 광산',items:['광산 깊은 층에 새 광물: 20층 백금 광석(150원) · 25층 루비(260원) · 30층 사파이어(360원) · 35층 에메랄드(480원) · 40층 다이아몬드(750원)','보석이 든 바위는 반짝반짝 빛나요 · 깊을수록 바위가 단단해져요 (20층 4번, 30층 5번)','깊은 층 보물상자에서도 보석이 나와요 · 대장간에서 백금 주괴(1,000원)도 만들어요','업적: 땅속 탐험가(40층) · 반짝반짝(다이아몬드)']},
@@ -3597,7 +3620,7 @@ function openRanch(tab){
   const cap=8, n=S.animals.length;
   const tabs=[['animals','동물 사기'],['pet','반려동물'],['hay','건초'],['mine','내 동물']];
   if(tab==='pet'){
-    const rows2=S.pet?[{ico:'a:'+S.pet.type,t:S.pet.name+' · '+PETS[S.pet.type].n,s:'마음 '+heartsHTML(Math.round(S.pet.love/100))+' · 농장에서 졸졸 따라다녀요. 매일 쓰다듬어 주세요.',btns:[['이름',()=>renameModal(S.pet,PETS[S.pet.type].n,()=>openRanch('pet')),false,'plain']]}]
+    const rows2=S.pet?[{ico:'a:'+S.pet.type,t:S.pet.name+' · '+PETS[S.pet.type].n,s:'마음 '+heartsHTML(Math.round(S.pet.love/100))+' · 매일 쓰다듬고 '+(S.pet.type==='cat'?'털실 굴려 주기':'공 던지기')+'로 놀아 주세요. 마음이 깊을수록 밤사이 '+(S.pet.love>=400?'<b>보석·네잎클로버</b>까지 ':'')+'보물을 물어 와요.',btns:[['이름',()=>renameModal(S.pet,PETS[S.pet.type].n,()=>openRanch('pet')),false,'plain']]}]
       :Object.entries(PETS).map(([id,p])=>({ico:'a:'+id,t:p.n,s:`${won(p.price)} · 농장에서 따라다니고, 친해지면 밤새 나물을 물어 와요`,
         btns:[['데려오기',()=>buy(p.price,()=>{S.pet={type:id,name:p.names[rnd(p.names.length)],love:100,pet:false,x:S.px,y:S.py};sfx('yay');toast(p.n+' '+S.pet.name+'(이)가 가족이 됐어요! 농장에서 기다리고 있어요.');},()=>openRanch(tab)),S.money<p.price]]}));
     if(S.pet){const P=S.pet;P.wearOwn=P.wearOwn||{};const tw=petTry?petTry.wear:P.wear,tc=petTry&&petTry.wcol!=null?petTry.wcol:P.wcol;
@@ -3910,7 +3933,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201073744';let verShown=false;
+const BUILD='20261201075345';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -4206,6 +4229,7 @@ function render(){
   }
   M.st.forEach(s=>L.push([(s.y+s.h)*T-(s.k==='kitchen'?8:0),()=>drawStruct(c,s,night,lights)]));
   if(M.house)S.house.furn.forEach(f=>{const d=FURN[f.id];L.push([d.flat||d.wall?-1:(f.y+d.h)*T,()=>{if(f.flip){c.save();c.translate((f.x*2+d.w)*T/2,0);c.scale(-1,1);c.translate(-(f.x*2+d.w)*T/2,0);}drawFurn(c,f.id,f.x*T,f.y*T,night,f);if(f.flip)c.restore();}]);if(f.id==='lamp'||f.id==='fire'||f.id==='moodlamp'||f.id==='chandelier')lights.push(['lamp',f.x*T+8,f.y*T-6]);if(f.id==='garland')lights.push(['lamp',f.x*T+16,f.y*T]);});
+  if(fetchBall)L.push([fetchBall.y+6,()=>drawFetchBall(c)]);
   if(petHere()){const p=S.pet;L.push([p.y,()=>drawPet(c,p.type,p.x,p.y,p.dir||'right',p.mv?(p.an||0)*12:null,false,p.wear,p.wcol)]);}
   if(MAPID==='farm')S.animals.forEach(a=>L.push([a.y,()=>drawAnimal(c,a.type,a.x,a.y,a.dir||'right',a.mv?(a.an||0)*8:null)]));
   const showNpc=MAPID==='town'&&npcOut();
