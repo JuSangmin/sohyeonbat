@@ -1662,7 +1662,19 @@ const NEWS=['오늘 서울 집값 0.3% 올랐습니다 ^^ 고객님 상추값은
 
 /* =================== 반려동물·게시판·항아리 =================== */
 const PETS={dog:{n:'강아지',price:3000,names:['바둑이','콩떡','초코','인절미']},cat:{n:'고양이',price:3000,names:['치즈','까망','모찌','호떡']}};
-function drawPet(c,type,x,y,dir,ph,noShadow){
+// 반려동물 옷 — 옆모습만 있다 (오른쪽 보기 기준 좌표). mid: 몸 다음·머리 전 / 그 외: 머리 다음
+const PET_WEAR=[['','없음',0],['ribbon','리본',600],['bandana','반다나',800],['party','고깔모자',900],['cape','망토',1200],['crown','꽃 화관',1500]];
+function petWear(c,type,w,col,mid){
+  if(!w)return;const A=col||'#ef5a6a',cat=type==='cat',hx=cat?4.4:4,hy=cat?-9:-8.6;
+  if(mid){
+    if(w==='cape'){c.beginPath();c.moveTo(2.6,-8.4);c.quadraticCurveTo(-2,-9.6,-5.4,-5.4);c.quadraticCurveTo(-3,-3.2,1.2,-4.6);c.closePath();fl(c,A);out(c,A,true);C(c,2.4,-7.4,.8,'#ffd23a',true);}
+    return;}
+  if(w==='bandana'){const by=cat?-6.4:-6;RR(c,1.4,by-.8,5,1.4,.6,A,true);PG(c,[1.8,by,6,by,3.6,by+3.6],A,true);C(c,3,by+.9,.35,'#ffffff');C(c,4.6,by+.9,.35,'#ffffff');C(c,3.7,by+2.2,.35,'#ffffff');}
+  else if(w==='ribbon'){const bx=cat?4.4:2.6,by=cat?-12.6:-12;PG(c,[bx,by,bx-2.6,by-1.8,bx-2.6,by+1.6],A,true);PG(c,[bx,by,bx+2.6,by-1.8,bx+2.6,by+1.6],A,true);C(c,bx,by,.8,A,true);}
+  else if(w==='party'){c.save();c.translate(hx-.4,hy-3.2);c.rotate(-.25);PG(c,[-2.6,0,2.6,0,0,-6.4],A,true);LN(c,-1.6,-1.6,1.4,-.8,'#ffffff',.6);LN(c,-.9,-3.6,.9,-3,'#ffffff',.6);C(c,0,-6.6,1,'#ffd23a',true);c.restore();}
+  else if(w==='crown'){for(let k=0;k<5;k++){const a=Math.PI*(1.1+k*.2);flower(c,hx+Math.cos(a)*3.6,hy+Math.sin(a)*3+.2,k%2?'#ffffff':A);}for(let k=0;k<4;k++){const a=Math.PI*(1.2+k*.2);leaf(c,hx+Math.cos(a)*3.8,hy+Math.sin(a)*3.2,2.2,a+1.6,'#6ac050');}}
+}
+function drawPet(c,type,x,y,dir,ph,noShadow,wear,wcol){
   c.save();c.translate(x,y);if(!noShadow)E(c,0,0,5,1.5,'rgba(40,20,0,.18)');if(dir==='left')c.scale(-1,1);
   const w=ph!=null?Math.sin(ph):0;c.translate(0,ph!=null?-Math.abs(w)*.8:0);
   const wag=Math.sin(nowMs/(ph!=null?90:200));
@@ -1670,17 +1682,17 @@ function drawPet(c,type,x,y,dir,ph,noShadow){
     const B='#e8b07a',W='#fff6ea';
     c.beginPath();c.moveTo(-4.4,-5);c.quadraticCurveTo(-7,-8+wag,-6.4,-10.4+wag);st(c,dk(B),2);c.beginPath();c.moveTo(-4.4,-5);c.quadraticCurveTo(-7,-8+wag,-6.4,-10.4+wag);st(c,B,1.2);
     [[-3,w],[-1,-w],[2,w],[3.8,-w]].forEach(([lx,a])=>RR(c,lx-.8,-3.4,1.6,3.4+a*.3,.8,B,true));
-    E(c,-.4,-5,5,3.4,B,true);E(c,0,-4.2,3,1.8,W);
+    E(c,-.4,-5,5,3.4,B,true);E(c,0,-4.2,3,1.8,W);petWear(c,type,wear,wcol,true);
     C(c,4,-8.6,3.8,B,true);E(c,5.6,-7.4,2.2,1.6,W,true);E(c,7,-8,.8,.6,'#3a2a1e');E(c,1.6,-8.6,1.3,2.8,dk(B,-.2),true,.3);C(c,4.4,-9.6,.65,'#2a1a1a');C(c,4.6,-9.9,.25,'#fff');c.beginPath();c.arc(6,-6.8,.6,.2,Math.PI-.2);st(c,'#8a4a3a',.4);
-    RR(c,1.8,-6.4,3.6,1.2,.6,'#e0584a');C(c,3.6,-5,.7,'#ffd23a');
+    if(wear!=='bandana'){RR(c,1.8,-6.4,3.6,1.2,.6,'#e0584a');C(c,3.6,-5,.7,'#ffd23a');}petWear(c,type,wear,wcol,false);
   }else{
     const B='#f6a850',D='#d8843a';
     c.beginPath();c.moveTo(-4.4,-4.4);c.quadraticCurveTo(-8,-6,-6+wag*.8,-11);st(c,dk(B),2);c.beginPath();c.moveTo(-4.4,-4.4);c.quadraticCurveTo(-8,-6,-6+wag*.8,-11);st(c,B,1.2);
     [[-3,w],[-1,-w],[2,w],[3.6,-w]].forEach(([lx,a])=>RR(c,lx-.7,-3.2,1.4,3.2+a*.3,.7,B,true));
-    E(c,-.4,-4.8,4.8,3.2,B,true);LN(c,-2,-7.6,-2.6,-2.6,D,.6);LN(c,.4,-7.8,0,-2.4,D,.6);
+    E(c,-.4,-4.8,4.8,3.2,B,true);LN(c,-2,-7.6,-2.6,-2.6,D,.6);LN(c,.4,-7.8,0,-2.4,D,.6);petWear(c,type,wear,wcol,true);
     PG(c,[1.6,-11,2.2,-14.4,4.4,-12],B,true);PG(c,[4.4,-12,6.6,-14.4,7,-11],B,true);
     C(c,4.4,-9,3.6,B,true);E(c,5.8,-8,1.8,1.3,'#fff6ea');E(c,6.4,-8.6,.6,.45,'#ef7a94');C(c,4.4,-9.8,.65,'#2a1a1a');C(c,4.6,-10.1,.25,'#fff');
-    LN(c,7,-8.4,9.4,-9,dk(B,-.5),.25);LN(c,7,-7.8,9.4,-7.6,dk(B,-.5),.25);
+    LN(c,7,-8.4,9.4,-9,dk(B,-.5),.25);LN(c,7,-7.8,9.4,-7.6,dk(B,-.5),.25);petWear(c,type,wear,wcol,false);
   }
   c.restore();
 }
@@ -2855,6 +2867,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:34,d:'12월 1일',t:'반려동물 옷',items:['🐶 강아지·고양이 옷: 리본 · 반다나 · 고깔모자 · 망토 · 꽃 화관 (은비네 목장 → 반려동물)','먼저 입어 보고 사요 · 옷 색도 골라요']},
   {v:33,d:'12월 1일',t:'4차 점검 수정',items:['🔧 엔딩 장면이 잠드는 순간과 겹치면 다음 퀘스트가 멈추던 문제 고침','마당 「눈사람」이 겨울 축제 눈사람과 겹쳐서 「모자 쓴 눈사람」으로 분리 (축제 눈사람 모양도 원래대로)','메뉴에 지금 사는 서울 집 이름이 나와요','은비 편지 문구 · 가판대 빈 화면 문구 고침']},
   {v:32,d:'12월 1일',t:'벽지 · 바닥 추가',items:['🧱 새 벽지 6가지: 물방울 · 레몬 줄무늬 · 구름 하늘 · 빨간 벽돌 · 초록 격자 · 보라 별빛','🪵 새 바닥 5가지: 대리석 · 헤링본 마루 · 하늘 타일 · 잔디 카펫 · 흑백 바둑판','목공소 → 꾸미기에서 사요']},
   {v:31,d:'12월 1일',t:'계절 한정 가구',items:['🌸 봄: 벚꽃 화분 · 벚꽃 쿠션 의자','🍉 여름: 수박 빈백 · 선풍기 (날개가 돌아요)','🍁 가을: 단풍 화분 · 낙엽 러그','⛄ 겨울: 귤 코타츠 · 북실 털 러그','그 계절에만 목공소 → 가구에서 팔아요. 한 번 사면 계속 가져요.']},
@@ -2968,14 +2981,23 @@ function openStore(tab){
         {ico:'scroll:home',t:'집 귀환서',s:'펼치면 어디서든 우리 집 앞으로 슝 · '+won(120)+' · 가진 것 '+(S.inv['scroll:home']||0)+'장',btns:[['1장',()=>buy(120,()=>add('scroll:home',1),openStore),S.money<120],['5장',()=>buy(550,()=>add('scroll:home',5),openStore),S.money<550]]}]),
     foot:'<p class="sub">다음 계절 씨앗은 계절이 바뀌면 들어와요.</p>'});
 }
+let petTry=null;
 function openRanch(tab){
+  if(tab!=='pet')petTry=null;
   const cap=8, n=S.animals.length;
   const tabs=[['animals','동물 사기'],['pet','반려동물'],['hay','건초'],['mine','내 동물']];
   if(tab==='pet'){
     const rows2=S.pet?[{ico:'a:'+S.pet.type,t:S.pet.name+' · '+PETS[S.pet.type].n,s:'마음 '+heartsHTML(Math.round(S.pet.love/100))+' · 농장에서 졸졸 따라다녀요. 매일 쓰다듬어 주세요.',btns:[['이름',()=>renameModal(S.pet,PETS[S.pet.type].n,()=>openRanch('pet')),false,'plain']]}]
       :Object.entries(PETS).map(([id,p])=>({ico:'a:'+id,t:p.n,s:`${won(p.price)} · 농장에서 따라다니고, 친해지면 밤새 나물을 물어 와요`,
         btns:[['데려오기',()=>buy(p.price,()=>{S.pet={type:id,name:p.names[rnd(p.names.length)],love:100,pet:false,x:S.px,y:S.py};sfx('yay');toast(p.n+' '+S.pet.name+'(이)가 가족이 됐어요! 농장에서 기다리고 있어요.');},()=>openRanch(tab)),S.money<p.price]]}));
-    sheet({title:'은비네 목장',sub:'반려동물은 한 마리만 키울 수 있어요. 가진 돈 '+won(S.money),tabs,tab,onTab:openRanch,rows:rows2});return;
+    if(S.pet){const P=S.pet;P.wearOwn=P.wearOwn||{};const tw=petTry?petTry.wear:P.wear,tc=petTry&&petTry.wcol!=null?petTry.wcol:P.wcol;
+      PET_WEAR.forEach(([id,n,p])=>{const have=!p||P.wearOwn[id],on=(P.wear||'')===id,trying=!!petTry&&petTry.wear===id&&!on;
+        const put=()=>{petTry=null;P.wear=id||undefined;save();openRanch('pet');};
+        rows2.push({img:portrait(c=>drawPet(c,P.type,9,21,'right',null,true,id,tc)),t:'👕 '+n+(on?' · 입는 중':trying?' · 입어 보는 중':''),s:have?'가지고 있어요':won(p),
+          btns:have?[[on?'입는 중':'입히기',put,on]]:[[trying?'보는 중':'입어 보기',()=>{petTry={wear:id,wcol:tc};openRanch('pet');},trying,'plain'],['사기',()=>{if(S.money<p){toast('돈이 모자라요.');return;}S.money-=p;P.wearOwn[id]=1;refreshBar();put();},S.money<p]]});});
+      rows2.push({t:'옷 색',s:PAL.map(c=>'<button class="tx" data-pc="'+c+'" style="background:none;border:0;padding:2px;cursor:pointer"><span style="display:inline-block;width:22px;height:22px;border-radius:7px;background:'+c+';border:'+((tc||'#ef5a6a')===c?'3px solid #e0503a':'1.5px solid rgba(0,0,0,.25)')+';vertical-align:middle"></span></button>').join('')});}
+    sheet({title:'은비네 목장',sub:(S.pet?'<img src="'+portrait(c=>drawPet(c,S.pet.type,9,21,'right',null,true,petTry?petTry.wear:S.pet.wear,petTry&&petTry.wcol!=null?petTry.wcol:S.pet.wcol))+'" alt="" style="width:56px;height:56px;vertical-align:middle;margin-right:6px">'+(petTry?'<b>입어 보는 중</b> (사야 계속 입어요) · ':''):'')+'반려동물은 한 마리만 키울 수 있어요. 가진 돈 '+won(S.money),tabs,tab,onTab:t=>{petTry=null;openRanch(t);},rows:rows2});
+    $('modal').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{S.pet.wcol=b.dataset.pc;if(petTry)petTry.wcol=b.dataset.pc;save();openRanch('pet');});return;
   }
   let rows=[];
   if(tab==='animals') rows=Object.entries(ANIM).map(([id,a])=>({ico:'a:'+id,t:a.n,s:`${won(a.price)} · ${IT[a.prod].n}을(를) ${a.every===1?'매일':a.every+'일마다'} 줘요`,
@@ -3192,7 +3214,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201010245';let verShown=false;
+const BUILD='20261201011256';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -3481,7 +3503,7 @@ function render(){
   }
   M.st.forEach(s=>L.push([(s.y+s.h)*T-(s.k==='kitchen'?8:0),()=>drawStruct(c,s,night,lights)]));
   if(M.house)S.house.furn.forEach(f=>{const d=FURN[f.id];L.push([d.flat||d.wall?-1:(f.y+d.h)*T,()=>{if(f.flip){c.save();c.translate((f.x*2+d.w)*T/2,0);c.scale(-1,1);c.translate(-(f.x*2+d.w)*T/2,0);}drawFurn(c,f.id,f.x*T,f.y*T,night);if(f.flip)c.restore();}]);if(f.id==='lamp'||f.id==='fire'||f.id==='moodlamp'||f.id==='chandelier')lights.push(['lamp',f.x*T+8,f.y*T-6]);if(f.id==='garland')lights.push(['lamp',f.x*T+16,f.y*T]);});
-  if(petHere()){const p=S.pet;L.push([p.y,()=>drawPet(c,p.type,p.x,p.y,p.dir||'right',p.mv?(p.an||0)*12:null)]);}
+  if(petHere()){const p=S.pet;L.push([p.y,()=>drawPet(c,p.type,p.x,p.y,p.dir||'right',p.mv?(p.an||0)*12:null,false,p.wear,p.wcol)]);}
   if(MAPID==='farm')S.animals.forEach(a=>L.push([a.y,()=>drawAnimal(c,a.type,a.x,a.y,a.dir||'right',a.mv?(a.an||0)*8:null)]));
   const showNpc=MAPID==='town'&&npcOut();
   if(showNpc)NPCS.forEach(n=>{const s=NST[n.id];L.push([s.y,()=>drawChar(c,n.look,s.x,s.y,s.dir,s.mv?s.anim*10:null)]);});
