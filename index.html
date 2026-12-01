@@ -76,6 +76,8 @@ body.hudclear #toast,body.hudclear #banner{text-shadow:0 0 3px #fff,0 0 3px #fff
 #abtn.idle{background:radial-gradient(circle at 35% 30%,rgba(216,200,164,calc(.22 + .78*var(--hudA,1))),rgba(180,160,122,calc(.22 + .78*var(--hudA,1))));box-shadow:0 4px 0 rgba(138,118,80,calc(.22 + .78*var(--hudA,1))),0 8px 18px rgba(0,0,0,.2);text-shadow:0 1px 2px rgba(70,50,20,.6)}
 #abtn.hot{background:radial-gradient(circle at 35% 30%,rgba(255,179,92,calc(.22 + .78*var(--hudA,1))),rgba(239,125,42,calc(.22 + .78*var(--hudA,1))));box-shadow:0 4px 0 rgba(184,84,26,calc(.22 + .78*var(--hudA,1))),0 8px 18px rgba(0,0,0,.25)}
 #abtn:active{transform:translateY(3px)}
+#afBtn{position:fixed;right:max(24px, calc(env(safe-area-inset-right,0px) + 24px));bottom:calc(env(safe-area-inset-bottom,0px) + 186px);border-radius:20px;padding:7px 12px;font-size:14px;font-weight:700;color:#fff;background:rgba(74,150,210,calc(.3 + .7*var(--hudA,1)));border:2px solid rgba(255,255,255,calc(.3 + .7*var(--hudA,1)));box-shadow:0 3px 0 rgba(40,100,150,calc(.3 + .7*var(--hudA,1)));text-shadow:0 1px 2px rgba(20,50,80,.6);touch-action:manipulation}
+#afBtn.on{background:rgba(220,96,70,calc(.3 + .7*var(--hudA,1)));box-shadow:0 3px 0 rgba(150,50,30,calc(.3 + .7*var(--hudA,1)))}
 
 #joy{position:fixed;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:50%;background:rgba(255,250,236,.22);border:3px solid rgba(255,250,236,.6);pointer-events:none;opacity:.6}
 #joy.on{opacity:1}
@@ -205,6 +207,7 @@ body.photo #kim,body.photo #topL,body.photo #clock,body.photo #joy,body.photo #a
 </div>
 <div id="joy"><div id="knob"></div></div>
 <button id="abtn"><span id="aLabel">땅 갈기</span></button>
+<button id="afBtn" hidden><span id="afL">🎣 자동 낚시</span></button>
 <div id="barWrap"><div id="bar" class="panel"></div></div>
 <div id="fishBar" class="panel" hidden><div id="fishMsg">초록 칸에 왔을 때 누르세요</div><div id="fishTrack"><div id="fishZone"></div><div id="fishMark"></div></div></div>
 <div id="tip" class="panel off" role="status"><img class="ti" id="tipIco" alt=""><div class="tt"><b id="tipText"></b><span id="tipNum"></span></div><button class="btn" id="tipNext">다음</button><button class="tx" id="tipX" aria-label="안내 닫기">×</button></div>
@@ -2222,6 +2225,23 @@ function startFish(x,y){
   if(S.energy<COST.rod){toast('기운이 없어요.');return;}
   S.energy-=COST.rod;swing('rod');fish={phase:'wait',t:1.3+Math.random()*3,tx:x,ty:y};
 }
+// 자동 낚시: 손으로 하는 것보다 3배쯤 오래 걸리고, 어려운 물고기는 가끔 놓친다
+const autoFishT=()=>(1.3+Math.random()*3+1.5)*3;
+function startAutoFish(x,y){
+  if(S.energy<COST.rod){toast('기운이 없어요.');return;}
+  const [px,py]=ptile(),dx=x-px,dy=y-py;if(dx||dy)S.dir=Math.abs(dx)>=Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+  S.energy-=COST.rod;swing('rod');fish={phase:'auto',auto:1,t:autoFishT(),tx:x,ty:y,n:0,miss:0};
+  toast('🎣 자동 낚시를 시작했어요. 손으로 하는 것보다 3배쯤 느려요. 움직이거나 버튼을 누르면 멈춰요.');refreshBar();
+}
+function stopAutoFish(why){if(!fish||!fish.auto)return;const f=fish;endFish();toast((why||'자동 낚시를 멈췄어요.')+' 잡은 물고기 '+f.n+'마리'+(f.miss?' · 놓친 것 '+f.miss+'마리':''));}
+function autoFishTick(){
+  const id=pickFish(),d=FISHES[id].diff;
+  if(Math.random()<.95-d*.08+tlv('rod')*.03){fish.n++;add(id,1);const fz=fishSize(id);pop(fish.tx,fish.ty,IT[id].n+' '+fz.cm+'cm','#bfe8ff');burst(fish.tx,fish.ty,'#bfe4fa',8);sfx('catch');S.stats.fish++;
+    toast('🎣 '+eul(IT[id].n)+' 낚았어요! '+fz.cm+'cm'+(fz.rec?' 🏅 최고 기록!':'')+' ('+fish.n+'마리째)');refreshBar();}
+  else{fish.miss++;toast('🎣 '+IT[id].n+'이(가) 미끼만 먹고 도망갔어요.');}
+  if(S.energy<COST.rod){stopAutoFish('기운이 다 떨어졌어요.');return;}
+  S.energy-=COST.rod;swing('rod');fish.t=autoFishT();refreshBar();
+}
 function pickFish(){
   const se=seasonOf(S.day),tbl=WATERS[M.water||'pond'].filter(f=>f[2].includes(se));
   let tot=tbl.reduce((a,f)=>a+f[1],0),r=Math.random()*tot;for(const f of tbl){r-=f[1];if(r<=0)return f[0];}return tbl[0][0];
@@ -2229,6 +2249,7 @@ function pickFish(){
 function fishUpdate(dt){
   if(!fish) return;
   fish.t-=dt;
+  if(fish.auto){if(fish.t<=0)autoFishTick();return;}
   if(fish.phase==='wait'&&fish.t<=0){fish.phase='bite';fish.t=.9;fish.id=pickFish();}
   else if(fish.phase==='bite'&&fish.t<=0){toast('놓쳤어요…');fish=null;}
   else if(fish.phase==='reel'){fish.pos+=fish.vel*dt;if(fish.pos>1){fish.pos=1;fish.vel*=-1;}if(fish.pos<0){fish.pos=0;fish.vel*=-1;}
@@ -2236,6 +2257,7 @@ function fishUpdate(dt){
     if(fish.t<=-6){toast('물고기가 도망갔어요.');endFish();}}
 }
 function fishPress(){
+  if(fish.auto){stopAutoFish();return;}
   if(fish.phase==='wait'){toast('낚싯대를 거뒀어요.');fish=null;return;}
   if(fish.phase==='bite'){
     const d=FISHES[fish.id].diff;fish.phase='reel';fish.pos=0;fish.vel=.75+d*.42;fish.zone=.36-d*.07+tlv('rod')*.05;sfx('bite');fish.center=.25+Math.random()*.5;fish.t=0;
@@ -3022,6 +3044,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:46,d:'12월 1일',t:'자동 낚시',items:['🎣 낚싯대를 들고 물가를 보면 [🎣 자동 낚시] 버튼이 떠요 (키보드는 F)','손으로 하는 것보다 3배쯤 오래 걸리고, 어려운 물고기는 가끔 놓쳐요 (낚싯대를 강화하면 덜 놓쳐요)','기운이 떨어지거나, 움직이거나, 버튼을 다시 누르면 멈추고 잡은 마릿수를 알려 줘요']},
   {v:45,d:'12월 1일',t:'손이 덜 가게',items:['🎯 바라보는 칸에 할 게 없으면, 내 자리와 주변 8칸에서 들고 있는 도구로 할 일을 알아서 찾아요 (낫 → 잡초, 곡괭이 → 돌, 물뿌리개 → 마른 밭, 씨앗 → 빈 밭, 거두기·줍기는 언제나). 흰 테두리가 할 칸을 알려 줘요','🐮 쓰다듬은 동물 밑에 안 쓰다듬은 동물이 겹쳐 있으면 그 아이를 먼저 쓰다듬어요. 다 쓰다듬었으면 밑에 깔린 달걀·우유를 주워요','🍙 음식은 먹기 전에 「먹을까요?」 하고 물어봐요. 선물하려다 먹어 버리는 일이 없어요','땅 갈기·흙 덮기·치우기처럼 되돌리기 어려운 일은 바라보는 칸에서만 해요']},
   {v:44,d:'12월 1일',t:'처음 하는 사람 편하게',items:['💸 계약금·잔금은 돈이 모이면 저절로 빠져나가지 않고, 할 일 표시를 눌러 직접 [내기]','🎯 계약금 전에 중간 목표 4개: 도구 장인 · 땅 부자 · 골고루 장사꾼 · 집들이 준비 (보상 1,500~3,000원)','🐔 축사 퀘스트 보상 2,000원 추가 · 첫 수입은 나물·물고기도 OK (딸기 씨앗 덤)','🌅 아침 소식 창은 진짜 소식이 있을 때만 · 처음 3일은 김사장도 조용히','✅ 처음 3일 오늘 할 일은 쉬운 것만 · 「작물 5개 거두기」가 못 하는 날에 나오던 문제 고침','📦 도구로 몽땅 출하할 때 광석·게시판 부탁 물건은 안 팔아요']},
   {v:43,d:'12월 1일',t:'메뉴 정리',items:['🗂️ 메뉴를 📌 진행 · 🏘️ 생활 · ⚙️ 설정으로 묶었어요 (설정은 눌러야 펼쳐져요)','안 읽은 편지 수가 빨간 숫자로 보여요']},
@@ -3397,7 +3420,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201035529';let verShown=false;
+const BUILD='20261201042737';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -3467,8 +3490,11 @@ function hud(){
   setText('cTime',fmtTime(S.time));setText('cWeather',MAPID==='mine'?'광산':S.rain?'비':seasonOf(S.day)===3?'눈':'맑음');setText('cMoney',won(S.money));setText('loc',M.name);setText('questTag',questText());$('questTag').hidden=false;todoHud();
   const e=S.energy/MAXE,eb=$('eBar');eb.style.width=(e*100)+'%';eb.style.background=e<.25?'#ef5a4a':e<.5?'#f2b838':'#6cc84a';
   let lab,state='';
-  if(fish){lab=fish.phase==='wait'?'기다리는 중…':fish.phase==='bite'?'당기기!':'지금!';state=fish.phase==='wait'?'idle':'hot';}
+  if(fish&&fish.auto){lab='자동 낚시 중 · '+fish.n+'마리';state='idle';}
+  else if(fish){lab=fish.phase==='wait'?'기다리는 중…':fish.phase==='bite'?'당기기!':'지금!';state=fish.phase==='wait'?'idle':'hot';}
   else{const ap=busy()?null:actPlan(),p=ap&&ap.p;lab=p?p.l:IT[S.sel].n;state=p?(p.hot||p.a?'hot':''):'idle';}
+  {const af=$('afBtn'),on=!!(fish&&fish.auto),can=!fish&&!busy()&&S.sel==='t:rod'&&(()=>{const ap=actPlan();return ap&&ap.p.l==='낚시하기';})();
+    af.hidden=!(on||can);af.classList.toggle('on',on);setText('afL',on?'⏹ 자동 낚시 그만':'🎣 자동 낚시');}
   setText('aLabel',lab);const ab=$('abtn');ab.classList.toggle('idle',state==='idle');ab.classList.toggle('hot',state==='hot');
 }
 
@@ -3479,6 +3505,7 @@ addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT') return;
   if(busy()){if(e.code==='Escape'&&S&&!sleeping)closeModal();return;}
   if(KMAP[e.code]){keys.add(KMAP[e.code]);e.preventDefault();return;}
+  if(e.code==='KeyF'){if(fish&&fish.auto)stopAutoFish();else if(!fish&&S.sel==='t:rod'){const ap=actPlan();if(ap&&ap.p.l==='낚시하기')startAutoFish(ap.x,ap.y);}return;}
   if(e.code==='Space'||e.code==='Enter'||e.code==='KeyJ'){e.preventDefault();if(!e.repeat)doAction();return;}
   const list=itemsList();
   if(/^Digit[0-9]$/.test(e.code)){const n=(+e.code.slice(5)+9)%10;if(list[n])select(list[n]);}
@@ -3584,6 +3611,7 @@ const ab=$('abtn');
 ab.addEventListener('pointerdown',e=>{e.preventDefault();clearInterval(holdT);holdT=setInterval(()=>{if(!fish)doAction();},330);doAction();});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>ab.addEventListener(n,()=>{clearInterval(holdT);holdT=null;}));
 ab.addEventListener('click',e=>e.preventDefault());
+$('afBtn').addEventListener('click',e=>{e.preventDefault();if(busy())return;if(fish&&fish.auto){stopAutoFish();return;}if(fish)return;const ap=actPlan();if(ap&&ap.p.l==='낚시하기')startAutoFish(ap.x,ap.y);});
 
 /* =================== 움직임·시간 =================== */
 function blocked(px,py){const cx=Math.floor(S.px/T),cy=Math.floor((S.py-3)/T);// 지금 서 있는 칸에 무언가 있어도 빠져나갈 수는 있게
@@ -3602,6 +3630,7 @@ function update(dt){
   if(busy()){moving=false;return;}
   clock(dt);questTick(dt);achTick(dt);starTick(dt);kimTick();
   if(busy())return;
+  if(fish&&fish.auto&&(keys.size||(joy&&Math.hypot(joy.dx,joy.dy)>.22)))stopAutoFish();
   if(fish){fishUpdate(dt);moving=false;return;}
   let vx=0,vy=0;
   if(joy){const L=Math.hypot(joy.dx,joy.dy);if(L>.22){vx=joy.dx;vy=joy.dy;}}
