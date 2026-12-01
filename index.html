@@ -302,7 +302,10 @@ def('egg','달걀',50,{cat:'목축',eat:15});def('milk','우유',125,{cat:'목�
 def('fern','고사리',40,{cat:'채집',eat:10});def('flower','들꽃',30,{cat:'채집'});def('mushroom','버섯',65,{cat:'채집',eat:15});
 def('wildberry','산딸기',45,{cat:'채집',eat:12});def('acorn','도토리',35,{cat:'채집'});def('winterroot','겨울뿌리',70,{cat:'채집',eat:12});def('shell','조개',55,{cat:'채집'});
 Object.entries(FISHES).forEach(([id,f])=>def(id,f.n,f.sell,{cat:'낚시',fish:true,eat:10}));
-def('copper','구리 광석',15,{cat:'광물',ore:'#e0844a'});def('iron','철 광석',35,{cat:'광물',ore:'#e6ded4'});def('gold','금 광석',80,{cat:'광물',ore:'#ffd23a'});def('amethyst','자수정',220,{cat:'광물'});
+def('copper','구리 광석',15,{cat:'광물',ore:'#e0844a'});
+def('platinum','백금 광석',150,{cat:'광물',ore:'#dfe8f2'});def('ruby','루비',260,{cat:'광물',ore:'#e0304a',gem:1});def('sapphire','사파이어',360,{cat:'광물',ore:'#3a6ae0',gem:1});
+def('emerald','에메랄드',480,{cat:'광물',ore:'#28b06a',gem:1});def('diamond','다이아몬드',750,{cat:'광물',ore:'#e8f8ff',gem:1});
+def('bar:platinum','백금 주괴',1000,{cat:'가공',bar:'#e4ecf4'});def('iron','철 광석',35,{cat:'광물',ore:'#e6ded4'});def('gold','금 광석',80,{cat:'광물',ore:'#ffd23a'});def('amethyst','자수정',220,{cat:'광물'});
 def('scroll:town','마을 귀환서',30,{cat:'재료',warp:'town'});def('scroll:home','집 귀환서',30,{cat:'재료',warp:'home'});
 // 새 구역 채집물 — 숲·꽃동산·폭포
 def('songi','송이버섯',160,{cat:'채집',eat:20});def('pinecone','솔방울',20,{cat:'채집'});
@@ -712,6 +715,7 @@ const TOWN_G=genTown();
 const TOWN_ST=[{k:'store',x:3,y:4,w:6,h:4},{k:'ranch',x:3,y:12,w:6,h:4},{k:'carpenter',x:21,y:4,w:6,h:4},{k:'vhouse',x:21,y:12,w:5,h:4},
   {k:'cave',x:14,y:0,w:3,h:3},{k:'fountain',x:17,y:11,w:2,h:2},{k:'board',x:12,y:8,w:1,h:1},
   {k:'tree',x:11,y:4,w:1,h:1},{k:'tree',x:19,y:3,w:1,h:1},{k:'tree',x:11,y:14,w:1,h:1},{k:'tree',x:19,y:14,w:1,h:1},{k:'tree',x:27,y:9,w:1,h:1},{k:'tree',x:2,y:9,w:1,h:1},{k:'tree',x:27,y:14,w:1,h:1}];
+const DEEP=[[40,'diamond',.03],[35,'emerald',.05],[30,'sapphire',.07],[25,'ruby',.09],[20,'platinum',.13]];
 function genMine(f){
   const W=20,H=15,g=new Array(W*H).fill(7),obj={},I=(x,y)=>y*W+x,r=rng(f*7919+(S?S.day:1)*31);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++) if(x===0||x===W-1||y<=1||y===H-1) g[I(x,y)]=8;
@@ -720,8 +724,9 @@ function genMine(f){
   for(let y=2;y<H-1;y++)for(let x=1;x<W-1;x++){
     const i=I(x,y); if(g[i]!==7) continue; if(x<=3&&y<=4) continue;
     if(r()<.34){const v=r();let ore='stone';
-      if(v<.02+f*.002) ore='amethyst'; else if(f>=10&&v<.13) ore='gold'; else if(f>=5&&v<.27) ore='iron'; else if(v<.42) ore='copper';
-      obj[i]={k:'rock',ore,hp:f<5?1:f<10?2:3,col:Math.floor(r()*3)}; n++;}
+      if(v<.02+Math.min(f,30)*.002) ore='amethyst'; else if(f>=10&&v<.13) ore='gold'; else if(f>=5&&v<.27) ore='iron'; else if(v<.42) ore='copper';
+      if(f>=20){let v2=r();for(const [lv,o,p] of DEEP){if(f>=lv){if(v2<p){ore=o;break;}v2-=p;}}}
+      obj[i]={k:'rock',ore,hp:f<5?1:f<10?2:f<20?3:f<30?4:5,col:Math.floor(r()*3)}; n++;}
   }
   if(f%5===0||r()<.3){for(let t=0;t<60;t++){const x=1+Math.floor(r()*(W-2)),y=2+Math.floor(r()*(H-3)),i=I(x,y);if(g[i]===7&&!obj[i]&&!(x<=3&&y<=4)){obj[i]={k:'chest'};break;}}}
   return {g,obj,total:n,ladder:false,floor:f};
@@ -819,6 +824,7 @@ function dexHint(k){
   if(k.startsWith('bar:'))return '솔내 대장간 · 광석 5개';if(k.startsWith('pie:'))return '솔내 빵집 · 과일 3개';
   if(FRUITS.some(f=>f[0]===k)){const f=FRUITS.find(f=>f[0]===k);return '햇살 과수원 '+SEASON[f[1]]+' (농장 왼쪽 아래 길)';}
   if(it.cat==='채집'){const w=[];FORAGE.forEach((l,s)=>{if(l.includes(k))w.push('농장·마을 '+SEASON[s]);});for(const id in WILD_FORAGE)WILD_FORAGE[id].forEach((l,s)=>{if(l.includes(k))w.push(WILD[id].n+' '+SEASON[s]);});if(k==='shell')w.push('마을 강가 모래밭');if(k==='pebble')w.push('폭포 돌 깨기');return [...new Set(w)].slice(0,3).join(' · ')||'어딘가에…';}
+  {const d=DEEP.find(x=>x[1]===k);if(d)return '광산 '+d[0]+'층부터';}
   if(it.cat==='광물')return k==='copper'?'광산 1층부터':k==='iron'?'광산 5층부터':k==='gold'?'광산 10층부터':'광산 깊은 곳 (드물게)';
   if(it.cat==='목축')return k==='egg'?'닭':k==='milk'?'소':'양';
   if(it.cat==='요리'){const r=COOK.find(r=>r.id===k);return r?'부엌 · '+needText(r.need):'';}
@@ -920,6 +926,8 @@ function drawIcon(c,k){
     LN(c,8,5,8.6,1.4,'#6a4a2a',.9);leaf(c,9,2.6,3.6,.8,'#6ac050');E(c,5,7.4,1.2,2,'rgba(255,255,255,.55)');}
   else if(k==='tangerine'){C(c,8,9.4,5.4,'#ff9a2a',true);C(c,8,4.6,.8,'#6a8a3a');leaf(c,8.4,4.2,3.4,.8,'#5aae40');for(const [a,b2] of [[5,8],[10,11],[7,12],[11,7]])C(c,a,b2,.35,'#e07a10');C(c,5.6,7,1,'#ffd08a');}
   else if(k==='shell'){c.beginPath();c.moveTo(8,14);c.lineTo(2,7);c.quadraticCurveTo(8,1,14,7);c.closePath();fl(c,'#f8c8b8');out(c,'#f8c8b8',true);for(let a=-2;a<=2;a++)LN(c,8,13.4,8+a*2.4,4+Math.abs(a)*1.2,'#e09a88',.5);}
+  else if(IT[k]&&IT[k].gem){const col=IT[k].ore;if(k==='diamond'){PG(c,[3,6,6,2.6,10,2.6,13,6,8,14.6],'#dff4ff',true);PG(c,[3,6,13,6,8,14.6],'#bfe6fb');LN(c,6,2.6,8,6,'#9ccce8',.5);LN(c,10,2.6,8,6,'#9ccce8',.5);C(c,5.6,4.4,.7,'#fff');}
+    else{PG(c,[8,1.6,13,6,11.6,13,4.4,13,3,6],col,true);PG(c,[8,1.6,10,6,8,13,6,6],dk(col,-.35));PG(c,[3,6,13,6,8,8],'rgba(255,255,255,.35)');C(c,6,4.6,.8,'#fff');}}
   else if(IT[k]&&IT[k].ore){blob(c,[[6,9.5,4.4],[10.4,9.5,4],[8,7,3.6]],'#8e949c',true);C(c,5.8,9,1.5,IT[k].ore,true);C(c,10,8,1.2,IT[k].ore,true);C(c,9,11.6,1,IT[k].ore,true);C(c,5.4,8.5,.4,'#fff');}
   else if(k==='amethyst'){PG(c,[8,1.5,11.5,6,10,14.5,6,14.5,4.5,6],'#a868e0',true);PG(c,[8,1.5,9.4,6,8,14.5,6.6,6],'#d0a4f8');PG(c,[3,8,5,6,6,14.5,3.6,13],'#8a4ac4',true);}
   else if(k==='wood'){RR(c,1.5,8,12,5,2.5,'#9a6438',true);E(c,2.6,10.5,1.8,2.5,'#f0c890',true);RR(c,3.5,3.5,12,5,2.5,'#a86e40',true);E(c,4.6,6,1.8,2.5,'#f0c890',true);C(c,4.6,6,.7,'#c89868');C(c,2.6,10.5,.7,'#c89868');}
@@ -1366,7 +1374,7 @@ function drawStone(c,X,Y,ore,col){
   E(c,X+8,Y+13.6,6.6,2,'rgba(40,20,0,.18)');
   c.beginPath();c.moveTo(X+2,Y+12);c.quadraticCurveTo(X+1.4,Y+5,X+7,Y+4.2);c.quadraticCurveTo(X+14.8,Y+4,X+14.6,Y+12);c.quadraticCurveTo(X+8,Y+14.8,X+2,Y+12);fl(c,base);out(c,base,true);
   E(c,X+6,Y+7,2.6,1.3,dk(base,.35),false,-.3);
-  if(ore&&ore!=='stone'){const oc=ore==='amethyst'?'#b878ee':IT[ore].ore;C(c,X+6,Y+10,1.4,oc,true);C(c,X+10.6,Y+8,1.2,oc,true);C(c,X+9.2,Y+11.6,.9,oc,true);C(c,X+5.6,Y+9.5,.4,'#fff');}
+  if(ore&&ore!=='stone'){const oc=ore==='amethyst'?'#b878ee':IT[ore].ore;if(IT[ore]&&IT[ore].gem){const tw=(Math.sin(nowMs/260+X*.3)+1)/2;c.globalAlpha=.35+tw*.65;C(c,X+11.6,Y+6,.9,'#ffffff');c.globalAlpha=1;}C(c,X+6,Y+10,1.4,oc,true);C(c,X+10.6,Y+8,1.2,oc,true);C(c,X+9.2,Y+11.6,.9,oc,true);C(c,X+5.6,Y+9.5,.4,'#fff');}
 }
 const shake={};
 function drawTree(c,key,X,Y,se,hp){
@@ -2529,11 +2537,13 @@ function fishPress(){
 function endFish(){fish=null;$('fishBar').hidden=true;}
 
 /* =================== 광산 =================== */
+function mineIco(f){const d=DEEP.find(x=>f>=x[0]);return d?d[1]:f<5?'copper':f<10?'iron':'gold';}
+function mineDesc(f){const d=DEEP.filter(x=>f>=x[0]).map(x=>IT[x[1]].n);return d.length?d.reverse().join('·')+'도 나와요 · 바위가 단단해요':f<5?'구리 광석, 돌':f<10?'철 광석이 나와요':'금 광석이 나와요';}
 function enterMine(){
   const go=f=>{S.mineFloor=f;MINE=genMine(f);goMap('mine',2,3,'down');S.mineMax=Math.max(S.mineMax,f);banner('반짝 광산 '+f+'층');};
   if(S.mineMax>=5){
     const opts=[1];for(let f=5;f<=S.mineMax;f+=5)opts.push(f);
-    sheet({title:'광산 승강기',sub:'어느 층부터 내려갈까요? 지금까지 '+S.mineMax+'층까지 갔어요.',rows:opts.map(f=>({ico:f<5?'copper':f<10?'iron':'gold',t:f+'층',s:f<5?'구리 광석, 돌':f<10?'철 광석이 나와요':'금 광석이 나와요',btns:[['내려가기',()=>{closeModal();go(f);}]]}))});
+    sheet({title:'광산 승강기',sub:'어느 층부터 내려갈까요? 지금까지 '+S.mineMax+'층까지 갔어요.',rows:opts.map(f=>({ico:mineIco(f),t:f+'층',s:mineDesc(f),btns:[['내려가기',()=>{closeModal();go(f);}]]}))});
   } else go(1);
 }
 function openChest(i,x,y){
@@ -2544,12 +2554,13 @@ function openChest(i,x,y){
   pool.push(['c:bibim',1],['c:jeon',1],['scroll:town',1]);
   for(let k=0;k<2;k++){const [it,n]=pool[rnd(pool.length)];add(it,n);got.push(IT[it].n+' '+n);}
   if(Math.random()<.12+f*.004){add('amethyst',1);got.push('자수정!');}
+  {const d=DEEP.filter(x=>f>=x[0]);if(d.length&&Math.random()<.5){const g=d[rnd(d.length)][1];add(g,1);got.push(IT[g].n+'!');}}
   if(f%5===0&&Math.random()<.4){const deco=YARD[rnd(YARD.length)][0];add(deco,1);got.push(IT[deco].n+'(장식)');}
   M.obj[i]={k:'chestOpen'};burst(x,y,'#ffd23a',14);sfx('yay');refreshBar();
   toast('보물상자에서 '+got.join(', ')+'을(를) 찾았어요!');
 }
 function descend(){
-  const f=MINE.floor+1;S.mineFloor=f;S.mineMax=Math.max(S.mineMax,f);MINE=genMine(f);goMap('mine',2,3,'down');banner('반짝 광산 '+f+'층'+(f%5===0?' · 승강기가 생겼어요':''));
+  const f=MINE.floor+1;S.mineFloor=f;S.mineMax=Math.max(S.mineMax,f);MINE=genMine(f);goMap('mine',2,3,'down');const nd=DEEP.find(x=>x[0]===f);banner('반짝 광산 '+f+'층'+(nd?' · ✨ 여기부터 '+IT[nd[1]].n+'이(가) 나와요!':f%5===0?' · 승강기가 생겼어요':''));
 }
 
 /* =================== 마을 사람 =================== */
@@ -2981,7 +2992,7 @@ function kreqPool(){
   const own=new Set(S.animals.map(a=>ANIM[a.type].prod));
   const ok=k=>{const it=IT[k];if(!it||!(it.sell>0)||!KREQ_CATS.includes(it.cat))return false;
     if(it.cat==='작물')return !!(CROPS[k]&&CROPS[k].s.includes(se));if(it.cat==='낚시')return fishNow.has(k);if(it.cat==='목축')return own.has(k);
-    if(it.cat==='광물')return k==='copper'||(k==='iron'&&S.mineMax>=5)||(k==='gold'&&S.mineMax>=10)||(k==='amethyst'&&!!(S.dex&&S.dex.amethyst));return true;};
+    if(it.cat==='광물')return k==='copper'||(k==='iron'&&S.mineMax>=5)||(k==='gold'&&S.mineMax>=10)||(k==='amethyst'&&!!(S.dex&&S.dex.amethyst))||DEEP.some(x=>x[1]===k&&S.mineMax>=x[0]&&!!(S.dex&&S.dex[k]));return true;};
   const pool=new Set(Object.keys(S.dex||{}).filter(ok));
   Object.keys(CROPS).filter(k=>CROPS[k].s.includes(se)).slice(0,3).forEach(k=>pool.add(k));
   return [...pool];
@@ -3230,7 +3241,7 @@ function openMStall(v){
   sheet({title:m.e+' '+m.n,sub,rows,empty:'지금은 팔 게 없어요.'});
 }
 /* ---- 🏘️ 솔내 마을 ---- */
-const BARS=[['copper','bar:copper',30],['iron','bar:iron',60],['gold','bar:gold',120]];
+const BARS=[['copper','bar:copper',30],['iron','bar:iron',60],['gold','bar:gold',120],['platinum','bar:platinum',200]];
 function openSmithy(){
   const again=openSmithy;
   sheet({title:'🔨 솔내 대장간',sub:'"광석 5개를 녹여 주괴 하나! 주괴는 광석으로 파는 것보다 훨씬 비싸게 팔려." · 가진 돈 '+won(S.money),
@@ -3375,6 +3386,8 @@ const ACH=[
   ['rainbow','무지개를 낚다','무지개송어 낚기',()=>!!(S.dex&&S.dex.rainbow),400,'무지개 낚시꾼'],
   ['mine10','광부','광산 10층 가기',()=>S.mineMax>=10,300,'광부'],
   ['mine20','깊은 곳으로','광산 20층 가기',()=>S.mineMax>=20,1000,'두더지'],
+  ['mine40','땅속 탐험가','광산 40층 가기',()=>S.mineMax>=40,5000,'땅속 탐험가'],
+  ['diamond','반짝반짝','다이아몬드 캐기',()=>!!(S.dex&&S.dex.diamond),3000,'다이아 부자'],
   ['cook20','요리사','요리 20번 하기',()=>S.stats.cook>=20,400,'요리사'],
   ['anim4','동물 친구','동물 4마리 키우기',()=>S.animals.length>=4,300,'목장 주인'],
   ['heart8','인기쟁이','누군가와 하트 8개',()=>NPCS.some(n=>hearts(n.id)>=8),500,'인기쟁이'],
@@ -3409,6 +3422,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:56,d:'12월 1일',t:'⛏️ 깊은 광산',items:['광산 깊은 층에 새 광물: 20층 백금 광석(150원) · 25층 루비(260원) · 30층 사파이어(360원) · 35층 에메랄드(480원) · 40층 다이아몬드(750원)','보석이 든 바위는 반짝반짝 빛나요 · 깊을수록 바위가 단단해져요 (20층 4번, 30층 5번)','깊은 층 보물상자에서도 보석이 나와요 · 대장간에서 백금 주괴(1,000원)도 만들어요','업적: 땅속 탐험가(40층) · 반짝반짝(다이아몬드)']},
   {v:55,d:'12월 1일',t:'🏡 친구 농장 놀러 가기',items:['메뉴 → 🏘️ 생활 → 🏡 놀러 가기: 친구가 보내 준 저장 코드를 넣으면 친구 농장과 집을 구경해요 (내 저장은 그대로)','구경하다가 📝 방명록을 남기면 「쪽지 코드」가 나와요. 친구에게 보내면 친구가 같은 칸에 넣어서 받아요','쪽지에 내 가방 물건을 선물로 5개까지 담을 수 있어요 · 받은 쪽지는 📖 받은 쪽지에 모여요']},
   {v:54,d:'12월 1일',t:'지도 꾸미기 2',items:['⛰️ 산 정상: 망원경 · 벤치 · 돌탑 · 이정표','🌾 장터: 가로등 · 줄무늬 테이블 · 술통 · 풍선','🌲 숲: 쓰러진 통나무 · 그루터기 · 버섯 동그라미 · 이정표','🌸 꽃동산: 꿀벌 통(벌이 날아다녀요) · 그네 · 벤치']},
   {v:53,d:'12월 1일',t:'지도 꾸미기',items:['🍎 과수원 새 단장: 과일마다 다른 나무(흰 칠한 줄기 · 둥근 나무갓 · 봄 체리꽃), 돌길, 잔디 줄무늬, 나무 울타리, 과일 상자 · 손수레 · 사다리 · 건초, 빨간 지붕 창고','🏘️ 솔내 마을: 가로등 · 꽃 화분 · 벤치 · 술통','🏖️ 바닷가: 야자수 · 파라솔 · 비치 타월 · 모래성 · 감시탑']},
@@ -3876,7 +3890,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201064502';let verShown=false;
+const BUILD='20261201070248';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
