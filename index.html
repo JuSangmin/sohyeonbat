@@ -607,7 +607,12 @@ const NPCS=[
       ["숲에서 제일 오래된 나무를 보여 줄게요. 둘만요.","당신은 숲 같은 사람이에요. 편안해요.","다람쥐들이 당신한테 도토리를 숨겨 놨대요.","같이 별 보러 숲 끝 언덕에 가요.","당신이 오면 숲이 조용히 웃어요."]]}
 ];
 const NPC=Object.fromEntries(NPCS.map(n=>[n.id,n]));
-const npcMap=n=>n.map||'town',npcHere=n=>npcMap(n)===MAPID,npcVisible=()=>NPCS.some(npcHere);
+// 바닷가 대회 자리 (바다 바로 앞 모래 줄)
+const TOURN_SPOT={bada:[4,10],eunbi:[9,10],daon:[12,10],sandeul:[15,10],pureum:[21,10],haram:[25,10]};
+const FEST_AREA=[6,8,24,14];
+const tournLive=()=>!!S&&tournDay()&&S.time>=9*60&&S.time<15*60;
+const npcMode=n=>tournLive()&&TOURN_SPOT[n.id]?'fish':festOn()?'fest':'';
+const npcMap=n=>{const m=npcMode(n);return m==='fish'?'beach':m==='fest'?'town':n.map||'town';},npcHere=n=>npcMap(n)===MAPID,npcVisible=()=>NPCS.some(npcHere);
 // 생일 [계절, 날] — 축제 날은 피했다
 const BDAY={bongsun:[0,9],eunbi:[1,5],dolsoe:[2,22],bada:[3,15],daon:[0,21],haram:[1,26],seoa:[2,8],musoe:[3,6],bori:[0,17],yunseul:[1,11],uram:[2,27],kkotnim:[0,4],pado:[1,2],malsun:[2,3],yeondu:[2,19],hangyeol:[0,25],haesol:[1,14],sandeul:[3,11],pureum:[3,19]};
 const isBday=id=>S&&BDAY[id]&&seasonOf(S.day)===BDAY[id][0]&&domOf(S.day)===BDAY[id][1];
@@ -1970,7 +1975,13 @@ const npcOut=()=>S.time>=7*60&&S.time<(festToday()?22:21)*60;
 function npcUpdate(dt){
   if(!npcVisible()) return;
   NPCS.forEach(n=>{if(!npcHere(n))return;const s=NST[n.id];s.mv=false;
-    if(s.ok!==MAPID){s.ok=MAPID;if(solid(Math.floor(s.x/T),Math.floor((s.y-3)/T))){const a=n.area||[n.spot[0]-2,n.spot[1]-2,n.spot[0]+2,n.spot[1]+2];
+    const mode=npcMode(n),key=MAPID+'/'+mode;
+    if(s.ok!==key){const prev=s.ok;s.ok=key;s.tx=null;s.wait=Math.random()*2;
+      const put=(tx,ty)=>{s.x=tx*T+8;s.y=ty*T+13;};
+      if(mode==='fish'){const p=TOURN_SPOT[n.id];put(p[0],p[1]);s.fc=4+Math.random()*10;}
+      else if(mode==='fest'){if(n.map||!prev||prev.split('/')[0]!=='town')put(FEST_AREA[0]+rnd(FEST_AREA[2]-FEST_AREA[0]+1),FEST_AREA[1]+rnd(FEST_AREA[3]-FEST_AREA[1]+1));}
+      else if(prev&&prev.split('/')[0]!==MAPID||prev&&prev.split('/')[1]){const p=n.spot||[n.area[0]+2,n.area[1]+1];put(p[0],p[1]);}
+      if(solid(Math.floor(s.x/T),Math.floor((s.y-3)/T))){const a=mode==='fest'?FEST_AREA:mode==='fish'?[TOURN_SPOT[n.id][0]-1,10,TOURN_SPOT[n.id][0]+1,10]:n.area||[n.spot[0]-2,n.spot[1]-2,n.spot[0]+2,n.spot[1]+2];
       for(let k=0;k<60;k++){const tx=a[0]+rnd(a[2]-a[0]+1),ty=a[1]+rnd(a[3]-a[1]+1);if(!solid(tx,ty)){s.x=tx*T+8;s.y=ty*T+13;s.tx=null;break;}}}}
     if(S.walk&&S.walk.id===n.id&&!s.flee){const w=S.walk;w.dist+=Math.min(40,Math.hypot(S.px-w.lx,S.py-w.ly))/T;w.lx=S.px;w.ly=S.py;
       const dx=S.px-s.x,dy=S.py-s.y,L=Math.hypot(dx,dy)||1;
@@ -1981,8 +1992,14 @@ function npcUpdate(dt){
       const nx=s.x+dx/L*sp,ny=s.y+dy/L*sp;
       if(!solid(Math.floor(nx/T),Math.floor((ny-3)/T))){s.x=nx;s.y=ny;}else{s.x+=(Math.random()-.5)*sp*2;}
       s.mv=true;s.anim+=dt*1.8;s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');s.tx=null;return;}
+    if(mode==='fish'){const p=TOURN_SPOT[n.id],gx=p[0]*T+8,gy=p[1]*T+13,dx=gx-s.x,dy=gy-s.y,L=Math.hypot(dx,dy);
+      if(L>1.5){const sp=40*dt;s.x+=dx/L*Math.min(sp,L);s.y+=dy/L*Math.min(sp,L);s.mv=true;s.anim+=dt;s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');return;}
+      s.dir='down';if(s.jerk>0)s.jerk-=dt;s.fc=(s.fc||8)-dt;
+      if(s.fc<=0){s.fc=9+Math.random()*16;s.jerk=.7;const F=['sweetfish','trout','carp','salmon','tuna','flatfish','snapper'].filter(k=>IT[k]),k=F[rnd(F.length)];
+        if(k&&Math.hypot(S.px-s.x,S.py-s.y)<200)pop(Math.floor(s.x/T),Math.floor((s.y-20)/T),n.n+' · '+IT[k].n+'!','#bfe8ff');}
+      return;}
     const near=Math.hypot(S.px-s.x,S.py-s.y)<40;
-    const area=festOn()&&npcMap(n)==='town'?[10,9,20,13]:n.area;
+    const area=mode==='fest'?FEST_AREA:n.area;
     if(area&&!near){
       if(area!==n.area&&s.areaFest!==1){s.areaFest=1;s.tx=null;s.wait=0;}
       if(s.wait>0){s.wait-=dt;return;}
@@ -2333,6 +2350,18 @@ function drawFestDecor(c){
       else PG(c,[x-2,y,x+2,y,x,y+4],cols[(k+r)%3],true);}
   });
   RR(c,9.6*T,9.2*T-12,1.2,30,.6,'#8a6a48');RR(c,20.2*T,9.2*T-12,1.2,30,.6,'#8a6a48');
+}
+function npcProp(c,n,s){
+  const m=npcMode(n);if(!m||s.mv)return;const x=s.x,y=s.y;
+  if(m==='fish'){const j=s.jerk>0?s.jerk:0,tx=x+9,ty=y-14-j*6,bob=Math.sin(nowMs/400+x)*.8;
+    LN(c,x+3,y-7,tx,ty,'#8a5a32',1);c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+2,y+2,x+10,y+16+bob-j*8);st(c,'rgba(255,255,255,.7)',.4);
+    if(!j){C(c,x+10,y+16+bob,1.4,'#ff4a4a');C(c,x+10,y+15.2+bob,.8,'#ffffff');}else{E(c,x+10,y+8-j*8,2.6,1.3,'#7ac0e8');}
+    return;}
+  const f=festToday();if(!f)return;const hx=x+5,hy=y-9,b=Math.sin(nowMs/350+x*.3)*.8;
+  if(f.k==='spring'){LN(c,hx,hy+3,hx,hy-3+b,'#5a9a3a',.7);for(let a=0;a<5;a++)C(c,hx+Math.cos(a*1.26)*1.4,hy-4+b+Math.sin(a*1.26)*1.4,1,'#ff9ac0');C(c,hx,hy-4+b,.8,'#ffe070');}
+  else if(f.k==='summer'){LN(c,hx,hy+3,hx,hy-3,'#6a6a6a',.5);if(S.time>=18*60){const fl=Math.random();c.globalAlpha=.6+fl*.4;for(let a=0;a<6;a++){const r=1.5+fl*1.8;LN(c,hx,hy-3,hx+Math.cos(a*1.05+nowMs/90)*r,hy-3+Math.sin(a*1.05+nowMs/90)*r,'#ffd84a',.4);}c.globalAlpha=1;}else{E(c,hx,hy-3,2.4,2.4,'#7ac8f0','#3a88c0');}}
+  else if(f.k==='fall'){C(c,hx,hy-1+b,2,'#e0403a','#8a2020');LN(c,hx,hy-3+b,hx+.6,hy-4.4+b,'#5a3a1a',.5);E(c,hx+1.4,hy-4+b,1,.5,'#5aa03a');}
+  else{LN(c,hx,hy+3,hx,hy-2,'#8a5a32',.5);c.globalAlpha=.35;C(c,hx,hy-4+b,3.6,'#fff2a0');c.globalAlpha=1;RR(c,hx-1.6,hy-6+b,3.2,4,1,'#ffd84a','#c89a2a');C(c,hx,hy-4+b,.8,'#fff8d0');}
 }
 function drawFestOverlay(c){
   const f=festToday();if(!f||MAPID!=='town')return;
@@ -2735,7 +2764,7 @@ function mineIco(f){const d=DEEP.find(x=>f>=x[0]);return d?d[1]:f<5?'copper':f<1
 function mineDesc(f){const d=DEEP.filter(x=>f>=x[0]).map(x=>IT[x[1]].n);return d.length?d.reverse().join('·')+'도 나와요 · 바위가 단단해요':f<5?'구리 광석, 돌':f<10?'철 광석이 나와요':'금 광석이 나와요';}
 /* ---- 🎣 여름 낚시 대회: 여름 토요일 9시~15시 바닷가 · 2시간 안에 제일 큰 물고기 ---- */
 const tournDay=()=>!!S&&seasonOf(S.day)===1&&(S.day-1)%7===5;
-const TOURN_RIV=[['bada',60,115],['eunbi',35,85],['daon',20,60]];
+const TOURN_RIV=[['bada',60,115],['eunbi',35,85],['daon',20,60],['sandeul',30,80],['pureum',25,75],['haram',30,85]];
 function tournNow(){const t=S.tourn;return t&&t.day===S.day&&!t.done?t:null;}
 function tournNext(){let d=S.day+1;for(let k=0;k<120;k++,d++)if(seasonOf(d)===1&&(d-1)%7===5)return d;return 0;}
 function openTourn(){
@@ -2744,7 +2773,7 @@ function openTourn(){
   if(S.tourn&&S.tourn.day===S.day&&S.tourn.done){toast('오늘 대회는 끝났어요. '+S.tourn.rank+'등! 다음 주 토요일에 또 만나요.');return;}
   if(t){if(S.time>=t.start+120){finishTourn();return;}toast('🎣 지금 최고 기록 '+(t.best?IT[t.fish].n+' '+t.best+'cm':'아직 없음')+' · 남은 시간 '+(t.start+120-S.time)+'분 · 손으로 낚은 것만 쳐요');return;}
   if(S.time<9*60||S.time>=15*60){toast('대회 접수는 오전 9시부터 오후 3시까지예요.');return;}
-  modal(`<h2>🎣 여름 바닷가 낚시 대회</h2><p>2시간 동안 <b>제일 큰 물고기</b> 한 마리로 겨뤄요. 바다 할아버지 · 은비 · 다온이도 나왔어요!</p>
+  modal(`<h2>🎣 여름 바닷가 낚시 대회</h2><p>2시간 동안 <b>제일 큰 물고기</b> 한 마리로 겨뤄요. 바다 할아버지 · 은비 · 다온이 · 산들 · 푸름 · 하람도 나왔어요! (바닷가 모래 끝에서 낚시하고 있어요)</p>
     <p class="sub">자동 낚시는 안 쳐요 · 1등 5,000원 + 트로피 · 2등 2,500원 · 3등 1,000원 · 참가상 300원<br>바다에서 큰 고기(광어 · 참돔 · 참치)를 노려 보세요!</p>
     <div class="acts"><button class="btn plain" id="mNo">다음에</button><button class="btn" id="mYes">참가하기</button></div>`);
   lastSheet='';$('mNo').onclick=closeModal;$('mYes').onclick=()=>{S.tourn={day:S.day,start:S.time,best:0,fish:null};closeModal();sfx('yay');banner('🎣 대회 시작! 2시간 안에 제일 큰 물고기를 낚아요');};
@@ -3760,6 +3789,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:73,d:'12월 2일',t:'🎣 대회 · 🎉 축제에 마을 사람들이 나와요',items:['여름 토요일 낚시 대회(9시~15시)엔 선수들이 바닷가에 줄지어 서서 진짜로 낚시해요 — 바다 할아버지 · 은비 · 다온 · 산들 · 푸름 · 하람','가끔 "은비 · 연어!" 하고 한 마리씩 낚아 올려요','축제 날엔 솔내 마을 · 바닷가 · 숲 사람까지 모두 햇살 마을 광장에 모여요','봄 꽃축제엔 꽃을 · 여름 불꽃놀이엔 부채와 저녁 불꽃 막대를 · 가을 수확제엔 사과를 · 겨울 별빛축제엔 별 등불을 들고 있어요']},
   {v:72,d:'12월 2일',t:'출하 "특가!" 표시 고침',items:['장신구(목걸이)를 끼면 출하한 게 전부 "특가!"로 보이던 것을 고쳤어요 — 이제 진짜 오늘의 특가 물건에만 붙어요','장신구로 오른 값은 출하 결과에 "💍 장신구 덕분에 +15%"로 따로 보여요']},
   {v:71,d:'12월 2일',t:'🗺️ 곳곳에 새 이웃',items:['🏖️ 바닷가 구조대원 파도 · 🛒 장터 상인 말순 아줌마 · 🍎 과수원지기 연두 · 🐝 꽃동산 양봉가 한결 · 🎨 폭포 화가 해솔 · ⛰️ 산 정상 등산가 산들 · 🌳 도토리 숲 숲지기 푸름','말 걸기 · 선물 · 같이 놀기 · 생일 다 돼요 · 서로 아는 사이라 이야기가 이어져요']},
   {v:70,d:'12월 2일',t:'🏘️ 솔내 마을 사람들',items:['솔내 마을에도 이웃이 생겼어요: 🔨 대장장이 무쇠 · 🍞 빵집 보리 · 💍 보석 장인 윤슬 · 🪓 나무꾼 우람 · 🌸 꽃님 할머니','햇살 마을 사람들처럼 말 걸기 · 선물 · 같이 놀기(가위바위보 · 산책 · 사진 · 안아 주기)가 다 돼요','각자 좋아하는 선물 · 생일이 있어요 · 친해질수록 하는 말이 달라져요','앨범 · 모든 마을 사람과 하트 5개 업적에도 새 이웃이 들어가요']},
@@ -4247,7 +4277,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261202023400';let verShown=false;
+const BUILD='20261202052241';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -4580,7 +4610,7 @@ function render(){
   if(petHere()){const p=S.pet;L.push([p.y,()=>drawPet(c,p.type,p.x,p.y,p.dir||'right',p.mv?(p.an||0)*12:null,false,p.wear,p.wcol)]);}
   if(MAPID==='farm')S.animals.forEach(a=>L.push([a.y,()=>drawAnimal(c,a.type,a.x,a.y,a.dir||'right',a.mv?(a.an||0)*8:null)]));
   const showNpc=npcVisible()&&npcOut();
-  if(showNpc)NPCS.forEach(n=>{if(!npcHere(n))return;const s=NST[n.id];L.push([s.y,()=>{drawChar(c,n.look,s.x,s.y,s.dir,s.mv?s.anim*10:null);if(S.walk&&S.walk.id===n.id)heart(c,s.x,s.y-31+Math.sin(nowMs/300),2.2,'#ff6a8a');}]);});
+  if(showNpc)NPCS.forEach(n=>{if(!npcHere(n))return;const s=NST[n.id];L.push([s.y,()=>{drawChar(c,n.look,s.x,s.y,s.dir,s.mv?s.anim*10:null);npcProp(c,n,s);if(S.walk&&S.walk.id===n.id)heart(c,s.x,s.y-31+Math.sin(nowMs/300),2.2,'#ff6a8a');}]);});
   L.push([S.py,()=>drawPlayerAt(c)]);
   drawTownFund(c,L);
   L.sort((a,b)=>a[0]-b[0]);
