@@ -227,7 +227,7 @@ body.photo #kim,body.photo #topL,body.photo #clock,body.photo #joy,body.photo #a
 (()=>{
 'use strict';
 /* =================== 기본 =================== */
-const T=16, KEY='sohyeonbat-v2', CAN_MAX=40, MAXE=200, MIN_PER_10=5, TAU=Math.PI*2, LW=.6;
+const T=16, KEY='sohyeonbat-v2', CAN_MAX=40, MAXE0=200, MIN_PER_10=5, TAU=Math.PI*2, LW=.6;
 const SEASON=['봄','여름','가을','겨울'], WD=['월','화','수','목','금','토','일'];
 const FONT='"Do Hyeon","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 const $=id=>document.getElementById(id);
@@ -319,12 +319,17 @@ def('ginseng','산삼',600,{cat:'채집',eat:80});def('deodeok','더덕',120,{ca
 def('chestnut','밤',55,{cat:'채집',eat:10});
 const JW={'jw:amring':{n:'💜 자수정 반지',slot:'ring',gem:'amethyst',g:3,bar:'bar:copper',fee:300,sell:1400,save:.2,d:'도구를 쓸 때 5번에 1번은 기운을 안 써요'},
   'jw:rbring':{n:'❤️ 루비 반지',slot:'ring',gem:'ruby',g:3,bar:'bar:iron',fee:500,sell:1900,pow:1,d:'나무·바위를 한 번에 더 세게 (+1)'},
+  'jw:diring':{n:'💎 다이아 반지',slot:'ring',gem:'diamond',g:2,bar:'bar:platinum',fee:3000,sell:6500,save:.25,pow:1,d:'4번에 1번 기운 안 씀 + 나무·바위 +1 (자수정+루비 반지를 합친 힘)'},
+  'jw:pkring':{n:'💗 핑크 다이아 반지',slot:'ring',gem:'pinkdia',g:2,bar:'bar:platinum',fee:7000,sell:14000,save:.3,pow:2,d:'10번에 3번 기운 안 씀 + 나무·바위 +2 (제일 좋은 반지)'},
   'jw:spneck':{n:'💙 사파이어 목걸이',slot:'neck',gem:'sapphire',g:3,bar:'bar:gold',fee:800,sell:3000,fish:1,d:'낚시 판이 넓어지고 자동 낚시가 더 빠르고 잘 잡혀요'},
   'jw:emneck':{n:'💚 에메랄드 목걸이',slot:'neck',gem:'emerald',g:3,bar:'bar:gold',fee:1000,sell:3600,sellp:.08,d:'출하 값이 8% 올라요'},
-  'jw:diring':{n:'💎 다이아 반지',slot:'ring',gem:'diamond',g:2,bar:'bar:platinum',fee:3000,sell:6500,save:.25,pow:1,d:'4번에 1번 기운 안 씀 + 나무·바위 +1 (자수정+루비 반지를 합친 힘)'},
+  'jw:dineck':{n:'💎 다이아 목걸이',slot:'neck',gem:'diamond',g:3,bar:'bar:platinum',fee:5000,sell:11000,fish:1,sellp:.1,d:'낚시 힘 + 출하 값 10% (사파이어+에메랄드 목걸이를 합친 힘)'},
   'jw:pkneck':{n:'💗 핑크 다이아 목걸이',slot:'neck',gem:'pinkdia',g:2,bar:'bar:platinum',fee:8000,sell:16000,fish:1,sellp:.15,save:.1,d:'낚시 힘 + 출하 값 15% + 가끔 기운 아낌 (제일 좋은 목걸이)'},
-  'jw:dineck':{n:'💎 다이아 목걸이',slot:'neck',gem:'diamond',g:3,bar:'bar:platinum',fee:5000,sell:11000,fish:1,sellp:.1,d:'낚시 힘 + 출하 값 10% (사파이어+에메랄드 목걸이를 합친 힘)'}};
-{const pk=JW['jw:pkneck'];delete JW['jw:pkneck'];JW['jw:pkneck']=pk;}
+  'jw:amear':{n:'💜 자수정 귀걸이',slot:'ear',gem:'amethyst',g:2,bar:'bar:copper',fee:400,sell:1500,maxe:30,d:'기운 최대치 +30 (200 → 230)'},
+  'jw:rbear':{n:'❤️ 루비 귀걸이',slot:'ear',gem:'ruby',g:2,bar:'bar:iron',fee:900,sell:2600,maxe:50,spd:.1,d:'기운 최대치 +50 · 걸음 10% 빨라요'},
+  'jw:diear':{n:'💎 다이아 귀걸이',slot:'ear',gem:'diamond',g:2,bar:'bar:platinum',fee:4000,sell:9000,maxe:80,spd:.15,d:'기운 최대치 +80 · 걸음 15% 빨라요'},
+  'jw:pkear':{n:'💗 핑크 다이아 귀걸이',slot:'ear',gem:'pinkdia',g:2,bar:'bar:platinum',fee:9000,sell:18000,maxe:120,spd:.2,luck:.3,d:'기운 최대치 +120 · 걸음 20% 빨라요 · 광산 깊은 층 보석 30% 더 (제일 좋은 귀걸이)'}};
+const JW_SLOTN={ring:'반지',neck:'목걸이',ear:'귀걸이'};
 const JW_GEMCOL={pinkdia:'#ff9ad0',amethyst:'#b878ee',ruby:'#ff2a4a',sapphire:'#3a82ff',emerald:'#22d070',diamond:'#eafcff'};
 Object.entries(JW).forEach(([k,j])=>def(k,j.n.replace(/^\S+ /,''),j.sell,{cat:'장신구',jw:1}));
 def('bar:copper','구리 주괴',120,{cat:'가공',bar:'#e0844a'});def('bar:iron','철 주괴',260,{cat:'가공',bar:'#d8dce4'});def('bar:gold','금 주괴',620,{cat:'가공',bar:'#ffd23a'});
@@ -743,7 +748,7 @@ function genMine(f){
     const i=I(x,y); if(g[i]!==7) continue; if(x<=3&&y<=4) continue;
     if(r()<.34){const v=r();let ore='stone';
       if(v<.02+Math.min(f,30)*.002) ore='amethyst'; else if(f>=10&&v<.13) ore='gold'; else if(f>=5&&v<.27) ore='iron'; else if(v<.42) ore='copper';
-      if(f>=20){let v2=r();for(const [lv,o,p] of DEEP){if(f>=lv){const q=deepP(f,lv,p);if(v2<q){ore=o;break;}v2-=q;}}}
+      if(f>=20){let v2=r();for(const [lv,o,p] of DEEP){if(f>=lv){const q=deepP(f,lv,p)*(1+jwLuck());if(v2<q){ore=o;break;}v2-=q;}}}
       obj[i]={k:'rock',ore,hp:f<5?1:f<10?2:f<20?3:f<30?4:f<60?5:f<80?6:7,col:Math.floor(r()*3)}; n++;}
   }
   if(f%5===0||r()<.3){for(let t=0;t<60;t++){const x=1+Math.floor(r()*(W-2)),y=2+Math.floor(r()*(H-3)),i=I(x,y);if(g[i]===7&&!obj[i]&&!(x<=3&&y<=4)){obj[i]={k:'chest'};break;}}}
@@ -810,6 +815,7 @@ function load(){
     if(S.sound==null)S.sound=true;
     if(S.farm&&S.farm.g&&S.farm.g[12*32]===4){S.farm.g[12*32]=1;S.farm.g[12*32+1]=1;delete S.farm.obj[12*32+1];}
     if(S.zoom==null)S.zoom=1;
+    try{eMaxSync();}catch(e){}
     if(!S.req)genReq();
     ['plant','ship'].forEach(k=>{if(S.stats[k]==null)S.stats[k]=0;});if(S.apt&&!S.aptLv)S.aptLv=1;if(S.qv==null){if(S.quest>=9)S.quest+=4;S.qv=2;}
     if(S.map==='mine'){S.map='town';S.px=15*T+8;S.py=3*T+13;}
@@ -940,6 +946,7 @@ function drawIcon(c,k){
   else if(k.startsWith('ride:')){c.save();c.translate(8,13.6);const sc=k==='ride:ev'?.5:.75;c.scale(sc,sc);drawRide(c,k.slice(5),0,0,'right',0);c.restore();}
   else if(JW[k]){const j=JW[k],gc=JW_GEMCOL[j.gem],mc=j.bar==='bar:platinum'?'#e4ecf4':j.bar==='bar:gold'?'#ffd23a':j.bar==='bar:iron'?'#c8ccd4':'#e0844a',me=dk(mc,.35);
     if(j.slot==='ring'){c.beginPath();c.ellipse(8,10.4,4.6,4,0,0,TAU);st(c,me,2.6);c.beginPath();c.ellipse(8,10.4,4.6,4,0,0,TAU);st(c,mc,1.6);PG(c,[8,2.4,10.6,5,8,7.8,5.4,5],gc,dk(gc,.4));PG(c,[8,2.4,9.2,5,8,5.6,6.8,5],'rgba(255,255,255,.6)');}
+    else if(j.slot==='ear'){for(const ex of [4.6,11.4]){c.beginPath();c.arc(ex,3.6,1.6,Math.PI*.9,Math.PI*2.1);st(c,mc,.9);LN(c,ex+1.6,3.6,ex,7,mc,.8);PG(c,[ex,6.4,ex+2.4,9.6,ex,14,ex-2.4,9.6],gc,dk(gc,.4));PG(c,[ex,6.4,ex+1,9.6,ex,10.4,ex-1,9.6],'rgba(255,255,255,.6)');}}
     else{c.beginPath();c.moveTo(2,2.4);c.quadraticCurveTo(8,12,14,2.4);st(c,me,1.6);c.beginPath();c.moveTo(2,2.4);c.quadraticCurveTo(8,12,14,2.4);st(c,mc,.9);PG(c,[8,7.6,11,10.6,8,14.6,5,10.6],gc,dk(gc,.4));PG(c,[8,7.6,9.4,10.6,8,11.4,6.6,10.6],'rgba(255,255,255,.6)');}
     if(j.gem==='diamond'){C(c,12.6,3.4,.8,'#fff');}}
   else if(k==='cherry'){c.beginPath();c.moveTo(5,9);c.quadraticCurveTo(7,3,10,1.6);c.moveTo(11,9.6);c.quadraticCurveTo(10.6,4,10,1.6);st(c,'#5a8a3a',.9);leaf(c,10,2,3.4,.6,'#6ac050');
@@ -1265,6 +1272,7 @@ function flower(c,x,y,col){for(let k=0;k<5;k++){const a=k/5*TAU;C(c,x+Math.cos(a
 /* ---- 그림 조각 캐시 (렉 줄이기): 똑같이 생긴 칸·작물은 한 번 그려 두고 이미지로 찍는다 ---- */
 // 그림 캐시 — 폰(특히 아이폰)은 캔버스 메모리 한도가 있어서 넘으면 새 캔버스가 안 만들어진다.
 // 전체 픽셀 예산(약 1,000만 px ≈ 40MB)을 넘으면 다 비우고, 비울 때 width=0 으로 메모리를 바로 돌려준다.
+let MAXE=200;function jwLuck(){try{return jwE('luck');}catch(e){return 0;}}function eMaxSync(){MAXE=MAXE0+jwE('maxe');if(S&&S.energy>MAXE)S.energy=MAXE;}
 const SPR={};let sprAt=0,sprN=0,sprPx=0;const SPR_BUDGET=10e6;
 function sprFree(){for(const k in SPR){try{SPR[k].width=0;SPR[k].height=0;}catch(e){}delete SPR[k];}sprN=0;sprPx=0;}
 function spr(key,w,h,ox,oy,fn){
@@ -1945,8 +1953,9 @@ const TUP=[null,{price:2500,ore:'copper'},{price:7000,ore:'iron'},{price:18000,o
 const TUPDESC={hoe:'한 번에 앞으로 더 많은 칸을 갈아요',can:'한 번에 여러 칸에 물을 주고 물을 더 많이 담아요',axe:'나무를 더 적게 찍어도 넘어가요',pick:'바위를 더 빨리 깨요',rod:'낚시 초록 칸이 넓어져요'};
 const tlv=k=>(S&&S.tools&&S.tools[k])||0;
 const canMax=()=>CAN_MAX+tlv('can')*20;
-const jwOn=()=>S&&S.jw?[S.jw.ring,S.jw.neck].filter(k=>k&&JW[k]):[];
-const jwE=key=>jwOn().reduce((a,k)=>a+(JW[k][key]||0),0);
+const JW_SLOTS=['ring','ring2','neck','ear'];
+const jwOn=()=>S&&S.jw?JW_SLOTS.map(sl=>S.jw[sl]).filter(k=>k&&JW[k]):[];
+const jwE=key=>{const v=jwOn().reduce((a,k)=>a+(JW[k][key]||0),0);return key==='save'?Math.min(.6,v):v;};
 function ahead(x,y,n){const d={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]}[S.dir],a=[];for(let k=1;k<=n;k++){const ax=x+d[0]*k,ay=y+d[1]*k;if(inMap(ax,ay))a.push([ax,ay]);}return a;}
 let actx=null;
 function audio(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){actx=false;}}if(actx&&actx.state==='suspended')actx.resume();return actx;}
@@ -3474,25 +3483,29 @@ function openSmithy(){
       return {ico:b,t:IT[b].n+' · 팔면 '+won(IT[b].sell),s:IT[o].n+' 5개 + 수수료 '+won(fee)+' (광석 5개로 팔면 '+won(IT[o].sell*5)+') · 가진 광석 '+h+'개',
         btns:[['1개',()=>{add(o,-5);S.money-=fee;add(b,1);sfx('hit');toast(IT[b].n+' 하나 완성! 뜨끈뜨끈.');refreshBar();again();},n<1],[n>1?n+'개':'전부',()=>{add(o,-5*n);S.money-=fee*n;add(b,n);sfx('hit');toast(IT[b].n+' '+n+'개 완성!');refreshBar();again();},n<1,'plain']]};})});
 }
-/* ---- 💍 솔내 보석 공방: 보석 장신구 (반지 · 목걸이 하나씩) · 다이아 도구 ---- */
-function jwWear(k){const j=JW[k];S.jw=S.jw||{};const old=S.jw[j.slot];if(old)add(old,1);add(k,-1);S.jw[j.slot]=k;if(S.sel===k&&!has(k,1))S.sel='t:hoe';sfx('yay');toast(j.n+'를 꼈어요! '+j.d);refreshBar();save();}
-function jwOff(slot){const k=S.jw&&S.jw[slot];if(!k)return;add(k,1);S.jw[slot]=null;toast(JW[k].n+'를 뺐어요.');refreshBar();save();}
+/* ---- 💍 솔내 보석 공방: 보석 장신구 (반지 두 개 · 목걸이 · 귀걸이) · 다이아 도구 ---- */
+const jwSlotName=sl=>sl==='ring'?'왼손 반지':sl==='ring2'?'오른손 반지':JW_SLOTN[sl];
+function jwWear(k,sl){const j=JW[k];S.jw=S.jw||{};sl=sl||j.slot;const old=S.jw[sl];if(old)add(old,1);add(k,-1);S.jw[sl]=k;if(S.sel===k&&!has(k,1))S.sel='t:hoe';eMaxSync();sfx('yay');toast(j.n+'를 꼈어요! '+j.d);refreshBar();save();}
+function jwOff(slot){const k=S.jw&&S.jw[slot];if(!k)return;add(k,1);S.jw[slot]=null;eMaxSync();toast(JW[k].n+'를 뺐어요.');refreshBar();save();}
 function openJewel(tab){
   tab=tab||'make';const again=()=>openJewel(tab);S.jw=S.jw||{};
-  const worn=['ring','neck'].map(sl=>{const k=S.jw[sl];return (sl==='ring'?'반지':'목걸이')+': '+(k?'<b>'+JW[k].n+'</b>':'없음');}).join(' · ');
+  const worn=JW_SLOTS.map(sl=>{const k=S.jw[sl];return jwSlotName(sl)+': '+(k?'<b>'+JW[k].n+'</b>':'없음');}).join(' · ')+(jwE('maxe')?' · 기운 최대 <b>'+MAXE+'</b>':'');
   let rows=[];
   if(tab==='make')rows=Object.entries(JW).map(([k,j])=>{const need={[j.gem]:j.g,[j.bar]:1};
-    return {ico:k,t:j.n+' · '+(j.slot==='ring'?'반지':'목걸이')+(S.inv[k]?' · '+S.inv[k]+'개':''),s:'<b>'+j.d+'</b><br>'+won(j.fee)+' · '+needText(need)+' · 팔면 '+won(j.sell),
+    return {ico:k,t:j.n+' · '+JW_SLOTN[j.slot]+(S.inv[k]?' · '+S.inv[k]+'개':''),s:'<b>'+j.d+'</b><br>'+won(j.fee)+' · '+needText(need)+' · 팔면 '+won(j.sell),
       btns:[['만들기',()=>{if(payNeed(j.fee,need)){add(k,1);S.jwMade=(S.jwMade||0)+1;sfx('yay');banner('💍 '+j.n+' 완성! 반짝반짝');again();}},S.money<j.fee||!needOk(need)]]};});
-  if(tab==='wear'){rows=['ring','neck'].map(sl=>{const k=S.jw[sl];return k?{ico:k,t:'끼고 있는 '+(sl==='ring'?'반지':'목걸이')+' · '+JW[k].n,s:JW[k].d,btns:[['빼기',()=>{jwOff(sl);again();},false,'plain']]}:
-      {t:(sl==='ring'?'💍 반지':'📿 목걸이')+' 자리 · 비어 있어요',s:'아래에서 가진 장신구를 끼세요.'};});
-    Object.keys(JW).filter(k=>S.inv[k]).forEach(k=>{const j=JW[k];rows.push({ico:k,t:j.n+' · '+S.inv[k]+'개',s:j.d,btns:[[S.jw[j.slot]?'바꿔 끼기':'끼기',()=>{jwWear(k);again();}]]});});}
+  if(tab==='wear'){rows=JW_SLOTS.map(sl=>{const k=S.jw[sl];return k?{ico:k,t:jwSlotName(sl)+' · '+JW[k].n,s:JW[k].d,btns:[['빼기',()=>{jwOff(sl);again();},false,'plain']]}:
+      {t:(sl==='neck'?'📿 ':sl==='ear'?'✨ ':'💍 ')+jwSlotName(sl)+' 자리 · 비어 있어요',s:'아래에서 가진 장신구를 끼세요.'};});
+    Object.keys(JW).filter(k=>S.inv[k]).forEach(k=>{const j=JW[k];let b;
+      if(j.slot==='ring'){b=!S.jw.ring?[['왼손에 끼기',()=>{jwWear(k,'ring');again();}]]:!S.jw.ring2?[['오른손에 끼기',()=>{jwWear(k,'ring2');again();}]]:[['왼손과 바꾸기',()=>{jwWear(k,'ring');again();}],['오른손과 바꾸기',()=>{jwWear(k,'ring2');again();},false,'plain']];}
+      else b=[[S.jw[j.slot]?'바꿔 끼기':'끼기',()=>{jwWear(k);again();}]];
+      rows.push({ico:k,t:j.n+' · '+S.inv[k]+'개',s:j.d,btns:b});});}
   if(tab==='tool')rows=['hoe','can','axe','pick','rod'].map(k=>{const lv=tlv(k),nm=IT['t:'+k].n,P=TUP_DIA;
     if(lv>=4)return {ico:'t:'+k,t:nm+' · 💎 다이아',s:'가장 좋은 도구예요!'};
     if(lv<3)return {ico:'t:'+k,t:nm+' · '+TLV[lv],s:'먼저 목공소에서 <b>금</b> 도구까지 강화해 오세요.'};
     return {ico:'t:'+k,t:nm+' · 금 → 💎 다이아',s:won(P.price)+' · '+needText(P.need)+' · '+TUPDESC[k]+' (한 단계 더)',
       btns:[['강화',()=>{if(payNeed(P.price,P.need)){S.tools[k]=4;if(k==='can')S.can=canMax();sfx('yay');banner('💎 '+nm+'가 다이아 도구가 됐어요!');again();}},S.money<P.price||!needOk(P.need)]]};});
-  sheet({title:'💍 솔내 보석 공방',sub:'"광산 깊은 곳 보석을 가져오면 반짝이는 장신구로 만들어 줄게요." · 가진 돈 '+won(S.money)+'<br>'+worn,
+  sheet({title:'💍 솔내 보석 공방',sub:'"광산 깊은 곳 보석을 가져오면 반짝이는 장신구로 만들어 줄게요." · 반지는 두 개까지 껴요 · 가진 돈 '+won(S.money)+'<br>'+worn,
     tabs:[['make','만들기'],['wear','끼기'],['tool','💎 다이아 도구']],tab,onTab:openJewel,rows,empty:'아직 장신구가 없어요. 만들기에서 만들어 보세요.'});
 }
 function openBakery(){
@@ -3637,6 +3650,8 @@ const ACH=[
   ['album','추억 수집가','마을 사람 모두와 사진 찍기',()=>!!S.album&&NPCS.every(n=>S.album[n.id]),2000,'추억 수집가'],
   ['play30','마을 친구','마을 사람이랑 30번 놀기',()=>(S.stats.play||0)>=30,1500,'마을 친구'],
   ['jewel1','멋쟁이','보석 공방에서 장신구 만들기',()=>(S.jwMade||0)>=1,500,'멋쟁이'],
+  ['jwfull','보석 부자','반지 두 개 · 목걸이 · 귀걸이 다 끼기',()=>!!(S.jw&&S.jw.ring&&S.jw.ring2&&S.jw.neck&&S.jw.ear),3000,'보석 부자'],
+  ['pinkset','핑크 공주','핑크 다이아 반지·목걸이·귀걸이 다 끼기',()=>!!(S.jw&&(S.jw.ring==='jw:pkring'||S.jw.ring2==='jw:pkring')&&S.jw.neck==='jw:pkneck'&&S.jw.ear==='jw:pkear'),20000,'핑크 공주'],
   ['diatool','다이아 장인','도구 하나를 다이아로 강화',()=>S.tools&&Object.values(S.tools).some(v=>v>=4),3000,'다이아 장인'],
   ['mine40','땅속 탐험가','광산 40층 가기',()=>S.mineMax>=40,5000,'땅속 탐험가'],
   ['diamond','반짝반짝','다이아몬드 캐기',()=>!!(S.dex&&S.dex.diamond),3000,'다이아 부자'],
@@ -3675,6 +3690,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:69,d:'12월 2일',t:'💍 귀걸이 · 반지 두 개',items:['보석 공방에 ✨ 귀걸이가 생겼어요: 기운 최대치가 늘어요 (자수정 +30 · 루비 +50 · 다이아 +80 · 핑크 다이아 +120) · 루비부터는 걸음도 빨라져요','💍 반지를 두 개까지 껴요 (왼손 · 오른손) · 힘이 더해져요 (기운 아낌은 최대 60%)','💗 핑크 다이아 반지가 생겼어요 — 제일 좋은 반지 (10번에 3번 기운 안 씀 + 나무·바위 +2)','핑크 다이아 귀걸이는 광산 깊은 층 보석이 30% 더 나와요 · 업적 보석 부자 · 핑크 공주']},
   {v:68,d:'12월 1일',t:'집에서 캐릭터·가구가 안 보이던 것 고침',items:['🏠 꾸민 게 많은 농장에서 집에 들어가면 캐릭터나 가구가 안 보이던 것을 고쳤어요','폰 그림 메모리를 덜 쓰게 줄였어요 (넘칠 것 같으면 알아서 비워요) · 그림 하나가 잘못돼도 나머지는 다 보여요']},
   {v:67,d:'12월 1일',t:'보석 나오는 층 바꿈',items:['💎 다이아몬드는 65층부터, 💗 핑크 다이아몬드는 85층부터 나와요 (광산은 100층까지)']},
   {v:66,d:'12월 1일',t:'마을 사람 새 얼굴 · 같이 놀기 · 광산 100층',items:['👵 마을 사람들 생김새가 다 달라졌어요: 봉순 할머니는 안경에 앞치마, 은비는 땋은 머리 주근깨 멜빵바지, 돌쇠는 덩치 큰 수염 목수, 바다 할아버지는 하얀 수염, 다온이는 작은 꼬마에 삐죽 머리 반창고, 하람이는 포니테일 광부, 서아는 양갈래 교복','🎈 말을 걸면 [같이 놀기]: ✊ 가위바위보 (이기면 선물) · 💭 취향 맞히기 · 🚶 2시간 같이 산책 (따라와요!) · 📸 같이 사진 찍기 (📒 앨범) · 🤗 안아 주기 (하트 6개)','같이 놀면 하루 한 번 호감이 올라요 · 업적 「추억 수집가」「마을 친구」','⛏️ 광산이 100층까지! 깊이 갈수록 보석이 더 자주 나와요 (60층·80층부터 바위가 더 단단)','💗 85층부터 핑크 다이아몬드 (1,600원) · 보석 공방에서 💗 핑크 다이아 목걸이 · 업적 「광산의 끝」「핑크빛 행운」']},
@@ -4158,7 +4174,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261201115119';let verShown=false;
+const BUILD='20261202001303';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -4331,7 +4347,7 @@ function clearTasks(){tasks=[];auto=null;}
 function autoStep(dt){
   if(!auto){if(tasks.length&&swingT===0)nextTask();return false;}
   if(auto.path.length){
-    const [nx,ny]=auto.path[0],gx=nx*T+8,gy=ny*T+13,dx=gx-S.px,dy=gy-S.py,L=Math.hypot(dx,dy),sp=80*dt*(S.energy<=0?.6:1)*rideMul();
+    const [nx,ny]=auto.path[0],gx=nx*T+8,gy=ny*T+13,dx=gx-S.px,dy=gy-S.py,L=Math.hypot(dx,dy),sp=80*dt*(S.energy<=0?.6:1)*rideMul()*(1+jwE('spd'));
     if(L<=sp){S.px=gx;S.py=gy;auto.path.shift();}else{S.px+=dx/L*sp;S.py+=dy/L*sp;}
     if(L>.01)S.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
     moving=true;animT+=dt;
@@ -4383,7 +4399,7 @@ function update(dt){
   if(moving){
     if(L>1){vx/=L;vy/=L;}
     S.dir=Math.abs(vx)>Math.abs(vy)?(vx<0?'left':'right'):(vy<0?'up':'down');
-    const sp=80*dt*(S.energy<=0?.6:1)*rideMul();
+    const sp=80*dt*(S.energy<=0?.6:1)*rideMul()*(1+jwE('spd'));
     const nx=S.px+vx*sp;if(!blocked(nx,S.py))S.px=nx;
     const ny=S.py+vy*sp;if(!blocked(S.px,ny))S.py=ny;
     animT+=dt;
