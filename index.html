@@ -1067,6 +1067,21 @@ function prettyEye(c,x,y,s){
   c.beginPath();c.ellipse(x,y-.2,1.6,1.9,0,Math.PI*1.08,Math.PI*1.92);st(c,'#2a1418',.55);
   c.beginPath();c.moveTo(x+s*1.5,y-1.1);c.lineTo(x+s*2.3,y-1.7);st(c,'#2a1418',.4);
 }
+// 마을 사람 그림 캐시 — 사람이 많이 모여도(축제 19명) 매 프레임 다시 그리지 않고 그림을 붙인다
+// 방향 4 × (서 있기 + 걷기 6장) 만 만들고, 따로 상한을 둬서 다른 그림 캐시를 밀어내지 않는다
+const CSPR={};let cSprN=0,cSprAt=0;
+function cSprFree(){for(const k in CSPR){try{CSPR[k].width=0;CSPR[k].height=0;}catch(e){}delete CSPR[k];}cSprN=0;}
+function drawNpcChar(c,n,s){
+  const fr=s.mv?Math.floor(((s.anim*10)%TAU+TAU)%TAU/TAU*6):-1,ph=fr<0?null:(fr+.5)/6*TAU;
+  if(!sprOn(c)){drawChar(c,n.look,s.x,s.y,s.dir,ph);return;}
+  if(cSprAt!==scale){cSprFree();cSprAt=scale;}
+  const key=n.id+s.dir+fr;let e=CSPR[key];
+  if(!e){if(cSprN>=140)cSprFree();const k=Math.min(scale,5),cv=document.createElement('canvas');cv.width=Math.ceil(36*k);cv.height=Math.ceil(56*k);
+    const cc=cv.getContext('2d');if(!cc){drawChar(c,n.look,s.x,s.y,s.dir,ph);return;}
+    cc.setTransform(k,0,0,k,18*k,50*k);cc.lineJoin='round';cc.lineCap='round';
+    try{drawChar(cc,n.look,0,0,s.dir,ph);}catch(er){cv.width=0;drawChar(c,n.look,s.x,s.y,s.dir,ph);return;}e=CSPR[key]=cv;cSprN++;}
+  c.drawImage(e,s.x-18,s.y-50+(fr<0?Math.sin(nowMs/600+s.x)*.18:0),36,56);
+}
 function drawChar(c,ch,x,y,dir,ph,noShadow){
   c.save();c.translate(x,y);if(ch.sz&&!noShadow)c.scale(ch.sz,ch.sz);
   if(!noShadow) E(c,0,0,5.4,1.8,'rgba(40,20,0,.2)');
@@ -3789,6 +3804,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:74,d:'12월 2일',t:'사람 많아도 안 버벅이게',items:['마을 사람을 매번 새로 그리지 않고 한 번 그린 그림을 붙이게 바꿨어요 — 축제처럼 19명이 모여도 부드러워요 (그리는 시간 약 절반)']},
   {v:73,d:'12월 2일',t:'🎣 대회 · 🎉 축제에 마을 사람들이 나와요',items:['여름 토요일 낚시 대회(9시~15시)엔 선수들이 바닷가에 줄지어 서서 진짜로 낚시해요 — 바다 할아버지 · 은비 · 다온 · 산들 · 푸름 · 하람','가끔 "은비 · 연어!" 하고 한 마리씩 낚아 올려요','축제 날엔 솔내 마을 · 바닷가 · 숲 사람까지 모두 햇살 마을 광장에 모여요','봄 꽃축제엔 꽃을 · 여름 불꽃놀이엔 부채와 저녁 불꽃 막대를 · 가을 수확제엔 사과를 · 겨울 별빛축제엔 별 등불을 들고 있어요']},
   {v:72,d:'12월 2일',t:'출하 "특가!" 표시 고침',items:['장신구(목걸이)를 끼면 출하한 게 전부 "특가!"로 보이던 것을 고쳤어요 — 이제 진짜 오늘의 특가 물건에만 붙어요','장신구로 오른 값은 출하 결과에 "💍 장신구 덕분에 +15%"로 따로 보여요']},
   {v:71,d:'12월 2일',t:'🗺️ 곳곳에 새 이웃',items:['🏖️ 바닷가 구조대원 파도 · 🛒 장터 상인 말순 아줌마 · 🍎 과수원지기 연두 · 🐝 꽃동산 양봉가 한결 · 🎨 폭포 화가 해솔 · ⛰️ 산 정상 등산가 산들 · 🌳 도토리 숲 숲지기 푸름','말 걸기 · 선물 · 같이 놀기 · 생일 다 돼요 · 서로 아는 사이라 이야기가 이어져요']},
@@ -4277,7 +4293,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261202052241';let verShown=false;
+const BUILD='20261202054818';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -4610,7 +4626,7 @@ function render(){
   if(petHere()){const p=S.pet;L.push([p.y,()=>drawPet(c,p.type,p.x,p.y,p.dir||'right',p.mv?(p.an||0)*12:null,false,p.wear,p.wcol)]);}
   if(MAPID==='farm')S.animals.forEach(a=>L.push([a.y,()=>drawAnimal(c,a.type,a.x,a.y,a.dir||'right',a.mv?(a.an||0)*8:null)]));
   const showNpc=npcVisible()&&npcOut();
-  if(showNpc)NPCS.forEach(n=>{if(!npcHere(n))return;const s=NST[n.id];L.push([s.y,()=>{drawChar(c,n.look,s.x,s.y,s.dir,s.mv?s.anim*10:null);npcProp(c,n,s);if(S.walk&&S.walk.id===n.id)heart(c,s.x,s.y-31+Math.sin(nowMs/300),2.2,'#ff6a8a');}]);});
+  if(showNpc)NPCS.forEach(n=>{if(!npcHere(n))return;const s=NST[n.id];L.push([s.y,()=>{drawNpcChar(c,n,s);npcProp(c,n,s);if(S.walk&&S.walk.id===n.id)heart(c,s.x,s.y-31+Math.sin(nowMs/300),2.2,'#ff6a8a');}]);});
   L.push([S.py,()=>drawPlayerAt(c)]);
   drawTownFund(c,L);
   L.sort((a,b)=>a[0]-b[0]);
