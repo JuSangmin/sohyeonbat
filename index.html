@@ -1371,7 +1371,7 @@ function spr(key,w,h,ox,oy,fn){
   return e;
 }
 function dImg(c,e,x,y,w,h){if(e)c.drawImage(e,x,y,w,h);}
-const sprOn=c=>c===ctx&&typeof document!=='undefined';
+const sprOn=c=>(c===ctx||(glBuild&&c===glBuild))&&typeof document!=='undefined';
 function drawSoil(c,X,Y,wet){RR(c,X+.6,Y+.8,14.8,14.8,3.6,wet?'#4e301a':'#7c4e2e');RR(c,X+.6,Y+.4,14.8,14.6,3.6,wet?'#6e4a2e':'#a8714a');
     for(let r=4;r<15;r+=4){c.beginPath();c.moveTo(X+2.6,Y+r);c.quadraticCurveTo(X+8,Y+r+1.1,X+13.4,Y+r);st(c,wet?'#563a22':'#8a5a36',.9);}
     if(wet)E(c,X+5,Y+4.4,2.2,.9,'rgba(170,210,255,.22)');}
@@ -1387,6 +1387,18 @@ function drawGrassTile(c,X,Y,g,se,h){
   if(h%3===0)blade(c,X+3+(h>>11)%10,Y+3+(h>>15)%10,gc);
   if(se<3&&h%14===0)flower(c,X+3+(h>>5)%10,Y+3+(h>>9)%10,['#ffd84a','#f8a0c4','#ffffff','#c0a8f6'][h%4]);
   if(se===2&&h%9===0)E(c,X+4+(h>>6)%8,Y+5+(h>>10)%8,1.4,.8,['#e88a38','#d0602a','#f2b040'][h%3],false,h%3);
+}
+// 바닥 한 장 그림 — 움직이는 물 · 폭포 · 밭 흙(젖음이 자주 바뀜)만 빼고 지도 전체를 한 번에 그려 둔다
+const GL={key:'',cv:null},G_LIVE={2:1,3:1,14:1};let glBuild=false;
+function groundLayer(se){
+  let k=Math.min(scale,5);const px=M.W*T*M.H*T;if(px*k*k>6e6)k=Math.sqrt(6e6/px);let h=0;for(let i=0;i<M.g.length;i++)h=(h*31+M.g[i])|0;
+  const key=MAPID+'|'+se+'|'+k+'|'+M.W+'x'+M.H+'|'+h+'|'+(M.house?S.house.floor+'.'+S.house.wall+'.'+(S.time>=360&&S.time<1140):M.mine&&MINE?MINE.floor:'');
+  if(GL.key===key&&GL.cv)return true;
+  if(GL.cv){GL.cv.width=0;GL.cv.height=0;GL.cv=null;}GL.key='';
+  const cv=document.createElement('canvas');cv.width=Math.ceil(M.W*T*k);cv.height=Math.ceil(M.H*T*k);const g=cv.getContext('2d');if(!g)return false;
+  g.setTransform(k,0,0,k,0,0);g.lineJoin='round';g.lineCap='round';
+  glBuild=g;try{for(let y=0;y<M.H;y++)for(let x=0;x<M.W;x++)if(!G_LIVE[M.g[y*M.W+x]])drawGround(g,x,y,se);}catch(er){glBuild=false;cv.width=0;return false;}glBuild=false;
+  GL.cv=cv;GL.key=key;return true;
 }
 function drawGround(c,x,y,se){
   const i=I(x,y),g=M.g[i],h=hash(x,y)^(M.id.length*977),X=x*T,Y=y*T;
@@ -1513,16 +1525,21 @@ const ORE_LOOK={pinkdia:{rock:'#3a2a3e',col:'#ffa8dc',edge:'#d0408a',sh:'shard',
   platinum:{rock:'#5e6880',col:'#f4faff',edge:'#3a4a6a',sh:'dot',glow:1},amethyst:{col:'#c088f8',edge:'#6a2ab0',sh:'shard'},ruby:{rock:'#7a6a6e',col:'#ff2a4a',edge:'#7a0a1a',sh:'shard',glow:1},
   sapphire:{rock:'#6a7080',col:'#3a82ff',edge:'#102a7a',sh:'shard',glow:1},emerald:{rock:'#6a7a72',col:'#22d070',edge:'#0a5a2a',sh:'shard',glow:1},diamond:{rock:'#363a4a',col:'#eafcff',edge:'#5ab0e0',sh:'shard',glow:2}};
 function drawStone(c,X,Y,ore,col){
+  if(sprOn(c)){dImg(c,spr('stn'+(ore||'')+(col||0),18,18,1,1,cc=>stoneBody(cc,0,0,ore,col)),X-1,Y-1,18,18);}else stoneBody(c,X,Y,ore,col);
+  const OL=ore&&ORE_LOOK[ore];if(!OL)return;const k=OL.col,tw=(Math.sin(nowMs/260+X*.37+Y*.11)+1)/2;
+  if(OL.glow){c.globalAlpha=.1+tw*.16*(OL.glow);C(c,X+8.6,Y+8.4,6.4,k);c.globalAlpha=1;}
+  c.globalAlpha=.3+tw*.7;C(c,X+11.8,Y+5.4,OL.glow===2?1.2:.8,'#ffffff');if(OL.glow===2){LN(c,X+11.8,Y+3.6,X+11.8,Y+7.2,'#ffffff',.4);LN(c,X+10,Y+5.4,X+13.6,Y+5.4,'#ffffff',.4);}c.globalAlpha=1;
+}
+function stoneBody(c,X,Y,ore,col){
   const OL=ore&&ORE_LOOK[ore],base=OL&&OL.rock?OL.rock:['#9aa0a8','#a89a8e','#8c929e'][col||0];
   E(c,X+8,Y+13.6,6.6,2,'rgba(40,20,0,.18)');
   c.beginPath();c.moveTo(X+2,Y+12);c.quadraticCurveTo(X+1.4,Y+5,X+7,Y+4.2);c.quadraticCurveTo(X+14.8,Y+4,X+14.6,Y+12);c.quadraticCurveTo(X+8,Y+14.8,X+2,Y+12);fl(c,base);out(c,base,true);
   E(c,X+6,Y+7,2.6,1.3,dk(base,.35),false,-.3);
-  if(OL){const k=OL.col,e=OL.edge,tw=(Math.sin(nowMs/260+X*.37+Y*.11)+1)/2;
-    if(OL.glow){c.globalAlpha=.18+tw*.22*(OL.glow);C(c,X+8.6,Y+8.4,6.4,k);c.globalAlpha=1;}
+  if(OL){const k=OL.col,e=OL.edge;
     if(OL.sh==='dot'){[[5.6,9.6,1.9],[10.6,7.6,1.7],[9.6,11.4,1.4],[12.4,10.6,1]].forEach(([a,b2,r])=>{C(c,X+a,Y+b2,r,k);c.beginPath();c.arc(X+a,Y+b2,r,0,TAU);st(c,e,.55);});C(c,X+5,Y+9,.55,'#fff');C(c,X+10.1,Y+7.1,.45,'#fff');}
     else if(OL.sh==='streak'){[[3.6,9,8.4,7.2],[5,11.6,11,10],[8.6,6.4,12.6,8.4]].forEach(([a,b2,a2,c2])=>{c.beginPath();c.moveTo(X+a,Y+b2);c.lineTo(X+a2,Y+c2);st(c,e,2.4);c.beginPath();c.moveTo(X+a,Y+b2);c.lineTo(X+a2,Y+c2);st(c,k,1.4);});C(c,X+11.6,Y+11,1.1,'#d8dce4','#7a808c');}
     else{[[6,9.4,1,0],[10.4,7.8,1.25,.25],[9,11.6,.8,-.3]].forEach(([a,b2,sc,rot])=>{c.save();c.translate(X+a,Y+b2);c.rotate(rot);c.scale(sc,sc);PG(c,[0,-4.4,2,-1,1.4,2,-1.4,2,-2,-1],k);c.lineWidth=.6/sc;c.strokeStyle=e;c.stroke();PG(c,[0,-4.4,.8,-1,0,2,-.8,-1],'rgba(255,255,255,.55)');c.restore();});}
-    c.globalAlpha=.3+tw*.7;C(c,X+11.8,Y+5.4,OL.glow===2?1.2:.8,'#ffffff');if(OL.glow===2){LN(c,X+11.8,Y+3.6,X+11.8,Y+7.2,'#ffffff',.4);LN(c,X+10,Y+5.4,X+13.6,Y+5.4,'#ffffff',.4);}c.globalAlpha=1;}
+  }
 }
 const shake={};
 function drawTree(c,key,X,Y,se,hp){
@@ -1711,6 +1728,18 @@ function drawPart(c,id,X,Y,f){
     if(hz){R(c,'#b07a48',X,top,16,3);RR(c,X,top,2.6,Y+15-top,.6,'#b07a48',capD);RR(c,X+13.4,top,2.6,Y+15-top,.6,'#b07a48',capD);
       PG(c,[X+2.6,top+3,X+5.6,top+5,X+5.6,Y+15,X+2.6,Y+13.4],'#c8925a',capD);C(c,X+4.8,Y+4,.6,'#ffd23a');RR(c,X+2.6,Y+12.6,10.8,2.2,.6,'#d8b088');}
     else{R(c,cap,X+4,top-(u?16:0),8,(u?16:0)+3);RR(c,X+3,top+3,10,2.4,.6,'#b07a48',capD);RR(c,X+4,Y+11,8,3.4,1,'#d8b088',capD);PG(c,[X+11.6,top+5,X+15,top+3,X+15,Y+12,X+11.6,Y+13.6],'#c8925a',capD);C(c,X+14,Y+3,.7,'#ffd23a');}}
+}
+const FURN_LIVE={tv:1,fishtrophy:1,planter:1,moodlamp:1,fan:1,tank:1,goldtoad:1,bathtub:1,fire:1,sakura:1,cattower:1,bigtank:1,kimplaque:1,xtree:1,garland:1,clock:1,oven:1,wclock:1,iwall:1,idoor:1};
+const FSPR={};let fSprN=0,fSprAt=0;
+function fSprFree(){for(const k in FSPR){try{FSPR[k].width=0;FSPR[k].height=0;}catch(e){}delete FSPR[k];}fSprN=0;}
+function drawFurnC(c,id,X,Y,night,f){
+  const d=FURN[id];if(!d||FURN_LIVE[id]||!sprOn(c)){drawFurn(c,id,X,Y,night,f);return;}
+  if(fSprAt!==scale){fSprFree();fSprAt=scale;}
+  const key=id+(night?'n':'d')+(f&&f.pi!=null?'p'+f.pi:'');let e=FSPR[key];
+  if(!e){if(fSprN>=90)fSprFree();const k=Math.min(scale,4),W=d.w*T+16,H=d.h*T+40,cv=document.createElement('canvas');cv.width=Math.ceil(W*k);cv.height=Math.ceil(H*k);
+    const g=cv.getContext('2d');if(!g){drawFurn(c,id,X,Y,night,f);return;}g.setTransform(k,0,0,k,8*k,32*k);g.lineJoin='round';g.lineCap='round';
+    try{drawFurn(g,id,0,0,night,f);}catch(er){cv.width=0;drawFurn(c,id,X,Y,night,f);return;}e=FSPR[key]=cv;fSprN++;}
+  c.drawImage(e,X-8,Y-32,d.w*T+16,d.h*T+40);
 }
 function drawFurn(c,id,X,Y,night,f){
   if(id==='iwall'||id==='idoor'){drawPart(c,id,X,Y,f);return;}
@@ -3804,6 +3833,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:75,d:'12월 2일',t:'⚡ 전체적으로 더 빠르게',items:['바닥(풀 · 길 · 모래 · 집 바닥 · 벽지 · 광산 바닥)을 한 장으로 그려 두고 붙여요 — 물 · 폭포 · 밭 흙만 매번 그려요','집 가구 · 광산 바위도 한 번 그린 그림을 써요 (움직이는 가구 · 반짝이는 보석은 그대로 움직여요)','집 약 3배 · 광산 약 8배 빨라졌어요']},
   {v:74,d:'12월 2일',t:'사람 많아도 안 버벅이게',items:['마을 사람을 매번 새로 그리지 않고 한 번 그린 그림을 붙이게 바꿨어요 — 축제처럼 19명이 모여도 부드러워요 (그리는 시간 약 절반)']},
   {v:73,d:'12월 2일',t:'🎣 대회 · 🎉 축제에 마을 사람들이 나와요',items:['여름 토요일 낚시 대회(9시~15시)엔 선수들이 바닷가에 줄지어 서서 진짜로 낚시해요 — 바다 할아버지 · 은비 · 다온 · 산들 · 푸름 · 하람','가끔 "은비 · 연어!" 하고 한 마리씩 낚아 올려요','축제 날엔 솔내 마을 · 바닷가 · 숲 사람까지 모두 햇살 마을 광장에 모여요','봄 꽃축제엔 꽃을 · 여름 불꽃놀이엔 부채와 저녁 불꽃 막대를 · 가을 수확제엔 사과를 · 겨울 별빛축제엔 별 등불을 들고 있어요']},
   {v:72,d:'12월 2일',t:'출하 "특가!" 표시 고침',items:['장신구(목걸이)를 끼면 출하한 게 전부 "특가!"로 보이던 것을 고쳤어요 — 이제 진짜 오늘의 특가 물건에만 붙어요','장신구로 오른 값은 출하 결과에 "💍 장신구 덕분에 +15%"로 따로 보여요']},
@@ -4293,7 +4323,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261202054818';let verShown=false;
+const BUILD='20261202055913';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -4612,7 +4642,8 @@ function render(){
   c.lineJoin='round';c.lineCap='round';
   const x0=Math.max(0,Math.floor(cam.x/T)),y0=Math.max(0,Math.floor(cam.y/T)),x1=Math.min(M.W-1,Math.floor((cam.x+vw)/T)),y1=Math.min(M.H-1,Math.floor((cam.y+vh)/T)+2);
   if(M.out){c.fillStyle=GR[se][0];c.fillRect(Math.max(0,cam.x),Math.max(0,cam.y),Math.min(mw,vw),Math.min(mh,vh));}
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)drawGround(c,x,y,se);
+  if(sprOn(c)&&groundLayer(se)){c.drawImage(GL.cv,0,0,M.W*T,M.H*T);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(G_LIVE[M.g[I(x,y)]])drawGround(c,x,y,se);}
+  else for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)drawGround(c,x,y,se);
   const night=S.time>=18*60, lights=[];
   const L=[];
   for(let y=y0;y<=Math.min(M.H-1,y1+1);y++)for(let x=Math.max(0,x0-1);x<=Math.min(M.W-1,x1+1);x++){
@@ -4621,7 +4652,7 @@ function render(){
     if(o){L.push([y*T+(o.k==='weed'||o.k==='pick'||o.k==='ladder'||(o.k==='place'&&FLAT_PLACE[o.id])?(o.id==='p:brick'||o.id==='p:deck'?-50:9):o.k==='place'&&o.id==='p:arch'?17:16),()=>drawObj(c,o,i,x,y,se)]);if(o.k==='place'&&(o.id==='p:lamp'||o.id==='p:lantern'||o.id==='p:pumpkinlamp'||o.id==='p:glamp'))lights.push(['lamp',x*T+8,y*T-(o.id==='p:lamp'?8:2)]);}
   }
   M.st.forEach(s=>L.push([(s.y+s.h)*T-(s.k==='kitchen'?8:0),()=>drawStruct(c,s,night,lights)]));
-  if(M.house)S.house.furn.forEach(f=>{const d=FURN[f.id];L.push([d.flat||d.wall?-1:(f.y+d.h)*T,()=>{if(f.flip){c.save();c.translate((f.x*2+d.w)*T/2,0);c.scale(-1,1);c.translate(-(f.x*2+d.w)*T/2,0);}drawFurn(c,f.id,f.x*T,f.y*T,night,f);if(f.flip)c.restore();}]);if(f.id==='lamp'||f.id==='fire'||f.id==='moodlamp'||f.id==='chandelier')lights.push(['lamp',f.x*T+8,f.y*T-6]);if(f.id==='garland')lights.push(['lamp',f.x*T+16,f.y*T]);});
+  if(M.house)S.house.furn.forEach(f=>{const d=FURN[f.id];L.push([d.flat||d.wall?-1:(f.y+d.h)*T,()=>{if(f.flip){c.save();c.translate((f.x*2+d.w)*T/2,0);c.scale(-1,1);c.translate(-(f.x*2+d.w)*T/2,0);}drawFurnC(c,f.id,f.x*T,f.y*T,night,f);if(f.flip)c.restore();}]);if(f.id==='lamp'||f.id==='fire'||f.id==='moodlamp'||f.id==='chandelier')lights.push(['lamp',f.x*T+8,f.y*T-6]);if(f.id==='garland')lights.push(['lamp',f.x*T+16,f.y*T]);});
   if(fetchBall)L.push([fetchBall.y+6,()=>drawFetchBall(c)]);
   if(petHere()){const p=S.pet;L.push([p.y,()=>drawPet(c,p.type,p.x,p.y,p.dir||'right',p.mv?(p.an||0)*12:null,false,p.wear,p.wcol)]);}
   if(MAPID==='farm')S.animals.forEach(a=>L.push([a.y,()=>drawAnimal(c,a.type,a.x,a.y,a.dir||'right',a.mv?(a.an||0)*8:null)]));
