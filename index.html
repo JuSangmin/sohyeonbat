@@ -541,10 +541,38 @@ const NPCS=[
     lines:[["안녕하세요! 저 방과 후엔 광장에서 놀아요.","시험 기간엔 딸기우유가 최고예요.","농장 일 힘들지 않아요?","숙제 다 하고 나왔어요! 거의요.","교복 리본은 매일 아침 제가 직접 묶어요.","서울에서 오셨어요? 연예인 봤어요?","방학엔 저도 농장 일 도와 드릴 수 있어요!","분수 옆 벤치가 제 지정석이에요."],
       ["오늘 학교에서 그림 그렸는데 농장 그렸어요!","친구처럼 리본 두 개 묶어 볼까 고민 중이에요.","분수에 동전 던지면 소원이 이뤄진대요.","시험 망쳤어요… 딸기우유 있으면 기분 나아질 것 같은데.","광장 앞 꽃 진짜 예쁘지 않아요?","장래희망이 매일 바뀌어요. 오늘은 농부!","김사장 아저씨가 학교 앞에서 '아파트 퀴즈' 내고 다녀요. 이상해요.","비 오는 날 우산 쓰고 밭 보는 거 낭만 있어요."],
       ["언니 오빠 농장이 마을에서 제일 예뻐요.","나중에 같이 별 보러 가요!","선물 고마워요. 저 이거 아껴 먹을래요.","저도 텃밭 하나 만들었어요! 따라 했어요.","오늘 일기에 농장 얘기 썼어요.","서울 가셔도 저 잊으면 안 돼요!","제 비밀 노트에 언니 오빠 칸 있어요. 헤헤."]]}
+,
+  /* ---- 솔내 마을 사람들 (map:'sol') ---- */
+  {id:'musoe',n:'무쇠',role:'대장장이',map:'sol',look:{t:'h',skin:'#d89a68',hair:'#1e1a18',shirt:'#5a4a3e',pants:'#3a3a44',outfit:'apron',hat:'band',accent:'#e05a2a',beard:'#6a5444',smudge:true,shoes:'boots',sz:1.16},spot:[6,8],
+    love:['bar:gold','c:bibim','gold'],like:['iron','copper','bar:iron','c:fish'],hate:['flower','c:berrymilk','c:pudding'],gift:['bar:iron',2],
+    lines:[["어서 와. 광석 다섯 개면 주괴 하나 뽑아 주지.","망치질은 힘이 아니라 박자야. 땅, 땅, 땅.","햇살 마을에서 왔다고? 돌쇠 녀석은 잘 있나? 내 동생 같은 놈이지.","풀무 앞은 여름에 지옥이야. 겨울엔 천국이고.","주괴는 그냥 광석보다 훨씬 비싸게 팔려. 알지?","손 데지 않게 조심해. 쇠는 식어 보여도 뜨거워.","광산 깊이 들어가면 백금도 나온다더군.","말수가 적다고? 쇠가 대신 말해 주거든."],
+      ["네 곡괭이 소리, 여기까지 들리는 것 같아.","보석 공방 윤슬이가 내 주괴를 제일 좋아하지.","비빔밥 한 그릇이면 하루 종일 두드릴 수 있어.","어제 편자를 만들었는데 우리 마을엔 말이 없더라.","보리네 빵은 화덕 옆에서 먹으면 두 배로 맛있어.","네 손도 이제 일꾼 손이 다 됐네.","김사장이 여기 와서 '스마트 대장간' 하자더라. 쫓아냈지.","금 주괴는 햇빛에 비추면 꼭 꿀 같아."],
+      ["너한테 줄 망치 하나 몰래 만들고 있다. 아직 비밀이야.","네가 오면 불이 더 잘 붙는 것 같아.","내 대장간 문은 너한텐 언제나 열려 있어.","쇠는 두드릴수록 단단해져. 사람 사이도 그래.","언젠가 같이 제일 좋은 도구 만들어 보자.","무뚝뚝해서 말은 못 했는데… 고맙다, 친구.","네 이름 새긴 쇠 인장 하나 만들어 뒀어."]]},
+  {id:'bori',n:'보리',role:'빵집 주인',map:'sol',look:{t:'h',skin:'#fde0c8',hair:'#c8823a',shirt:'#fff6e8',pants:'#a8744a',outfit:'apron',hat:'bun',hs:'bun',accent:'#f8b0a0',freckles:true,sz:.96},spot:[21,8],
+    love:['pie:peach','strawberry','c:pudding'],like:['apple','cherry','peach','milk','egg','tangerine'],hate:['stone','c:fish','catfish'],gift:['pie:apple',1],
+    lines:[["어서 오세요! 갓 구운 빵 냄새 맡았죠?","과일 세 개 가져오면 파이 구워 드려요. 굽는 값은 50원!","새벽 네 시에 일어나서 반죽해요. 졸려요… 하암.","체리 파이는 봄, 복숭아 파이는 여름이 최고예요.","햇살 과수원 과일이 우리 빵집 보물이에요.","밀가루 묻은 거 신경 쓰지 마세요. 원래 이래요.","빵은 기다림이에요. 반죽도 쉬어야 부풀거든요.","무쇠 아저씨는 맨날 탄 빵만 골라 가요. 이상하죠?"],
+      ["오늘 반죽이 유난히 잘 부풀었어요. 좋은 날이에요!","사과 파이에 계피를 조금 넣는 게 제 비법이에요. 쉿.","비 오는 날엔 빵이 덜 부풀어요. 그래서 비가 싫어요.","꽃님 할머니가 꽃잎 쿠키 만들어 보래요. 고민 중!","윤슬 언니는 보석보다 제 크림빵을 더 좋아해요. 진짜로.","{N} 씨 농장 딸기로 케이크 만들어 보고 싶어요.","김사장이 '빵 구독 서비스' 하자는데 그게 뭐예요?","손님 웃는 얼굴 보려고 빵 구워요."],
+      ["{N} 씨 오는 날엔 빵을 하나 더 구워 둬요.","언젠가 우리 둘이 빵 축제 열어요!","제 빵 제일 맛있게 먹는 사람이 {N} 씨예요.","오늘 반죽에 하트 모양 몰래 넣었어요. 헤헤.","새벽에 혼자 반죽할 때 {N} 씨 생각하면 안 졸려요.","가게 이름 '보리와 {N}의 빵집' 어때요? 농담이에요!","제일 처음 구운 빵은 늘 {N} 씨 거예요."]]},
+  {id:'yunseul',n:'윤슬',role:'보석 장인',map:'sol',look:{t:'h',skin:'#fbe4d4',hair:'#2a2a4a',shirt:'#6a5ac8',pants:'#3a3a5a',outfit:'blazer',hat:'none',hs:'pony',glasses:'#c8a040',accent:'#ff9ad0',pretty:true,shoes:'knee'},spot:[17,7],
+    love:['pinkdia','diamond','emerald'],like:['ruby','sapphire','amethyst','bar:platinum','shell'],hate:['wood','c:kimchi','hay'],gift:['amethyst',2],
+    lines:[["어서 와요. 보석은 빛을 품고 있어요. 저는 그걸 꺼내 줄 뿐이죠.","보석 두세 개에 주괴 하나면 장신구가 돼요.","반지는 두 개까지 낄 수 있어요. 양손에 하나씩.","귀걸이를 하면 기운이 더 오래가요. 신기하죠?","핑크 다이아는 85층 아래에서만 나와요. 정말 귀해요.","안경이요? 작은 보석을 오래 보다 보니까요.","제 이름이요? 물에 비친 햇살이라는 뜻이에요.","무쇠 아저씨 주괴는 정말 깨끗해요. 최고예요."],
+      ["오늘 다이아를 깎았는데 무지개가 생겼어요.","강물에 햇빛 비치는 거 봤어요? 제 이름 같은 풍경이요.","보리 크림빵은 보석보다 반짝여요. 진짜예요.","광산 깊은 곳은 무섭지만… 보석은 거기서 자라요.","{N} 씨가 낀 반지, 제가 만든 거라 자꾸 보게 돼요.","김사장이 가짜 보석을 팔러 왔었어요. 한눈에 알았죠.","에메랄드는 초록빛이 깊을수록 좋은 거예요.","보석보다 사람이 더 반짝일 때가 있어요."],
+      ["{N} 씨를 위한 보석을 하나 골라 두었어요. 아직 비밀.","{N} 씨는 다듬지 않은 원석 같아요. 좋은 뜻이에요!","같이 광산 100층 보러 가요. 언젠가.","제 공방에서 제일 빛나는 건 {N} 씨가 올 때예요.","다음 장신구엔 {N} 씨 이름을 새길게요.","보석은 영원하대요. 우리 우정도요.","오늘은 일 말고 그냥 이야기해요. 좋아요."]]},
+  {id:'uram',n:'우람',role:'나무꾼',map:'sol',look:{t:'h',skin:'#e8b088',hair:'#8a4a22',shirt:'#c8303a',pants:'#3a4a6a',outfit:'overall',hat:'cap',accent:'#2a2a2a',beard:'#8a4a22',shoes:'boots',sz:1.08},area:[2,15,9,17],
+    love:['c:jeon','pinecone','c:juk'],like:['wood','acorn','mushroom','apple'],hate:['shell','c:berrymilk','amethyst'],gift:['wood',30],
+    lines:[["허허, 나무꾼 우람이야. 저기 파란 지붕이 우리 집이지.","나무는 베는 만큼 심어야 해. 그게 산의 약속이야.","장작은 바짝 말려야 잘 타.","도끼질은 허리로 하는 거야. 팔로 하면 금방 지쳐.","솔내 마을 이름이 왜 솔내인 줄 알아? 소나무 냄새가 나서야.","요즘 도끼가 무뎌져서 무쇠한테 맡겨야겠어.","숲에서 솔방울 주우면 나 줘. 불쏘시개로 최고야.","겨울엔 장작이 금값이야."],
+      ["오늘 아침에 다람쥐가 내 도시락을 털어 갔어.","네 도끼 소리가 제법 맑아졌어.","보리네 빵에 버섯죽 한 그릇이면 하루가 든든하지.","나무 냄새 맡으면 마음이 편해져.","꽃님 할머니가 내 장작으로 군고구마를 구워 주셔.","김사장이 산을 깎아서 아파트 짓재. 내가 산 대신 화냈지.","큰 나무 밑에선 비도 안 맞아.","나무 나이테 세 본 적 있어? 백 개 넘는 것도 있어."],
+      ["너한테 내 비밀 숲길 알려 줄게. 둘만 아는 거야.","네가 심은 나무는 내가 지켜 줄게.","너랑 같이 장작 패면 하나도 안 힘들어.","우리 집 벽난로 앞 자리는 네 거야.","오래된 소나무처럼 오래 친구 하자.","너 오는 날엔 장작이 더 잘 쪼개져.","허허, 이제 너 없으면 숲이 심심하겠다."]]},
+  {id:'kkotnim',n:'꽃님 할머니',role:'꽃 할머니',map:'sol',look:{t:'h',skin:'#f4d0b0',hair:'#f0f0f4',shirt:'#f08aa8',pants:'#8a6a9a',outfit:'hanbok',hat:'bun',hs:'bun',accent:'#ffe070',glasses:'#a87a5a',sz:.88},area:[19,15,25,16],
+    love:['flower','c:hwachae','peach'],like:['strawberry','cherry','c:pudding','egg','milk'],hate:['stone','iron','c:fish'],gift:['flower',5],
+    lines:[["아이고, 어서 와요. 꽃 보러 왔어요?","꽃은 말을 걸어 주면 더 예쁘게 펴요. 정말이에요.","분홍 지붕 집이 우리 집이에요. 화분이 서른 개예요.","봄엔 진달래, 여름엔 해바라기, 가을엔 국화.","젊었을 땐 나도 꽃처럼 예뻤지. 호호.","우물물로 꽃에 물을 주면 더 잘 자라요.","우람이가 장작을 패 주면 내가 고구마를 구워 줘요.","천천히 걸어요. 그래야 꽃이 보여요."],
+      ["오늘 아침에 나팔꽃이 활짝 폈어요. 당신 보라고 폈나 봐.","보리가 꽃잎 쿠키를 만든대요. 기대돼요.","손주가 서울 산다우. 당신 보면 손주 생각이 나요.","나비가 우리 집 화분에서 낮잠을 자요.","화채 한 그릇 같이 할래요? 시원하게.","김사장이 내 꽃밭을 주차장으로 바꾸재. 꽃삽으로 쫓았지.","비 오는 날엔 꽃들이 노래를 해요. 귀 기울여 봐요.","꽃을 주는 사람은 마음도 꽃이에요."],
+      ["당신 오는 날엔 우리 꽃들이 고개를 들어요.","내 꽃씨 반은 당신 거예요. 나중에 다 줄게요.","오래 살다 보니 이런 손주 같은 사람이 생기네.","당신 농장에도 꽃 많이 심어요. 내가 보러 갈게.","오늘은 그냥 옆에 앉아 있어 줘요. 그거면 돼요.","내가 제일 아끼는 꽃 이름을 당신 이름으로 바꿨어요.","고마워요. 정말 고마워요, 우리 꽃 친구."]]}
 ];
 const NPC=Object.fromEntries(NPCS.map(n=>[n.id,n]));
+const npcMap=n=>n.map||'town',npcHere=n=>npcMap(n)===MAPID,npcVisible=()=>NPCS.some(npcHere);
 // 생일 [계절, 날] — 축제 날은 피했다
-const BDAY={bongsun:[0,9],eunbi:[1,5],dolsoe:[2,22],bada:[3,15],daon:[0,21],haram:[1,26],seoa:[2,8]};
+const BDAY={bongsun:[0,9],eunbi:[1,5],dolsoe:[2,22],bada:[3,15],daon:[0,21],haram:[1,26],seoa:[2,8],musoe:[3,6],bori:[0,17],yunseul:[1,11],uram:[2,27],kkotnim:[0,4]};
 const isBday=id=>S&&BDAY[id]&&seasonOf(S.day)===BDAY[id][0]&&domOf(S.day)===BDAY[id][1];
 // 새 구역 물건 취향
 [['bongsun','like','lavender'],['eunbi','like','sunflower'],['dolsoe','like','pinecone'],['bada','love','rainbow'],['bada','like','yamame'],
@@ -1903,8 +1931,8 @@ const NST={};
 function npcInit(){NPCS.forEach(n=>{const p=n.spot||[n.area[0]+2,n.area[1]+1];NST[n.id]={x:p[0]*T+8,y:p[1]*T+13,dir:'down',tx:null,wait:1+Math.random()*3,mv:false,anim:0};});}
 const npcOut=()=>S.time>=7*60&&S.time<(festToday()?22:21)*60;
 function npcUpdate(dt){
-  if(MAPID!=='town') return;
-  NPCS.forEach(n=>{const s=NST[n.id];s.mv=false;
+  if(!npcVisible()) return;
+  NPCS.forEach(n=>{if(!npcHere(n))return;const s=NST[n.id];s.mv=false;
     if(S.walk&&S.walk.id===n.id&&!s.flee){const w=S.walk;w.dist+=Math.min(40,Math.hypot(S.px-w.lx,S.py-w.ly))/T;w.lx=S.px;w.ly=S.py;
       const dx=S.px-s.x,dy=S.py-s.y,L=Math.hypot(dx,dy)||1;
       if(L>150){s.x=S.px-(S.dir==='left'?-14:14);s.y=S.py;}else if(L>20){const sp=Math.max(70,L*2.6)*dt,m=Math.min(sp,L-18);s.x+=dx/L*m;s.y+=dy/L*m;s.mv=true;s.anim+=dt*1.4;}
@@ -1915,7 +1943,7 @@ function npcUpdate(dt){
       if(!solid(Math.floor(nx/T),Math.floor((ny-3)/T))){s.x=nx;s.y=ny;}else{s.x+=(Math.random()-.5)*sp*2;}
       s.mv=true;s.anim+=dt*1.8;s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');s.tx=null;return;}
     const near=Math.hypot(S.px-s.x,S.py-s.y)<40;
-    const area=festOn()?[10,9,20,13]:n.area;
+    const area=festOn()&&npcMap(n)==='town'?[10,9,20,13]:n.area;
     if(area&&!near){
       if(area!==n.area&&s.areaFest!==1){s.areaFest=1;s.tx=null;s.wait=0;}
       if(s.wait>0){s.wait-=dt;return;}
@@ -1929,8 +1957,8 @@ function npcUpdate(dt){
   });
 }
 function npcAt(tx,ty){
-  if(MAPID!=='town'||!npcOut()) return null;
-  for(const n of NPCS){const s=NST[n.id];if(Math.floor(s.x/T)===tx&&Math.floor((s.y-3)/T)===ty) return n;}
+  if(!npcVisible()||!npcOut()) return null;
+  for(const n of NPCS){if(!npcHere(n))continue;const s=NST[n.id];if(Math.floor(s.x/T)===tx&&Math.floor((s.y-3)/T)===ty) return n;}
   return null;
 }
 function animUpdate(dt){
@@ -2874,7 +2902,7 @@ function bonk(n){
 /* ---- 🎈 마을 사람이랑 놀기: 가위바위보 · 취향 맞히기 · 산책 · 사진 · 안아 주기 (호감은 하루 한 번) ---- */
 const jr=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?'이랑':'랑';};
 function playGain(n,p,why){const r=S.rel[n.id];if(r.playDay===S.day)return '<p class="sub">'+why+' (호감은 하루 한 번만 올라요)</p>';r.playDay=S.day;r.pt=Math.min(1000,r.pt+p);S.stats.play=(S.stats.play||0)+1;
-  const s=NST[n.id];if(s&&MAPID==='town')burst(Math.floor(s.x/T),Math.floor((s.y-8)/T),'#ef5a7a',6,true);save();return '<p class="sub">💕 '+why+' 호감 +'+p+'</p>';}
+  const s=NST[n.id];if(s&&npcHere(n))burst(Math.floor(s.x/T),Math.floor((s.y-8)/T),'#ef5a7a',6,true);save();return '<p class="sub">💕 '+why+' 호감 +'+p+'</p>';}
 function openPlay(n){
   const h=hearts(n.id),done=S.rel[n.id].playDay===S.day;
   const B=(id,ic,t,d,lock)=>'<button class="btn'+(lock?' plain':'')+'" data-p="'+id+'" '+(lock?'disabled':'')+' style="display:block;width:100%;margin:6px 0;text-align:left;line-height:1.35">'+ic+' <b>'+t+'</b><br><span style="font-size:12px;font-weight:400">'+d+'</span></button>';
@@ -2904,9 +2932,9 @@ function playQuiz(n){
     sfx(ok?'yay':'talk');playEnd(n,'<h2>'+(ok?'⭕ 정답!':'❌ 땡!')+'</h2><div class="say">'+(ok?'우와, 어떻게 알았어? 나 '+IT[ans].n+' 진짜 좋아해!':'아니야~ 나는 '+IT[ans].n+'을(를) 제일 좋아해! 기억해 줘.')+'</div>'+
       '<p class="sub">선물 칸에 '+IT[ans].n+' = 💖 좋아함 으로 적어 뒀어요.</p>'+playGain(n,ok?30:8,ok?'취향을 맞혔어요!':'취향을 알게 됐어요.'));});
 }
-function startWalk(n){if(!npcOut()){toast('밤이라 산책은 내일 해요.');return;}if(MAPID!=='town'){toast('마을에서만 같이 걸을 수 있어요.');return;}
+function startWalk(n){if(!npcOut()){toast('밤이라 산책은 내일 해요.');return;}if(!npcHere(n)){toast('마을에서만 같이 걸을 수 있어요.');return;}
   const s=NST[n.id];S.walk={id:n.id,until:S.time+120,dist:0,lx:S.px,ly:S.py};if(s)s.tx=null;closeModal();sfx('yay');banner('🚶 '+n.n+jr(n.n)+' 산책 시작! 2시간 동안 같이 걸어요');}
-function walkTick(){const w=S.walk;if(!w)return;if(MAPID!=='town'){endWalk(true);return;}if(S.time>=w.until||!npcOut())endWalk(false);}
+function walkTick(){const w=S.walk;if(!w)return;const wn=NPC[w.id];if(!wn||!npcHere(wn)){endWalk(true);return;}if(S.time>=w.until||!npcOut())endWalk(false);}
 function endWalk(left){const w=S.walk;S.walk=null;const n=NPCS.find(x=>x.id===w.id);if(!n)return;const d=Math.round(w.dist);
   const p=d>=60?40:d>=25?25:10;let extra='';
   if(d>=60){const [k,q]=n.gift,m=Math.max(1,Math.round(q/4));add(k,m);extra='<p class="sub">🎁 산책하다 '+n.n+'이(가) '+IT[k].n+' '+m+'개를 줬어요.</p>';}
@@ -2927,7 +2955,7 @@ function openAlbum(){const A=S.album||{},L=NPCS.filter(n=>A[n.id]);
   modal('<h2>📒 추억 앨범 '+L.length+'/'+NPCS.length+'</h2><p class="sub">마을 사람과 같이 찍은 사진이에요. 모두 모으면 업적!</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
     NPCS.map(n=>A[n.id]?'<div style="text-align:center;font-size:12px"><img src="'+photoImg(n,A[n.id])+'" style="width:100%;border-radius:8px;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)" alt="">'+esc(n.n)+'</div>':'<div style="text-align:center;font-size:12px;color:#a89a88;border:2px dashed #d8c8b0;border-radius:8px;padding:30px 4px">'+esc(n.n)+'<br>아직 없어요</div>').join('')+
     '</div><div class="acts"><button class="btn" id="mOk">닫기</button></div>');lastSheet='';$('mOk').onclick=closeModal;}
-function playHug(n){const s=NST[n.id];if(s&&MAPID==='town')for(let k=0;k<3;k++)setTimeout(()=>burst(Math.floor(s.x/T),Math.floor((s.y-10)/T),'#ff7a9a',8,true),k*200);sfx('yay');
+function playHug(n){const s=NST[n.id];if(s&&npcHere(n))for(let k=0;k<3;k++)setTimeout(()=>burst(Math.floor(s.x/T),Math.floor((s.y-10)/T),'#ff7a9a',8,true),k*200);sfx('yay');
   playEnd(n,'<div class="dlg"><img src="'+npcPortrait(n)+'" alt=""><div class="t"><b>🤗 꼬옥</b>'+heartsHTML(hearts(n.id))+'</div></div><div class="say">'+['에헤헤… 갑자기 안아 주니까 쑥스럽다.','따뜻하다. 너랑 친구라서 좋아.','오늘 힘들었는데 다 풀렸어!','…조금만 더 이러고 있자.'][rnd(4)]+'</div>'+playGain(n,25,'꼭 안아 줬어요.'));}
 function talk(n){
   const r=S.rel[n.id];let add2='';
@@ -2941,7 +2969,7 @@ function talk(n){
   const h=hearts(n.id),tier=h<3?0:h<6?1:2,lines=n.lines[tier];
   // 지금 단계 말 + 그 아래 단계 말 조금 + 계절·날씨 말 — 방금 한 말은 다시 안 한다
   const pool=lines.concat(tier>0?n.lines[tier-1].slice(0,3):[],SEASON_TALK[seasonOf(S.day)],S.rain?RAIN_TALK:[]);
-  let text;do{text=pool[rnd(pool.length)];}while(pool.length>1&&text===r.last);r.last=text;
+  let text;do{text=pool[rnd(pool.length)];}while(pool.length>1&&text===r.last);r.last=text;text=text.split("{N}").join(S.name||"농부");
   if(isBday(n.id))text=['오늘 내 생일인 거 알아? 헤헤.','생일이라 그런지 기분이 좋아!','오늘 내 생일이야! …선물은 없어도 돼. 진짜로. 아마도.'][rnd(3)];
   if(h>=3&&!r.got){r.got=true;const [k,q]=n.gift;add(k,q);refreshBar();add2=`<p class="sub">${n.n}에게서 ${IT[k].n} ${q}개를 받았어요.</p>`;text='늘 고마워서 준비했어. 받아 줘!';}
   if(!npcOut()) text='벌써 밤이네. 이만 들어가 봐야겠어.';
@@ -2957,7 +2985,7 @@ function gift(n,k){
   let say={love:`우와! ${name}! 내가 제일 좋아하는 거야. 정말 고마워!`,like:`${name}이구나. 고마워, 잘 쓸게.`,normal:`${name}? 고마워.`,hate:`음… ${name}은 별로야. 마음만 받을게.`}[taste];
   if(bd)say={love:`내 생일 기억해 줬구나!! 게다가 ${name}!! 평생 잊지 않을게!`,like:`생일 선물이야? ${name}… 너무 고마워!`,normal:`생일 선물이구나! 마음이 따뜻해져. 고마워!`,hate:`생일인데 ${name}…? 하하… 마음만 받을게…`}[taste];
   if(r.mad&&taste!=='hate'){r.mad=false;say='…'+name+'? 흥, 이번만 봐줄게. 다음엔 때리지 마!';}
-  if(NST[n.id])burst(Math.floor(NST[n.id].x/T),Math.floor((NST[n.id].y-8)/T),taste==='hate'?'#9a9a9a':'#ef5a7a',taste==='love'?8:4,true);
+  if(NST[n.id]&&npcHere(n))burst(Math.floor(NST[n.id].x/T),Math.floor((NST[n.id].y-8)/T),taste==='hate'?'#9a9a9a':'#ef5a7a',taste==='love'?8:4,true);
   dialog(n,say);
 }
 /* ---- 📈 김사장 투자 — 밤마다 값이 바뀐다. 펀드·코인은 뺄 때 수수료 1% ---- */
@@ -3061,7 +3089,7 @@ const QUESTS=[
     letter:'씨앗 심으셨군요 고객님!\n그 상추 한 포기 한 포기가 서울 아파트 벽돌 한 장입니다.\n\n벽돌 앞으로 1억 장 남았습니다 ^^\n응원비 200원 넣어 드려요.'},
   {t:'첫 수입',d:'아무거나 집 옆 출하함에 넣기 (길가 나물·물고기도 OK)',p:()=>[Math.min(S.stats.ship,1),1],rw:{money:300,item:['seed:strawberry',3]},
     letter:'첫 수입 축하드립니다!!\n서울 아파트까지 남은 기간을 계산기로 두드려 봤는데요…\n\n계산기가 연기 나면서 꺼졌습니다.\n수리비 대신 300원, 그리고 비싸게 팔리는 딸기 씨앗 3개 보내 드립니다 ^^'},
-  {t:'인맥도 재산',d:'마을 사람 7명 모두에게 말 걸기',p:()=>[NPCS.filter(n=>S.rel[n.id].pt>0).length,NPCS.length],rw:{item:['c:jeon',2]},
+  {t:'인맥도 재산',d:'햇살 마을 사람 7명 모두에게 말 걸기',p:()=>{const L=NPCS.filter(n=>!n.map);return [L.filter(n=>S.rel[n.id].pt>0).length,L.length];},rw:{item:['c:jeon',2]},
     letter:'인맥이 곧 재산입니다 고객님.\n특히 목공소 돌쇠 씨, 나중에 서울 집 인테리어 할 때 꼭 필요합니다. 출장비는 비싸요.\n\n감자전은 원래 제 점심이었는데 드릴게요. 배고프네요.'},
   {t:'붕어빵의 진실',d:'물고기 3마리 낚기',p:()=>[S.stats.fish,3],rw:{money:400},
     letter:'물고기를 잡으셨다고요?\n요즘 서울 붕어빵이 하나에 천 원입니다. 붕어 세 마리면 붕어빵이 몇 개…\n\n아, 붕어빵엔 붕어가 안 들어가죠.\n방금 그 문자는 잊어 주세요. 400원.'},
@@ -3690,6 +3718,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:70,d:'12월 2일',t:'🏘️ 솔내 마을 사람들',items:['솔내 마을에도 이웃이 생겼어요: 🔨 대장장이 무쇠 · 🍞 빵집 보리 · 💍 보석 장인 윤슬 · 🪓 나무꾼 우람 · 🌸 꽃님 할머니','햇살 마을 사람들처럼 말 걸기 · 선물 · 같이 놀기(가위바위보 · 산책 · 사진 · 안아 주기)가 다 돼요','각자 좋아하는 선물 · 생일이 있어요 · 친해질수록 하는 말이 달라져요','앨범 · 모든 마을 사람과 하트 5개 업적에도 새 이웃이 들어가요']},
   {v:69,d:'12월 2일',t:'💍 귀걸이 · 반지 두 개',items:['보석 공방에 ✨ 귀걸이가 생겼어요: 기운 최대치가 늘어요 (자수정 +30 · 루비 +50 · 다이아 +80 · 핑크 다이아 +120) · 루비부터는 걸음도 빨라져요','💍 반지를 두 개까지 껴요 (왼손 · 오른손) · 힘이 더해져요 (기운 아낌은 최대 60%)','💗 핑크 다이아 반지가 생겼어요 — 제일 좋은 반지 (10번에 3번 기운 안 씀 + 나무·바위 +2)','핑크 다이아 귀걸이는 광산 깊은 층 보석이 30% 더 나와요 · 업적 보석 부자 · 핑크 공주']},
   {v:68,d:'12월 1일',t:'집에서 캐릭터·가구가 안 보이던 것 고침',items:['🏠 꾸민 게 많은 농장에서 집에 들어가면 캐릭터나 가구가 안 보이던 것을 고쳤어요','폰 그림 메모리를 덜 쓰게 줄였어요 (넘칠 것 같으면 알아서 비워요) · 그림 하나가 잘못돼도 나머지는 다 보여요']},
   {v:67,d:'12월 1일',t:'보석 나오는 층 바꿈',items:['💎 다이아몬드는 65층부터, 💗 핑크 다이아몬드는 85층부터 나와요 (광산은 100층까지)']},
@@ -4174,7 +4203,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261202001303';let verShown=false;
+const BUILD='20261202004432';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -4506,8 +4535,8 @@ function render(){
   if(fetchBall)L.push([fetchBall.y+6,()=>drawFetchBall(c)]);
   if(petHere()){const p=S.pet;L.push([p.y,()=>drawPet(c,p.type,p.x,p.y,p.dir||'right',p.mv?(p.an||0)*12:null,false,p.wear,p.wcol)]);}
   if(MAPID==='farm')S.animals.forEach(a=>L.push([a.y,()=>drawAnimal(c,a.type,a.x,a.y,a.dir||'right',a.mv?(a.an||0)*8:null)]));
-  const showNpc=MAPID==='town'&&npcOut();
-  if(showNpc)NPCS.forEach(n=>{const s=NST[n.id];L.push([s.y,()=>{drawChar(c,n.look,s.x,s.y,s.dir,s.mv?s.anim*10:null);if(S.walk&&S.walk.id===n.id)heart(c,s.x,s.y-31+Math.sin(nowMs/300),2.2,'#ff6a8a');}]);});
+  const showNpc=npcVisible()&&npcOut();
+  if(showNpc)NPCS.forEach(n=>{if(!npcHere(n))return;const s=NST[n.id];L.push([s.y,()=>{drawChar(c,n.look,s.x,s.y,s.dir,s.mv?s.anim*10:null);if(S.walk&&S.walk.id===n.id)heart(c,s.x,s.y-31+Math.sin(nowMs/300),2.2,'#ff6a8a');}]);});
   L.push([S.py,()=>drawPlayerAt(c)]);
   drawTownFund(c,L);
   L.sort((a,b)=>a[0]-b[0]);
@@ -4524,7 +4553,7 @@ function render(){
     c.globalAlpha=1;}}
   if(tapFx&&nowMs-tapFx.t<420){const k=(nowMs-tapFx.t)/420;c.globalAlpha=1-k;c.beginPath();c.arc(tapFx.x,tapFx.y,3+k*7,0,TAU);st(c,'#ffffff',.9);c.globalAlpha=1;}
   for(const d of L){try{d[1]();}catch(er){drawErr(er);try{c.restore();}catch(e2){}c.globalAlpha=1;c.globalCompositeOperation='source-over';}}
-  if(showNpc)NPCS.forEach(n=>{const s=NST[n.id],near=Math.hypot(S.px-s.x,S.py-s.y)<56,bob=Math.sin(nowMs/300)*.6;
+  if(showNpc)NPCS.forEach(n=>{if(!npcHere(n))return;const s=NST[n.id],near=Math.hypot(S.px-s.x,S.py-s.y)<56,bob=Math.sin(nowMs/300)*.6;
     if(S.rel[n.id].mad){const sh=s.flee>0?Math.sin(nowMs/40)*1.2:0,mx=s.x+6+sh,my=s.y-31+bob;
       for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;LN(c,mx+Math.cos(a)*1.2,my+Math.sin(a)*1.2,mx+Math.cos(a)*3.4,my+Math.sin(a)*3.4,'#e8402a',1.3);}
       if(s.flee>0)for(let k=0;k<3;k++){const a=nowMs/200+k*2.1;txt(c,'★',s.x+Math.cos(a)*6,s.y-24+Math.sin(a)*2,3.6,'#ffd23a');}}
