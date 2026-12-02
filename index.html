@@ -3460,7 +3460,8 @@ function endDay(passed){
     if(lines.length||passed){
       modal(`<h2>${passed?'새벽 2시, 그만 쓰러졌어요':'어젯밤 출하'}</h2>
         ${passed?`<p>이웃이 집까지 데려다 줬어요. 치료비로 ${won(lost)}이 나갔고, 오늘은 기운이 반만 찼어요.</p>`:''}
-        ${lines.map(([k,n,p])=>`<div class="row"><img src="${icon(k)}" alt=""><div class="t"><b>${IT[k].n} ${n}개${p!==IT[k].sell*n?' <span style="color:#e0503a">특가!</span>':''}</b><span>개당 ${won(Math.round(p/n))}</span></div><span>${won(p)}</span></div>`).join('')}
+        ${lines.map(([k,n,p])=>`<div class="row"><img src="${icon(k)}" alt=""><div class="t"><b>${IT[k].n} ${n}개${isMkt(k,p/n)?' <span style="color:#e0503a">특가!</span>':''}</b><span>개당 ${won(Math.round(p/n))}</span></div><span>${won(p)}</span></div>`).join('')}
+        ${lines.length&&jwE('sellp')?`<p class="sub">💍 장신구 덕분에 출하 값이 모두 +${Math.round(jwE('sellp')*100)}% 올랐어요</p>`:''}
         ${vb?`<div class="row"><div class="t"><b>🎁 골고루 출하 보너스 +${vb}%</b><span>${lines.length}가지를 팔았어요${vb<15?' · 10가지면 +15%':''}</span></div><span>${won(vbAmt)}</span></div>`:lines.length?`<p class="sub">5가지 넘게 골고루 팔면 보너스 +8%, 10가지면 +15%!</p>`:''}
         ${lines.length?`<div class="total"><span>합계</span><b>${won(total)}</b></div>`:''}
         <div class="acts"><button class="btn" id="mOk">좋아요</button></div>`);
@@ -3599,6 +3600,8 @@ function openVJobs(){
 }
 function buy(price,fn,again){ if(S.money<price){toast('돈이 '+won(price-S.money)+' 모자라요.');return;} S.money-=price;fn();refreshBar();again(); }
 /* ---- 돈 벌기: 오늘의 특가 · 꾸민 농장 구경 손님 ---- */
+// 특가 표시는 장신구 보너스(+10~15%)를 빼고 1.4배가 붙었을 때만
+const isMkt=(k,each)=>each>IT[k].sell*(1+jwE('sellp'))*1.2;
 const priceOf=k=>Math.round(IT[k].sell*(S&&S.market&&S.market.items.includes(k)?1.4:1)*(1+jwE('sellp')));
 function newMarket(){
   const se=seasonOf(S.day);
@@ -3757,6 +3760,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:72,d:'12월 2일',t:'출하 "특가!" 표시 고침',items:['장신구(목걸이)를 끼면 출하한 게 전부 "특가!"로 보이던 것을 고쳤어요 — 이제 진짜 오늘의 특가 물건에만 붙어요','장신구로 오른 값은 출하 결과에 "💍 장신구 덕분에 +15%"로 따로 보여요']},
   {v:71,d:'12월 2일',t:'🗺️ 곳곳에 새 이웃',items:['🏖️ 바닷가 구조대원 파도 · 🛒 장터 상인 말순 아줌마 · 🍎 과수원지기 연두 · 🐝 꽃동산 양봉가 한결 · 🎨 폭포 화가 해솔 · ⛰️ 산 정상 등산가 산들 · 🌳 도토리 숲 숲지기 푸름','말 걸기 · 선물 · 같이 놀기 · 생일 다 돼요 · 서로 아는 사이라 이야기가 이어져요']},
   {v:70,d:'12월 2일',t:'🏘️ 솔내 마을 사람들',items:['솔내 마을에도 이웃이 생겼어요: 🔨 대장장이 무쇠 · 🍞 빵집 보리 · 💍 보석 장인 윤슬 · 🪓 나무꾼 우람 · 🌸 꽃님 할머니','햇살 마을 사람들처럼 말 걸기 · 선물 · 같이 놀기(가위바위보 · 산책 · 사진 · 안아 주기)가 다 돼요','각자 좋아하는 선물 · 생일이 있어요 · 친해질수록 하는 말이 달라져요','앨범 · 모든 마을 사람과 하트 5개 업적에도 새 이웃이 들어가요']},
   {v:69,d:'12월 2일',t:'💍 귀걸이 · 반지 두 개',items:['보석 공방에 ✨ 귀걸이가 생겼어요: 기운 최대치가 늘어요 (자수정 +30 · 루비 +50 · 다이아 +80 · 핑크 다이아 +120) · 루비부터는 걸음도 빨라져요','💍 반지를 두 개까지 껴요 (왼손 · 오른손) · 힘이 더해져요 (기운 아낌은 최대 60%)','💗 핑크 다이아 반지가 생겼어요 — 제일 좋은 반지 (10번에 3번 기운 안 씀 + 나무·바위 +2)','핑크 다이아 귀걸이는 광산 깊은 층 보석이 30% 더 나와요 · 업적 보석 부자 · 핑크 공주']},
@@ -3891,7 +3895,7 @@ function soldLog(lines,vb){
 }
 const soldWhen=d=>{const a=S.day-d;return a<=0?'오늘':a===1?'어제':a+'일 전';};
 function shipRows(again){
-  return Object.keys(S.ship||{}).filter(k=>S.ship[k]>0).map(k=>({ico:k,t:IT[k].n+' '+S.ship[k]+'개',s:'출하함에 들어 있어요 · 내일 아침 '+won(priceOf(k)*S.ship[k])+(priceOf(k)!==IT[k].sell?' (특가!)':''),
+  return Object.keys(S.ship||{}).filter(k=>S.ship[k]>0).map(k=>({ico:k,t:IT[k].n+' '+S.ship[k]+'개',s:'출하함에 들어 있어요 · 내일 아침 '+won(priceOf(k)*S.ship[k])+(isMkt(k,priceOf(k))?' (특가!)':''),
     btns:[['1개 꺼내기',()=>{S.ship[k]--;add(k,1);if(!S.ship[k])delete S.ship[k];S.stats.ship=Math.max(0,S.stats.ship-1);refreshBar();again();},false,'plain'],
       ['전부',()=>{const q=S.ship[k];delete S.ship[k];add(k,q);S.stats.ship=Math.max(0,S.stats.ship-q);refreshBar();toast(IT[k].n+' '+q+'개를 다시 꺼냈어요.');again();},false,'plain']]}));
 }
@@ -4243,7 +4247,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261202012511';let verShown=false;
+const BUILD='20261202023400';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
