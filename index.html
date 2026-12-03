@@ -911,7 +911,9 @@ function newGame(charId,name){
 }
 function load(){
   try{const raw=localStorage.getItem(KEY); if(!raw) return false; const s=JSON.parse(raw);
-    if(!s||s.v!==2||!s.char) return false; S=s;if(typeof S.money!=='number'||!isFinite(S.money))S.money=S.moneyOk||0;
+    if(!s||s.v!==2||!s.char) return false; S=s;// 낚시 대회 NaN 오류(v79까지)로 날아간 돈은 17만원으로 (형 결정 12-03) — 이미 0원으로 바뀐 저장도 한 번만
+    if(!S.nanFix&&((typeof S.money!=='number'||!isFinite(S.money))&&S.moneyOk==null||S.money===0&&S.moneyOk===0&&S.tourn&&S.tourn.rank>=5)){S.money=170000;S.moneyOk=170000;S.nanFix=1;S.nanFixMsg=1;}
+    if(typeof S.money!=='number'||!isFinite(S.money))S.money=S.moneyOk||0;
     NPCS.forEach(n=>{if(!S.rel[n.id])S.rel[n.id]={pt:0,talked:false,gifted:false,known:{},got:false};});
     if(!S.stats)S.stats={harvest:0,fish:0,ore:0,cook:0};
     if(S.char==='yuna')S.char='harin';
@@ -7167,6 +7169,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:83,d:'12월 3일',t:'💸 대회 오류로 날아간 돈 되돌리기',items:['낚시 대회 오류로 돈이 NaN원(또는 0원)이 된 저장은 170,000원으로 되돌려요 — 켜면 한 번만 돼요']},
   {v:82,d:'12월 3일',t:'🔍 화면 크기 · NEW 표시',items:['업데이트하거나 다시 켜면 화면이 "멀리"로 되어 있어도 가깝게 보이던 것을 고쳤어요 — 이제 켜자마자 고른 크기로 보여요','목공소 NEW 표시는 처음 본 날부터 3일이 지나면 사라져요']},
   {v:81,d:'12월 3일',t:'🪑 목공소에서 가구 팔기',items:['목공소 가구 · 소품 · 벽 장식 칸에 <b>가방에 몇 개 있는지</b>, 집에 몇 개 놓았는지 보여요','가방에 있으면 <b>팔기</b> 버튼이 생겨요 — 중고값으로 산 값의 30%를 받아요 (집에 놓은 건 가방에 넣어야 팔려요)']},
   {v:80,d:'12월 3일',t:'🎣 낚시 대회 5등 아래 오류 고침',items:['대회에서 5등 아래로 들어오면 순위가 "undefined", 상금이 "NaN원"으로 나오던 것을 고쳤어요 — 이제 5등 · 6등 · 7등으로 나오고 참가상 300원을 받아요','그 오류로 돈이 이상해지지 않게 지킴이를 달았어요 (돈이 숫자가 아니게 되면 마지막으로 멀쩡했던 돈으로 되돌려요)']},
@@ -7669,7 +7672,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261203050816';let verShown=false;
+const BUILD='20261203051311';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -8097,7 +8100,7 @@ function frame(t){
 /* =================== 시작 =================== */
 function start(){
   resize();addEventListener('resize',resize);
-  if(load()){resize();npcInit();refreshBar();dayBanner();applyHud();}
+  if(load()){resize();npcInit();refreshBar();dayBanner();applyHud();if(S.nanFixMsg){delete S.nanFixMsg;save();setTimeout(()=>toast('🎣 낚시 대회 오류로 날아간 돈을 170,000원으로 되돌려 놨어요.'),2500);}}
   else{S=null;openChars(true);}
   requestAnimationFrame(frame);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){save();keys.clear();joyEnd();}});
