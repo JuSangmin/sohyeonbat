@@ -911,7 +911,7 @@ function newGame(charId,name){
 }
 function load(){
   try{const raw=localStorage.getItem(KEY); if(!raw) return false; const s=JSON.parse(raw);
-    if(!s||s.v!==2||!s.char) return false; S=s;
+    if(!s||s.v!==2||!s.char) return false; S=s;if(typeof S.money!=='number'||!isFinite(S.money))S.money=S.moneyOk||0;
     NPCS.forEach(n=>{if(!S.rel[n.id])S.rel[n.id]={pt:0,talked:false,gifted:false,known:{},got:false};});
     if(!S.stats)S.stats={harvest:0,fish:0,ore:0,cook:0};
     if(S.char==='yuna')S.char='harin';
@@ -935,7 +935,7 @@ function load(){
   }catch(e){return false;}
 }
 let VISIT=null;
-function save(){ if(!S||VISIT) return; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+function save(){ if(!S||VISIT) return; if(typeof S.money!=='number'||!isFinite(S.money))S.money=S.moneyOk||0;else S.moneyOk=S.money; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
 const add=(k,n)=>{S.inv[k]=(S.inv[k]||0)+n; if(S.inv[k]<=0) delete S.inv[k]; if(n>0)dexMark(k);};
 /* ---- 도감: 처음 얻은 것을 적어 두고, 한 갈래를 다 채우면 상을 준다 ---- */
 const DEX_CATS=[['작물','작물',1200],['채집','채집',1500],['낚시','물고기',1800],['광물','광물',900],['목축','목축',600],['요리','요리',3000]];
@@ -5044,10 +5044,10 @@ function tournCatch(id,cm){const t=tournNow();if(!t||MAPID!=='beach'||S.time>=t.
 function finishTourn(){
   const t=tournNow();if(!t)return;t.done=1;
   const r=rng(S.day*977+13),L=TOURN_RIV.map(([id,a,b])=>({n:NPCS.find(n=>n.id===id).n,cm:Math.round(a+(b-a)*r()),me:false})).concat([{n:S.name,cm:t.best,me:true,fish:t.fish}]).sort((a,b)=>b.cm-a.cm);
-  const rank=L.findIndex(x=>x.me)+1;t.rank=rank;const prize=[5000,2500,1000,300][rank-1];S.money+=prize;let extra='';
+  const rank=L.findIndex(x=>x.me)+1;t.rank=rank;const prize=[5000,2500,1000][rank-1]||300;S.money+=prize;let extra='';
   if(rank===1){S.tournWin=(S.tournWin||0)+1;if(!S.gotFishTrophy){S.gotFishTrophy=1;add('f:fishtrophy',1);extra='<br>🏆 낚시 대회 트로피를 받았어요! (가구 · 집에 놓아 보세요)';}}
   sfx(rank===1?'yay':'coin');refreshBar();save();
-  modal(`<h2>🎣 낚시 대회 결과</h2>${L.map((x,i)=>'<div class="row"><div class="t"><b>'+(['🥇','🥈','🥉','4등'][i])+' '+esc(x.n)+(x.me?' (나)':'')+'</b><span>'+(x.cm?x.cm+'cm'+(x.fish?' · '+IT[x.fish].n:''):'못 낚았어요')+'</span></div></div>').join('')}
+  modal(`<h2>🎣 낚시 대회 결과</h2>${L.map((x,i)=>'<div class="row"><div class="t"><b>'+(['🥇','🥈','🥉'][i]||(i+1)+'등')+' '+esc(x.n)+(x.me?' (나)':'')+'</b><span>'+(x.cm?x.cm+'cm'+(x.fish?' · '+IT[x.fish].n:''):'못 낚았어요')+'</span></div></div>').join('')}
     <p style="text-align:center;font-size:17px">${rank===1?'우승이에요! 🎉':rank+'등!'} 상금 <b>${won(prize)}</b>${extra}</p><div class="acts"><button class="btn" id="mOk">좋아요</button></div>`);
   lastSheet='';$('mOk').onclick=closeModal;
 }
@@ -7167,6 +7167,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:80,d:'12월 3일',t:'🎣 낚시 대회 5등 아래 오류 고침',items:['대회에서 5등 아래로 들어오면 순위가 "undefined", 상금이 "NaN원"으로 나오던 것을 고쳤어요 — 이제 5등 · 6등 · 7등으로 나오고 참가상 300원을 받아요','그 오류로 돈이 이상해지지 않게 지킴이를 달았어요 (돈이 숫자가 아니게 되면 마지막으로 멀쩡했던 돈으로 되돌려요)']},
   {v:79,d:'12월 3일',t:'✋ 가구를 끌어서 옮겨요',items:['집 안에서 가구를 <b>꾹 누르면</b> 들려요 — 손가락을 따라 끌고 가서 놓으면 끝 (마우스는 누른 채 끌기)','놓을 수 있는 곳은 초록, 못 놓는 곳은 빨간 ✕ — 거기서 놓으면 제자리로 돌아가요','탁자 위 소품을 누르면 소품만, <b>조금 더 꾹</b> 누르고 있으면 탁자째 (위의 소품도 같이 가요)','짧게 톡 누르면 예전처럼 가구 메뉴가 열려요','🚗 탈것이 너무 빨라서 줄였어요 — 전기차 3배→2배 · 오토바이 2배→1.6배 · 자전거 1.5배→1.3배'],t:'✋ 가구를 끌어서 옮겨요 · 🚗 탈것 속도'},
   {v:78,d:'12월 3일',t:'🏠 하우징 대확장 — 가구 돌리기 · 방 꾸미기 · 소품',items:['가구를 시계 방향으로 돌릴 수 있어요 — 앞 · 왼쪽 · 뒤 · 오른쪽 (가구를 누르고 🔄 돌리기)','예쁜 가구 19종 — 구름 소파 · 캐노피 침대 · 케이크 진열장 · 오르골 · 달 조명 · 벽 장식 등','방 꾸미기 — 🧱 칸막이 벽 · 🚪 방문으로 방을 나누면 방마다 벽지 · 바닥을 따로 (메뉴 → 🎨 방 꾸미기)','🕯️ 소품 12종 — 바닥은 물론 탁자 · 책상 · 조리대 · 수납장 · 책장 · 냉장고 <b>위에</b> 올려요 (목공소 소품 칸)','📖 서재 7종 · 🚿 화장실 6종 · 🌴 키 큰 실내 식물 6종','러그를 가구 <b>밑에도</b> 깔 수 있어요','💹 투자 소식이 소수점까지 보여요 — 조금 오른 날이 "+0%"로 보이던 것을 고쳤어요 (+0.3%처럼). 거의 안 움직인 날은 ➖ 잠잠한 소식이 와요']},
   {v:77,d:'12월 3일',t:'💬 대사 더 많이 · 🎆 축제 땐 말풍선 · 끝나면 걸어서 집으로',items:['사람마다 말이 또 늘었어요 — 하트 단계마다 12마디씩 더 · 긴 이야기도 더','계절마다 · 비 오는 날 · 밤 · 자기 생일엔 그 사람 말투로 따로 말해요','선물 받을 때 반응도 사람마다 달라요','축제 날엔 사람들이 사이사이 머리 위 말풍선으로 수다를 떨어요','불꽃놀이 땐 다 같이 하늘을 올려다보며 "우와~ 예쁘다!" 해요','꽃축제 · 불꽃놀이 · 수확제 · 별빛축제 모두 — 끝나면(밤 10시) 휙 사라지지 않고 마을 사람은 집으로, 다른 동네 사람은 마을 출구로 걸어가요 · "오늘 재밌었다~"','낚시 대회 중에도 선수들이 "입질 왔다!" 하고 떠들고, 끝나면(오후 3시) 걸어서 돌아가요']},
@@ -7661,7 +7662,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261203043514';let verShown=false;
+const BUILD='20261203045100';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
