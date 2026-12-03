@@ -1791,14 +1791,14 @@ function photoImg(i){const src=S&&S.photos&&S.photos[i];if(!src)return null;let 
 function drawPart(c,id,X,Y,f){
   const W=WALLS[S&&S.house?(f&&M&&M.house?hWall(f.x,f.y):S.house.wall):0]||WALLS[0],cap='#c8a070',capD='#9a7448',base='#a8784a';
   const nb=(dx,dy)=>{if(!f||!M||!M.house)return false;const g=furnAt(f.x+dx,f.y+dy);return !!(g&&(g.id==='iwall'||g.id==='idoor'));};
-  const l=nb(-1,0),r=nb(1,0),u=nb(0,-1),d=nb(0,1),top=Y-10;
+  const l=nb(-1,0),r=nb(1,0),u=nb(0,-1),d=nb(0,1),top=Y-10,uDoor=u&&furnAt(f.x,f.y-1).id==='idoor'&&!(nb(-1,-1)||nb(1,-1));
   if(id==='iwall'){const hz=l||r||!(u||d),x0=l?X:X+4,x1=r?X+16:X+12;
     // 세로 칸막이와 가로 칸막이가 만나는 칸: 벽지는 가로 줄 쪽 벽지로, 세로 기둥 자리는 비운다
     if(hz&&d&&(l||r)){const W2=WALLS[hWall(f.x+(r?1:-1),f.y)]||W;const seg=(a0,a1)=>{if(a1<=a0)return;R(c,W2.a,a0,top+3,a1-a0,Y+15-top-3);R(c,base,a0,Y+12,a1-a0,3);LN(c,a0,Y+15,a1,Y+15,capD,.6);R(c,cap,a0,top,a1-a0,3);};
-      if(u)R(c,cap,X+4,top-16,8,19);R(c,cap,X+4,top,8,Y+15-top);LN(c,X+4,top,X+4,Y+15,capD,.5);LN(c,X+12,top,X+12,Y+15,capD,.5);if(l)seg(X,X+4);if(r)seg(X+12,X+16);return;}
+      if(u&&!uDoor)R(c,cap,X+4,top-16,8,19);R(c,cap,X+4,top,8,Y+15-top);LN(c,X+4,top,X+4,Y+15,capD,.5);LN(c,X+12,top,X+12,Y+15,capD,.5);if(l)seg(X,X+4);if(r)seg(X+12,X+16);return;}
     // 세로 칸막이 맨 아래 끝: 어느 방 벽지도 아닌 나무 마감
-    if(!hz&&!d){if(u)R(c,cap,X+4,top-16,8,19);R(c,'#d4aa78',X+4,top,8,Y+15-top);R(c,base,X+4,Y+12,8,3);R(c,cap,X+4,top,8,3);RR(c,X+5.6,top+5,4.8,Y+9-top-5,.8,'#c49866');LN(c,X+4,top,X+4,Y+15,capD,.6);LN(c,X+12,top,X+12,Y+15,capD,.6);LN(c,X+4,Y+15,X+12,Y+15,capD,.6);return;}
-    if(u){R(c,cap,X+4,top-16,8,19);}
+    if(!hz&&!d){if(u&&!uDoor)R(c,cap,X+4,top-16,8,19);R(c,'#d4aa78',X+4,top,8,Y+15-top);R(c,base,X+4,Y+12,8,3);R(c,cap,X+4,top,8,3);RR(c,X+5.6,top+5,4.8,Y+9-top-5,.8,'#c49866');LN(c,X+4,top,X+4,Y+15,capD,.6);LN(c,X+12,top,X+12,Y+15,capD,.6);LN(c,X+4,Y+15,X+12,Y+15,capD,.6);return;}
+    if(u&&!uDoor){R(c,cap,X+4,top-16,8,19);}
     if(d){R(c,W.a,X+4,top+3,8,16);R(c,cap,X+4,top,8,16+3);LN(c,X+4,top,X+4,top+19,capD,.5);LN(c,X+12,top,X+12,top+19,capD,.5);}
     if(hz||!d){R(c,W.a,x0,top+3,x1-x0,Y+15-top-3);R(c,base,x0,Y+12,x1-x0,3);LN(c,x0,Y+15,x1,Y+15,capD,.6);
       if(W.k==='brick'||W===WALLS[4]){LN(c,x0,top+9,x1,top+9,W.b,.6);LN(c,x0,top+16,x1,top+16,W.b,.6);}else if(W.k==='dot')C(c,(x0+x1)/2,top+11,1.2,W.b);else RR(c,(x0+x1)/2-1.5,top+4,3,8,1.2,W.b);}
@@ -1808,7 +1808,11 @@ function drawPart(c,id,X,Y,f){
     const hz=l||r||!(u||d);
     if(hz){R(c,'#b07a48',X,top,16,3);RR(c,X,top,2.6,Y+15-top,.6,'#b07a48',capD);RR(c,X+13.4,top,2.6,Y+15-top,.6,'#b07a48',capD);
       PG(c,[X+2.6,top+3,X+5.6,top+5,X+5.6,Y+15,X+2.6,Y+13.4],'#c8925a',capD);C(c,X+4.8,Y+4,.6,'#ffd23a');RR(c,X+2.6,Y+12.6,10.8,2.2,.6,'#d8b088');}
-    else{R(c,cap,X+4,top-(u?16:0),8,(u?16:0)+3);RR(c,X+3,top+3,10,2.4,.6,'#b07a48',capD);RR(c,X+4,Y+11,8,3.4,1,'#d8b088',capD);PG(c,[X+11.6,top+5,X+15,top+3,X+15,Y+12,X+11.6,Y+13.6],'#c8925a',capD);C(c,X+14,Y+3,.7,'#ffd23a');}}
+    else{// 세로 줄 방문: 기둥 폭 안에서만 — 위 문틀 · 얇은 문짝 · 문턱 (아래 칸막이 기둥이 덮기 전 16px 안에)
+      const b=top+16;R(c,cap,X+4,top-(u?16:0),8,(u?16:0)+3);
+      RR(c,X+4,top+3,1.6,b-top-3,.4,'#b07a48',capD);RR(c,X+10.4,top+3,1.6,b-top-3,.4,'#b07a48',capD);
+      RR(c,X+6.4,top+4,3.2,b-top-7,.6,'#c8925a',capD);LN(c,X+8,top+5.5,X+8,b-4.5,'rgba(255,255,255,.4)',.5);C(c,X+6,top+9,.6,'#ffd23a');C(c,X+10,top+9,.6,'#ffd23a');
+      RR(c,X+4,b-3,8,3,.8,'#d8b088',capD);if(!d)R(c,'#d8b088',X+4,b,8,Y+15-b);}}
 }
 const ROTART={};
 // ===== 묶음 a : 침대·소파·의자·빈백·코타츠·탁자·책상·화장대·네모 러그 — 옆(r1 왼쪽을 봄)·뒤(r2) =====
@@ -7174,7 +7178,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
-  {v:84,d:'12월 3일',t:'🧱 칸막이 모서리 고침',items:['세로 칸막이와 가로 칸막이가 만나는 모서리에 옆방 벽지가 삐져나와 보이던 것을 고쳤어요','세로 칸막이 맨 아래 끝에 한쪽 방 벽지가 붙어 보이던 것을 나무 마감으로 바꿨어요']},
+  {v:84,d:'12월 3일',t:'🧱 칸막이 모서리 고침',items:['세로 칸막이와 가로 칸막이가 만나는 모서리에 옆방 벽지가 삐져나와 보이던 것을 고쳤어요','세로 칸막이 맨 아래 끝에 한쪽 방 벽지가 붙어 보이던 것을 나무 마감으로 바꿨어요','세로 칸막이의 방문이 옆으로 튀어나와 보이던 것을 칸막이 안에 쏙 들어간 문으로 바꿨어요']},
   {v:83,d:'12월 3일',t:'💸 대회 오류로 날아간 돈 되돌리기',items:['낚시 대회 오류로 돈이 NaN원(또는 0원)이 된 저장은 170,000원으로 되돌려요 — 켜면 한 번만 돼요']},
   {v:82,d:'12월 3일',t:'🔍 화면 크기 · NEW 표시',items:['업데이트하거나 다시 켜면 화면이 "멀리"로 되어 있어도 가깝게 보이던 것을 고쳤어요 — 이제 켜자마자 고른 크기로 보여요','목공소 NEW 표시는 처음 본 날부터 3일이 지나면 사라져요']},
   {v:81,d:'12월 3일',t:'🪑 목공소에서 가구 팔기',items:['목공소 가구 · 소품 · 벽 장식 칸에 <b>가방에 몇 개 있는지</b>, 집에 몇 개 놓았는지 보여요','가방에 있으면 <b>팔기</b> 버튼이 생겨요 — 중고값으로 산 값의 30%를 받아요 (집에 놓은 건 가방에 넣어야 팔려요)']},
@@ -7678,7 +7682,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261203071609';let verShown=false;
+const BUILD='20261203074214';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
