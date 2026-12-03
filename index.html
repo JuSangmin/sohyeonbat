@@ -7167,6 +7167,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:82,d:'12월 3일',t:'🔍 화면 크기 · NEW 표시',items:['업데이트하거나 다시 켜면 화면이 "멀리"로 되어 있어도 가깝게 보이던 것을 고쳤어요 — 이제 켜자마자 고른 크기로 보여요','목공소 NEW 표시는 처음 본 날부터 3일이 지나면 사라져요']},
   {v:81,d:'12월 3일',t:'🪑 목공소에서 가구 팔기',items:['목공소 가구 · 소품 · 벽 장식 칸에 <b>가방에 몇 개 있는지</b>, 집에 몇 개 놓았는지 보여요','가방에 있으면 <b>팔기</b> 버튼이 생겨요 — 중고값으로 산 값의 30%를 받아요 (집에 놓은 건 가방에 넣어야 팔려요)']},
   {v:80,d:'12월 3일',t:'🎣 낚시 대회 5등 아래 오류 고침',items:['대회에서 5등 아래로 들어오면 순위가 "undefined", 상금이 "NaN원"으로 나오던 것을 고쳤어요 — 이제 5등 · 6등 · 7등으로 나오고 참가상 300원을 받아요','그 오류로 돈이 이상해지지 않게 지킴이를 달았어요 (돈이 숫자가 아니게 되면 마지막으로 멀쩡했던 돈으로 되돌려요)']},
   {v:79,d:'12월 3일',t:'✋ 가구를 끌어서 옮겨요',items:['집 안에서 가구를 <b>꾹 누르면</b> 들려요 — 손가락을 따라 끌고 가서 놓으면 끝 (마우스는 누른 채 끌기)','놓을 수 있는 곳은 초록, 못 놓는 곳은 빨간 ✕ — 거기서 놓으면 제자리로 돌아가요','탁자 위 소품을 누르면 소품만, <b>조금 더 꾹</b> 누르고 있으면 탁자째 (위의 소품도 같이 가요)','짧게 톡 누르면 예전처럼 가구 메뉴가 열려요','🚗 탈것이 너무 빨라서 줄였어요 — 전기차 3배→2배 · 오토바이 2배→1.6배 · 자전거 1.5배→1.3배'],t:'✋ 가구를 끌어서 옮겨요 · 🚗 탈것 속도'},
@@ -7385,6 +7386,8 @@ function openCoop(){
     rows:S.animals.map(a=>({ico:'a:'+a.type,t:a.name+' · '+ANIM[a.type].n,s:'마음 '+heartsHTML(Math.round(a.love/100))+(a.pet?' · 오늘 쓰다듬음':''),btns:[['이름',()=>renameModal(a,ANIM[a.type].n,openCoop),false,'plain']]})),empty:'아직 동물이 없어요. 마을 은비네 목장에서 사 올 수 있어요.'});
 }
 function payNeed(price,need){ if(S.money<price){toast('돈이 '+won(price-S.money)+' 모자라요.');return false;} if(need&&!needOk(need)){toast('재료가 모자라요: '+needText(need));return false;} S.money-=price; if(need)needTake(need); refreshBar(); return true; }
+// NEW 표시: 목공소에서 처음 본 날부터 3일 동안만
+function isNew(id){if(!FURN[id].nw)return 0;const m=S.nwSeen=S.nwSeen||{};if(m[id]==null)m[id]=S.day;return S.day-m[id]<3?1:0;}
 const furnPlaced=id=>S.house&&S.house.furn?S.house.furn.filter(f=>f.id===id).length:0;
 const furnSellP=f=>Math.max(10,Math.round(f.price*.3/10)*10);
 function furnSell(id,tab){if(!S.inv['f:'+id]){toast('가방에 없어요.');return;}const p=furnSellP(FURN[id]);add('f:'+id,-1);S.money+=p;sfx('coin');refreshBar();save();toast(eul(FURN[id].n)+' 팔았어요. +'+won(p)+' (중고값 · 산 값의 30%)');openCarp(tab);}
@@ -7420,7 +7423,7 @@ function openCarp(tab){
   if(tab==='land') rows=Object.entries(ZONES).map(([id,z])=>S.zones[id]?{ico:'b:zone',t:z.n,s:'내 땅이에요.'}:{ico:'b:zone',t:z.n+' 사기',s:`${won(z.price)} · ${z.w}×${z.h}칸 · 덤불을 걷어 농장이 넓어져요`,
     btns:[['사기',()=>buy(z.price,()=>{S.zones[id]=true;const r=rng(z.price);for(let y=z.y;y<z.y+z.h;y++)for(let x=z.x;x<z.x+z.w;x++){const i=y*32+x;S.farm.g[i]=0;const v=r();if(v<.06)S.farm.obj[i]={k:'tree',hp:3};else if(v<.13)S.farm.obj[i]={k:'stone'};else if(v<.25)S.farm.obj[i]={k:'weed'};}
       if(MAPID==='farm')M=buildMap('farm');toast(z.n+'이(가) 내 땅이 됐어요!');},()=>openCarp(tab)),S.money<z.price]]});
-  if(tab==='furn'||tab==='wallf'||tab==='prop') rows=Object.entries(FURN).filter(([id,f])=>id!=='bed'&&!f.fest&&(tab==='prop'?!!f.prop:!f.prop&&!!f.wall===(tab==='wallf'))&&(f.season==null||f.season===seasonOf(S.day))).sort((a,b)=>((b[1].season!=null)*2+!!b[1].nw)-((a[1].season!=null)*2+!!a[1].nw)).map(([id,f])=>({ico:'f:'+id,t:f.n+(f.nw?' <span style="color:#d0408a;font-size:12px">NEW</span>':'')+(f.season!=null?' <span style="color:#e0503a;font-size:12px">'+SEASON[f.season]+' 한정</span>':''),s:`${won(f.price)} · ${f.w}×${f.h}칸 · 🎒 가방 <b>${S.inv['f:'+id]||0}</b>개${furnPlaced(id)?' · 🏠 집에 '+furnPlaced(id)+'개':''}${S.inv['f:'+id]?' · 팔면 '+won(furnSellP(f)):''}`,btns:[['사기',()=>buy(f.price,()=>add('f:'+id,1),()=>openCarp(tab)),S.money<f.price]].concat(S.inv['f:'+id]?[['팔기',()=>furnSell(id,tab)]]:[])}));
+  if(tab==='furn'||tab==='wallf'||tab==='prop') rows=Object.entries(FURN).filter(([id,f])=>id!=='bed'&&!f.fest&&(tab==='prop'?!!f.prop:!f.prop&&!!f.wall===(tab==='wallf'))&&(f.season==null||f.season===seasonOf(S.day))).sort((a,b)=>((b[1].season!=null)*2+isNew(b[0]))-((a[1].season!=null)*2+isNew(a[0]))).map(([id,f])=>({ico:'f:'+id,t:f.n+(isNew(id)?' <span style="color:#d0408a;font-size:12px">NEW</span>':'')+(f.season!=null?' <span style="color:#e0503a;font-size:12px">'+SEASON[f.season]+' 한정</span>':''),s:`${won(f.price)} · ${f.w}×${f.h}칸 · 🎒 가방 <b>${S.inv['f:'+id]||0}</b>개${furnPlaced(id)?' · 🏠 집에 '+furnPlaced(id)+'개':''}${S.inv['f:'+id]?' · 팔면 '+won(furnSellP(f)):''}`,btns:[['사기',()=>buy(f.price,()=>add('f:'+id,1),()=>openCarp(tab)),S.money<f.price]].concat(S.inv['f:'+id]?[['팔기',()=>furnSell(id,tab)]]:[])}));
   if(tab==='deco'){
     rows=WALLS.map((w,i)=>({ico:'wall:'+i,t:w.n+(S.house.wall===i?' · 쓰는 중':''),s:S.house.walls.includes(i)?'가지고 있어요':won(w.p),
       btns:[[S.house.walls.includes(i)?'바르기':'사서 바르기',()=>{if(!S.house.walls.includes(i)){if(S.money<w.p){toast('돈이 모자라요.');return;}S.money-=w.p;S.house.walls.push(i);}S.house.wall=i;S.house.tw={};S.house.rv=(S.house.rv||0)+1;refreshBar();openCarp(tab);},S.house.wall===i||(!S.house.walls.includes(i)&&S.money<w.p)]]}))
@@ -7507,7 +7510,7 @@ function openSaveCode(){
   $('mBack').onclick=closeModal;
   $('mLoad').onclick=()=>{const v=($('codeIn').value||'').trim();
     try{if(!v.startsWith('SHB2.'))throw 0;const s=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));if(!s||s.v!==2||!s.char)throw 0;
-      localStorage.setItem(KEY,JSON.stringify(s));if(load()){npcInit();refreshBar();closeModal();dayBanner();applyHud();toast('불러왔어요!');}else throw 0;}
+      localStorage.setItem(KEY,JSON.stringify(s));if(load()){resize();npcInit();refreshBar();closeModal();dayBanner();applyHud();toast('불러왔어요!');}else throw 0;}
     catch(e){toast('코드가 올바르지 않아요. 처음부터 끝까지 다 붙여 넣었는지 확인해 주세요.');}};
 }
 function applyHud(){try{const a=(S&&S.hudA!=null?S.hudA:100)/100;document.documentElement.style.setProperty('--hudA',a);document.body.classList.toggle('hudclear',a<.6);}catch(e){}}
@@ -7666,7 +7669,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261203050321';let verShown=false;
+const BUILD='20261203050816';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -8094,7 +8097,7 @@ function frame(t){
 /* =================== 시작 =================== */
 function start(){
   resize();addEventListener('resize',resize);
-  if(load()){npcInit();refreshBar();dayBanner();applyHud();}
+  if(load()){resize();npcInit();refreshBar();dayBanner();applyHud();}
   else{S=null;openChars(true);}
   requestAnimationFrame(frame);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){save();keys.clear();joyEnd();}});
