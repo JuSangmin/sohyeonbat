@@ -4685,7 +4685,7 @@ function plan(qx,qy){
     if(k==='store') return {l:'만물상',f:shopGate(openStore,'만물상')};
     if(k==='ranch') return {l:'목장',f:shopGate(()=>openRanch('animals'),'목장')};
     if(k==='carpenter') return {l:'목공소',f:shopGate(()=>openCarp('build'),'목공소')};
-    if(k==='vhouse') return {l:'노크하기',f:()=>toast(npcOut()?'다온이네 집이에요. 다온이는 광장에서 놀고 있대요.':'다온이네 식구들이 자고 있어요. 쉿.')};
+    if(k==='vhouse') return S.friendHouse&&!VISIT?{l:'🏡 '+S.friendHouse.name+'네 집',hot:1,f:visitFriendHouse}:{l:'노크하기',f:()=>toast((npcOut()?'다온이네 집이에요. 다온이는 광장에서 놀고 있대요.':'다온이네 식구들이 자고 있어요. 쉿.')+' (메뉴 → 놀러 가기로 친구 집을 한 번 구경하면, 여기서 언제든 그 집에 들어갈 수 있어요)')};
     if(k==='cave') return {l:'광산 들어가기',f:enterMine};
     if(k==='fest') return {l:'축제 부스',f:openFest,hot:1};
     if(k==='board') return {l:'게시판',f:openBoard,hot:!!(S.req&&!S.req.done)};
@@ -6914,6 +6914,7 @@ function fmtTime(m){const h=Math.floor(m/60)%24,mm=m%60;let hh=h%12;if(!hh)hh=12
 
 /* =================== 지도 바꾸기 =================== */
 function goMap(id,tx,ty,dir){
+  if(VISIT&&VISIT.houseOnly&&id!=='house'){endVisit();return;}
   MAPID=id;S.map=id;M=buildMap(id);S.px=tx*T+8;S.py=ty*T+13;S.dir=dir||'down';fish=null;$('fishBar').hidden=true;clearTasks();
   const f=$('fade');f.classList.add('on');setTimeout(()=>{if(!sleeping)f.classList.remove('on');},120);
   if(id==='town') npcInit();
@@ -7178,6 +7179,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:85,d:'12월 3일',t:'🏡 다온이네 집 = 친구 집',items:['마을의 다온이네 집에 들어가면 <b>마지막으로 놀러 간 친구의 집</b>을 구경할 수 있어요','메뉴 → 놀러 가기로 친구 저장 코드를 한 번 넣어 두면 그 집을 기억해요 (다른 친구 코드를 넣으면 그 집으로 바뀌어요)','문으로 나오면 바로 마을로 돌아와요']},
   {v:84,d:'12월 3일',t:'🧱 칸막이 모서리 고침',items:['세로 칸막이와 가로 칸막이가 만나는 모서리에 옆방 벽지가 삐져나와 보이던 것을 고쳤어요','세로 칸막이 맨 아래 끝에 한쪽 방 벽지가 붙어 보이던 것을 나무 마감으로 바꿨어요','세로 칸막이의 방문이 옆으로 튀어나와 보이던 것을 칸막이 안에 쏙 들어간 문으로 바꿨어요']},
   {v:83,d:'12월 3일',t:'💸 대회 오류로 날아간 돈 되돌리기',items:['낚시 대회 오류로 돈이 NaN원(또는 0원)이 된 저장은 170,000원으로 되돌려요 — 켜면 한 번만 돼요']},
   {v:82,d:'12월 3일',t:'🔍 화면 크기 · NEW 표시',items:['업데이트하거나 다시 켜면 화면이 "멀리"로 되어 있어도 가깝게 보이던 것을 고쳤어요 — 이제 켜자마자 고른 크기로 보여요','목공소 NEW 표시는 처음 본 날부터 3일이 지나면 사라져요']},
@@ -7548,9 +7550,17 @@ function startVisit(f){
   save();const ownRaw=localStorage.getItem(KEY),own=S;
   try{localStorage.setItem(KEY,JSON.stringify(f));if(!load())throw 0;}catch(e){localStorage.setItem(KEY,ownRaw);S=own;toast('이 코드는 불러올 수 없어요.');return;}
   localStorage.setItem(KEY,ownRaw);
+  try{own.friendHouse={name:S.name,house:JSON.parse(JSON.stringify(S.house)),day:own.day};}catch(e){}
   S.logSeen=1e9;VISIT={own,map:own.map,px:own.px,py:own.py,dir:own.dir};
   closeModal();npcInit();goMap('farm',5,8,'down');refreshBar();
   banner('🏡 '+S.name+'네 농장에 놀러 왔어요!');toast('구경만 할 수 있어요. 위쪽 표시나 메뉴를 누르면 방명록을 남기거나 집으로 돌아가요.');
+}
+function visitFriendHouse(){
+  const fh=S.friendHouse;if(!fh||VISIT)return;save();const own=S;
+  let f;try{f=JSON.parse(JSON.stringify(own));f.name=fh.name;f.house=JSON.parse(JSON.stringify(fh.house));}catch(e){toast('집을 불러올 수 없어요.');return;}
+  S=f;S.logSeen=1e9;VISIT={own,map:own.map,px:own.px,py:own.py,dir:own.dir,houseOnly:1};
+  closeModal();const {W,H}=houseDims();goMap('house',Math.floor(W/2),H-2,'up');refreshBar();
+  banner('🏡 '+fh.name+'네 집에 놀러 왔어요!');toast('구경만 할 수 있어요. 문으로 나가면 마을로 돌아가요.');
 }
 function endVisit(){
   if(!VISIT)return;const v=VISIT;S=v.own;VISIT=null;npcInit();
@@ -7682,7 +7692,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261203074214';let verShown=false;
+const BUILD='20261203074823';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
