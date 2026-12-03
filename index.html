@@ -498,7 +498,8 @@ const FURN={
 ["candles","vase","bookstack","photostand","tclock","teaset","minidoll","diffuser","succulent","desklamp","cookies","perfume","bigshelf","pcdesk","officechair","readchair","filecab","corkboard","globe","shower","washer","laundry","bathmat","towelrack","bathshelf","palm","fig","bamboo","pillarcactus","olive","hangplant"].forEach(k=>FURN[k].nw=1);
 Object.assign(FURN.table,{surf:3});Object.assign(FURN.desk,{surf:1.5});Object.assign(FURN.storage,{surf:-5});Object.assign(FURN.counter,{surf:-5});
 Object.assign(FURN.kotatsu,{surf:-2});Object.assign(FURN.shelf,{surf:-14});Object.assign(FURN.fridge,{surf:-15});
-Object.values(FURN).forEach(f=>{if(f.price&&!f.fest)f.price=Math.round(f.price*1.5/50)*50;});
+// 좋은 가구일수록 더 비싸게 (12-03): 500원 넘는 것부터 값이 비싸질수록 더 크게 오른다 (최대 3.5배)
+Object.values(FURN).forEach(f=>{if(f.price&&!f.fest){const p=f.price*1.5,m=Math.min(3.5,Math.max(1,Math.pow(p/500,.6)));f.price=Math.round(p*m/50)*50;}});
 Object.entries(FURN).forEach(([id,f])=>def('f:'+id,f.n,Math.floor(f.price/4),{cat:'가구',furn:id}));
 const WALLS=[{n:'크림 벽지',a:'#f8ebcf',b:'#efdcb4',p:0},{n:'민트 줄무늬',a:'#d6f2e4',b:'#b4e0cc',p:500},{n:'분홍 꽃무늬',a:'#fbdde6',b:'#f2a8c0',p:500},
   {n:'하늘 체크',a:'#dcebfa',b:'#bcd6f2',p:500},{n:'통나무 벽',a:'#d49e66',b:'#b8824e',p:800},{n:'밤하늘 별',a:'#36437a',b:'#f8dc5a',p:1200},
@@ -4834,7 +4835,7 @@ function furnPickup(f){
   if(f.crop){toast('화분에 자라는 게 있어요. 다 거둔 뒤에 옮겨 주세요.');return;}
   S.house.furn.splice(S.house.furn.indexOf(f),1);add('f:'+f.id,1);if(f.id==='photo'&&f.pi!=null){S.photoQ=S.photoQ||[];S.photoQ.unshift(f.pi);}
   const isBed=f.id==='bed'||FURN[f.id].sleep,bedLeft=S.house.furn.some(g=>g.id==='bed'||FURN[g.id].sleep);
-  toast(eul(FURN[f.id].n)+' 가방에 넣었어요.'+(isBed&&!bedLeft?' 잠을 자려면 침대를 다시 놓아 주세요! (가방에서 들고 바닥을 보고 누르기)':' 가방에서 들고 다른 곳을 보고 누르면 옮겨져요.'));refreshBar();
+  toast(eul(FURN[f.id].n)+' 가방에 넣었어요.'+(isBed&&!bedLeft?' 잠을 자려면 침대를 다시 놓아 주세요! (가방에서 들고 바닥을 보고 누르기)':' 가방에서 들고 다른 곳을 보고 누르면 옮겨져요. (가구를 꾹 눌러 끌어도 옮겨져요)'));refreshBar();
 }
 /* ---- 가구 쓰기: 앉아 쉬기 · 목욕 · 세수 · 요리 · 연주 ---- */
 const SEATS={officechair:'바퀴 의자',readchair:'독서 의자',cloudsofa:'구름 소파',strawchair:'딸기 의자',rocker:'흔들의자',cafeset:'카페 의자',bunnycush:'토끼 방석',chair:'의자',sofa:'소파',beanbag:'빈백',sakchair:'의자',melonbag:'빈백',kotatsu:'코타츠',cushion:'방석',dresser:'의자'};
@@ -4857,7 +4858,7 @@ function furnUse(f){
 function furnMenu(f){
   const d=FURN[f.id],isBed=f.id==='bed'||d.sleep,extra=[];
   if(isBed)extra.push(['💤 잠자기',askSleep]);if(f.id==='wardrobe')extra.push(['👗 옷 꾸미기',()=>openStyle()]);if(f.id==='tv')extra.push(['📺 TV 보기',watchTV]);if(d.box)extra.push(['📦 열기',()=>openBox(f,d.n)]);if(f.id==='iwall'||f.id==='idoor')extra.push(['🎨 방 꾸미기',()=>openRoomDeco()]);{const u=furnUse(f);if(u)extra.push([u.l,u.f]);}
-  modal(`<h2>${d.n}</h2><div class="row"><img src="${icon('f:'+f.id)}" alt=""><div class="t"><b>어떻게 할까요?</b><span>가방에 넣은 뒤 다시 놓으면 자리를 옮길 수 있어요.</span></div></div>
+  modal(`<h2>${d.n}</h2><div class="row"><img src="${icon('f:'+f.id)}" alt=""><div class="t"><b>어떻게 할까요?</b><span>가구를 <b>꾹 눌러서 끌면</b> 바로 옮길 수 있어요. (가방에 넣었다 다시 놓아도 돼요)</span></div></div>
     <div class="acts" style="flex-wrap:wrap;gap:6px">${extra.map((e,i)=>`<button class="btn plain" id="fx${i}">${e[0]}</button>`).join('')}${canRot(f.id)?'<button class="btn plain" id="fRot">↻ 돌리기</button>':''}<button class="btn plain" id="fFlip">↔ 좌우 뒤집기</button><button class="btn plain" id="fBag">🎒 가방에 넣기</button><button class="btn" id="mNo">닫기</button></div>`);
   lastSheet='';
   extra.forEach((e,i)=>$('fx'+i).onclick=()=>{closeModal();e[1]();});
@@ -7166,6 +7167,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:79,d:'12월 3일',t:'✋ 가구를 끌어서 옮겨요',items:['집 안에서 가구를 <b>꾹 누르면</b> 들려요 — 손가락을 따라 끌고 가서 놓으면 끝 (마우스는 누른 채 끌기)','놓을 수 있는 곳은 초록, 못 놓는 곳은 빨간 ✕ — 거기서 놓으면 제자리로 돌아가요','탁자 위 소품을 누르면 소품만, <b>조금 더 꾹</b> 누르고 있으면 탁자째 (위의 소품도 같이 가요)','짧게 톡 누르면 예전처럼 가구 메뉴가 열려요','💰 좋은 가구는 값을 올렸어요 — 싼 소품은 그대로, 비쌀수록 더 (예: 소파 1,200→2,050원 · TV 2,250→5,550원 · 캐노피 침대 4,800→16,800원 · 그랜드 피아노 12,000→42,000원)','🚗 탈것이 너무 빨라서 줄였어요 — 전기차 3배→2배 · 오토바이 2배→1.6배 · 자전거 1.5배→1.3배'],t:'✋ 가구를 끌어서 옮겨요 · 💰 좋은 가구 값 · 🚗 탈것 속도'},
   {v:78,d:'12월 3일',t:'🏠 하우징 대확장 — 가구 돌리기 · 방 꾸미기 · 소품',items:['가구를 시계 방향으로 돌릴 수 있어요 — 앞 · 왼쪽 · 뒤 · 오른쪽 (가구를 누르고 🔄 돌리기)','예쁜 가구 19종 — 구름 소파 · 캐노피 침대 · 케이크 진열장 · 오르골 · 달 조명 · 벽 장식 등','방 꾸미기 — 🧱 칸막이 벽 · 🚪 방문으로 방을 나누면 방마다 벽지 · 바닥을 따로 (메뉴 → 🎨 방 꾸미기)','🕯️ 소품 12종 — 바닥은 물론 탁자 · 책상 · 조리대 · 수납장 · 책장 · 냉장고 <b>위에</b> 올려요 (목공소 소품 칸)','📖 서재 7종 · 🚿 화장실 6종 · 🌴 키 큰 실내 식물 6종','러그를 가구 <b>밑에도</b> 깔 수 있어요','💹 투자 소식이 소수점까지 보여요 — 조금 오른 날이 "+0%"로 보이던 것을 고쳤어요 (+0.3%처럼). 거의 안 움직인 날은 ➖ 잠잠한 소식이 와요']},
   {v:77,d:'12월 3일',t:'💬 대사 더 많이 · 🎆 축제 땐 말풍선 · 끝나면 걸어서 집으로',items:['사람마다 말이 또 늘었어요 — 하트 단계마다 12마디씩 더 · 긴 이야기도 더','계절마다 · 비 오는 날 · 밤 · 자기 생일엔 그 사람 말투로 따로 말해요','선물 받을 때 반응도 사람마다 달라요','축제 날엔 사람들이 사이사이 머리 위 말풍선으로 수다를 떨어요','불꽃놀이 땐 다 같이 하늘을 올려다보며 "우와~ 예쁘다!" 해요','꽃축제 · 불꽃놀이 · 수확제 · 별빛축제 모두 — 끝나면(밤 10시) 휙 사라지지 않고 마을 사람은 집으로, 다른 동네 사람은 마을 출구로 걸어가요 · "오늘 재밌었다~"','낚시 대회 중에도 선수들이 "입질 왔다!" 하고 떠들고, 끝나면(오후 3시) 걸어서 돌아가요']},
   {v:76,d:'12월 3일',t:'💬 마을 사람들이 훨씬 많이 · 다르게 말해요',items:['마을 사람 옆에 서서 누르면 바라보지 않아도 알아서 말을 걸어요 (문 · 가게 · 바라보는 칸이 언제나 먼저)','사람마다 말이 4배쯤 늘었어요 — 하트가 많을수록 더 길고 다정하게, 서로 다른 이야기를 해요','친해지면 가끔 길게 옛날이야기 · 마을 소문을 들려줘요 (다음 ▶ 으로 넘겨요)','하루 첫 만남엔 아침 · 낮 · 저녁 인사를 해요','하트 2 · 4 · 6 · 8 · 10개마다 그 사람만의 이벤트! 열아홉 명 모두 · 6개 땐 질문에 대답도 해요','이벤트가 기다리는 사람 머리 위엔 💕 말풍선이 떠요']},
@@ -7659,7 +7661,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261203041327';let verShown=false;
+const BUILD='20261203043414';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -7762,7 +7764,34 @@ const joyEl=$('joy'),knob=$('knob');let joy=null,rest={x:0,y:0};
 const coarse=matchMedia('(pointer: coarse)').matches;
 function placeJoy(){rest.x=Math.max(16,parseFloat(getComputedStyle(document.body).paddingLeft)||16)+66;rest.y=innerHeight-156;if(!joy){joyEl.style.left=rest.x+'px';joyEl.style.top=rest.y+'px';}joyEl.hidden=!coarse;}
 const taps={};
+let fdrag=null;// {f,props:[[g,dx,dy]],ox,oy,gx,gy,id,t0,cx,cy,on,ok,timer}
+function scrTile(cx,cy){const k=cv.width/innerWidth;return [Math.floor((cam.x+cx*k/scale)/T),Math.floor((cam.y+cy*k/scale)/T)];}
+function dragFits(d,x,y){const L=S.house.furn,out=[d.f,...d.props.map(p=>p[0])];S.house.furn=L.filter(g=>!out.includes(g));
+  let ok=false;try{ok=canPlaceFurn(d.f.id,x,y,d.f.rot||0);}finally{S.house.furn=L;}return ok;}
+function dragStart(){const d=fdrag;if(!d||d.on)return;clearTimeout(d.timer);
+  if(busy()||!M.house||VISIT||!S.house.furn.includes(d.f)){fdrag=null;return;}
+  d.on=true;d.props=propsOn(d.f).map(g=>[g,g.x-d.f.x,g.y-d.f.y]);
+  if(joy&&joy.id===d.id)joyEnd();tasks=[];auto=null;try{cv.setPointerCapture(d.id);}catch(_){}
+  // 들고 있는 가구는 맨 뒤(맨 위)로 — 그려질 때 다른 것에 안 가려지게
+  try{navigator.vibrate&&navigator.vibrate(18);}catch(_){}sfx('pick');d.ok=true;
+  // 소품을 잡았는데 그대로 더 누르고 있으면 받침 가구째 든다
+  const h=FURN[d.f.id].prop?propHost(d.f):null;if(h)d.hostT=setTimeout(()=>{if(fdrag!==d||d.f.x!==d.ox||d.f.y!==d.oy)return;d.f=h;d.ox=h.x;d.oy=h.y;d.gx=d.tx-h.x;d.gy=d.ty-h.y;d.props=propsOn(h).map(g=>[g,g.x-h.x,g.y-h.y]);d.ok=true;try{navigator.vibrate&&navigator.vibrate([12,40,12]);}catch(_){}sfx('pick');toast(FURN[h.id].n+'째 들었어요 — 위에 놓인 소품도 같이 가요.');},550);}
+function dragMove(cx,cy){const d=fdrag;if(!d||!d.on)return;const [tx,ty]=scrTile(cx,cy),nx=tx-d.gx,ny=FURN[d.f.id].wall?1:ty-d.gy;
+  if(nx===d.f.x&&ny===d.f.y)return;d.f.x=nx;d.f.y=ny;d.props.forEach(([g,a,b])=>{g.x=nx+a;g.y=ny+b;});d.ok=dragFits(d,nx,ny);}
+function dragEnd(cancel){const d=fdrag;fdrag=null;if(!d)return;clearTimeout(d.timer);clearTimeout(d.hostT);if(!d.on)return;
+  const moved=d.f.x!==d.ox||d.f.y!==d.oy;
+  if(cancel||!d.ok){const ax=d.f.x-d.ox,ay=d.f.y-d.oy;d.f.x=d.ox;d.f.y=d.oy;d.props.forEach(([g])=>{g.x-=ax;g.y-=ay;});if(moved&&!cancel)toast('거기엔 놓을 수 없어요. 제자리로 돌려놨어요.');return;}
+  if(!moved)return;
+  const [px,py]=ptile();if(solid(px,py)){for(const [a,b] of [[0,1],[1,0],[-1,0],[0,-1],[0,2],[1,1],[-1,1]])if(!solid(px+a,py+b)){S.px=(px+a)*T+8;S.py=(py+b)*T+13;break;}}
+  sfx('pick');S.house.rv=(S.house.rv||0)+1;save();toast(eul(FURN[d.f.id].n)+' 옮겼어요.');}
+function dragFx(c){const d=fdrag;if(!d||!d.on)return;const e=fDim(d.f),a=.42+.12*Math.sin(nowMs/120);
+  c.globalAlpha=a;R(c,d.ok?'#7ee07a':'#ff6a6a',d.f.x*T,d.f.y*T,e.w*T,(FURN[d.f.id].wall?1:e.h)*T);c.globalAlpha=1;
+  c.strokeStyle=d.ok?'#2f9a3a':'#d02a2a';c.lineWidth=1.3;c.setLineDash([2,1.5]);c.strokeRect(d.f.x*T+.5,d.f.y*T+.5,e.w*T-1,(FURN[d.f.id].wall?1:e.h)*T-1);c.setLineDash([]);
+  if(!d.ok)txt(c,'✕',d.f.x*T+e.w*T/2,d.f.y*T+3,6,'#ffffff','rgba(160,20,20,.9)');}
 cv.addEventListener('pointerdown',e=>{
+  if(!busy()&&!fdrag&&M&&M.house&&!VISIT&&!fish){const [tx,ty]=scrTile(e.clientX,e.clientY),f=inMap(tx,ty)?furnAt(tx,ty):null;
+    if(f){fdrag={f,props:[],ox:f.x,oy:f.y,gx:tx-f.x,gy:FURN[f.id].wall?0:ty-f.y,tx,ty,id:e.pointerId,cx:e.clientX,cy:e.clientY,mouse:e.pointerType==='mouse',on:false,ok:true};
+      fdrag.timer=setTimeout(dragStart,350);}}
   if(busy()) return;
   taps[e.pointerId]={x:e.clientX,y:e.clientY,t:performance.now()};
   if((e.pointerType==='mouse'&&!coarse)||e.clientX>innerWidth*.6||joy) return;
@@ -7771,6 +7800,8 @@ cv.addEventListener('pointerdown',e=>{
   joyEl.hidden=false;joyEl.style.left=e.clientX+'px';joyEl.style.top=e.clientY+'px';joyEl.classList.add('on');
 });
 cv.addEventListener('pointermove',e=>{
+  if(fdrag&&e.pointerId===fdrag.id){if(fdrag.on){dragMove(e.clientX,e.clientY);return;}
+    if(Math.hypot(e.clientX-fdrag.cx,e.clientY-fdrag.cy)>10){if(fdrag.mouse&&!coarse){dragStart();if(fdrag)dragMove(e.clientX,e.clientY);return;}clearTimeout(fdrag.timer);fdrag=null;}}
   if(!joy||e.pointerId!==joy.id) return;
   let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const L=Math.hypot(dx,dy),MX=46;
   if(L>MX){dx=dx/L*MX;dy=dy/L*MX;}
@@ -7778,6 +7809,7 @@ cv.addEventListener('pointermove',e=>{
 });
 function joyEnd(){joy=null;knob.style.transform='';joyEl.classList.remove('on');joyEl.style.left=rest.x+'px';joyEl.style.top=rest.y+'px';joyEl.hidden=!coarse;}
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>{
+  if(fdrag&&e.pointerId===fdrag.id){const was=fdrag.on;dragEnd(n==='pointercancel');if(was){delete taps[e.pointerId];if(joy&&e.pointerId===joy.id)joyEnd();return;}}
   if(joy&&e.pointerId===joy.id)joyEnd();
   const tp=taps[e.pointerId];delete taps[e.pointerId];
   if(n==='pointerup'&&tp&&Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<14&&performance.now()-tp.t<450&&!busy())tapAt(e.clientX,e.clientY);
@@ -7921,7 +7953,7 @@ function measurePads(){
 }
 setInterval(measurePads,1500);
 /* ---- 🚲 탈것: 자전거 1.5배 · 오토바이 2배 · 전기차 3배 (밖에서만) ---- */
-const RIDES={bike:{n:'🚲 자전거',mul:1.5,price:6000,up:4,d:'가볍고 싸요'},moto:{n:'🛵 오토바이',mul:2,price:30000,up:5,d:'부릉부릉 두 배 빨라요'},ev:{n:'⚡ 전기차',mul:3,price:150000,up:6,d:'조용한 하얀 오픈카 · 세 배 빨라요'}};
+const RIDES={bike:{n:'🚲 자전거',mul:1.3,price:6000,up:4,d:'가볍고 싸요'},moto:{n:'🛵 오토바이',mul:1.6,price:30000,up:5,d:'부릉부릉 1.6배 빨라요'},ev:{n:'⚡ 전기차',mul:2,price:150000,up:6,d:'조용한 하얀 오픈카 · 두 배 빨라요'}};
 const RIDE_ORDER=['ev','moto','bike'];
 function ridingNow(){return !!(S&&S.riding&&RIDES[S.riding]&&M&&M.out);}
 function rideMul(){return ridingNow()?RIDES[S.riding].mul:1;}
@@ -8019,7 +8051,7 @@ function render(){
     if(near)tag(c,n.n,s.x,s.y-27,4.4);
     else if(!S.rel[n.id].talked&&!S.rel[n.id].mad){RR(c,s.x-3.6,s.y-33+bob,7.2,5.6,2.6,'#ffffff','#b8925e');PG(c,[s.x-1,s.y-27.6+bob,s.x+1.4,s.y-27.6+bob,s.x,s.y-25.6+bob],'#ffffff');for(let k=-1;k<=1;k++)C(c,s.x+k*1.8,s.y-30.2+bob,.55,'#8a6a48');}});
   parts.forEach(p=>{if(p.heart)heart(c,p.x,p.y,1.4,p.col);else C(c,p.x,p.y,p.r,p.col);});
-  npcBubbles(c);
+  npcBubbles(c);if(fdrag&&fdrag.on&&!M.house)dragEnd(true);dragFx(c);
   pops.forEach(p=>{c.globalAlpha=Math.min(1,p.life*2);txt(c,p.s,p.x,p.y,5,p.col,'rgba(60,30,10,.85)');c.globalAlpha=1;});
   // 날씨·빛
   c.setTransform(1,0,0,1,0,0);
