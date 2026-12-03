@@ -4685,7 +4685,7 @@ function plan(qx,qy){
     if(k==='store') return {l:'만물상',f:shopGate(openStore,'만물상')};
     if(k==='ranch') return {l:'목장',f:shopGate(()=>openRanch('animals'),'목장')};
     if(k==='carpenter') return {l:'목공소',f:shopGate(()=>openCarp('build'),'목공소')};
-    if(k==='vhouse') return S.friendHouse&&!VISIT?{l:'🏡 '+S.friendHouse.name+'네 집',hot:1,f:visitFriendHouse}:{l:'노크하기',f:()=>toast((npcOut()?'다온이네 집이에요. 다온이는 광장에서 놀고 있대요.':'다온이네 식구들이 자고 있어요. 쉿.')+' (메뉴 → 놀러 가기로 친구 집을 한 번 구경하면, 여기서 언제든 그 집에 들어갈 수 있어요)')};
+    if(k==='vhouse') return VISIT?{l:'노크하기',f:()=>toast('다온이네 집이에요.')}:{l:'🏡 몽실네 집',hot:1,f:visitFriendHouse};
     if(k==='cave') return {l:'광산 들어가기',f:enterMine};
     if(k==='fest') return {l:'축제 부스',f:openFest,hot:1};
     if(k==='board') return {l:'게시판',f:openBoard,hot:!!(S.req&&!S.req.done)};
@@ -7179,7 +7179,8 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
-  {v:85,d:'12월 3일',t:'🏡 다온이네 집 = 친구 집',items:['마을의 다온이네 집에 들어가면 <b>마지막으로 놀러 간 친구의 집</b>을 구경할 수 있어요','메뉴 → 놀러 가기로 친구 저장 코드를 한 번 넣어 두면 그 집을 기억해요 (다른 친구 코드를 넣으면 그 집으로 바뀌어요)','문으로 나오면 바로 마을로 돌아와요']},
+  {v:87,d:'12월 3일',t:'📋 저장 코드가 4~5배 짧아졌어요',items:['저장 코드를 눌러 담아서 훨씬 짧아졌어요 (SHB3.) — 카톡이나 메모에도 잘 붙어요','옛 긴 코드(SHB2.)도 그대로 불러올 수 있어요','저장 코드 창에 <b>🏠 집만 복사</b>가 생겼어요 — 집 꾸민 것만 담은 아주 짧은 코드예요']},
+  {v:86,d:'12월 3일',t:'🏡 다온이네 집 = 몽실이네 집',items:['마을의 다온이네 집에 들어가면 <b>몽실이네 집</b>을 구경할 수 있어요 — 코드 없이 바로!','부엌 · 욕실 · 거실 · 서재 · 침실, 방 다섯 개로 꾸민 집이에요','문으로 나오면 바로 마을로 돌아와요']},
   {v:84,d:'12월 3일',t:'🧱 칸막이 모서리 고침',items:['세로 칸막이와 가로 칸막이가 만나는 모서리에 옆방 벽지가 삐져나와 보이던 것을 고쳤어요','세로 칸막이 맨 아래 끝에 한쪽 방 벽지가 붙어 보이던 것을 나무 마감으로 바꿨어요','세로 칸막이의 방문이 옆으로 튀어나와 보이던 것을 칸막이 안에 쏙 들어간 문으로 바꿨어요']},
   {v:83,d:'12월 3일',t:'💸 대회 오류로 날아간 돈 되돌리기',items:['낚시 대회 오류로 돈이 NaN원(또는 0원)이 된 저장은 170,000원으로 되돌려요 — 켜면 한 번만 돼요']},
   {v:82,d:'12월 3일',t:'🔍 화면 크기 · NEW 표시',items:['업데이트하거나 다시 켜면 화면이 "멀리"로 되어 있어도 가깝게 보이던 것을 고쳤어요 — 이제 켜자마자 고른 크기로 보여요','목공소 NEW 표시는 처음 본 날부터 3일이 지나면 사라져요']},
@@ -7510,21 +7511,31 @@ function openHelp(){
     <div class="acts"><button class="btn" id="mOk">시작하기</button></div>`);
   lastSheet='';$('mOk').onclick=closeModal;
 }
-function openSaveCode(){
+/* ---- 짧은 코드: deflate 로 눌러서 4~5배 짧게 (SHB3. 저장 · SHBH. 집만) ---- */
+const ZOK=typeof CompressionStream!=='undefined'&&typeof DecompressionStream!=='undefined';
+async function zEnc(o){const st=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));const b=new Uint8Array(await new Response(st).arrayBuffer());let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(bin).replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,'');}
+async function zDec(t){t=[...t].filter(ch=>ch>' ').join('').replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const bin=atob(t),b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);const st=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(st).text());}
+// SHB2(옛 긴 코드) · SHB3(짧은 코드) 둘 다 읽는다
+async function readSaveCode(v){v=(v||'').trim();if(v.startsWith('SHB3.'))return await zDec(v.slice(5));if(v.startsWith('SHB2.'))return JSON.parse(decodeURIComponent(escape(atob([...v.slice(5)].filter(ch=>ch>' ').join('')))));throw 0;}
+async function saveCodeOf(o){if(ZOK){try{return 'SHB3.'+await zEnc(o);}catch(e){}}return 'SHB2.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));}
+async function openSaveCode(){
   save();
-  let code='';try{code='SHB2.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));}catch(e){}
+  let code='',hcode='';try{code=await saveCodeOf(S);}catch(e){}
+  try{if(ZOK&&S.house)hcode='SHBH.'+await zEnc({name:S.name,house:S.house});}catch(e){}
   modal(`<h2>저장 코드</h2><p class="sub">게임은 이 기기 브라우저에 자동 저장돼요. 다른 폰이나 컴퓨터로 옮기려면 아래 코드를 복사해서 거기서 붙여 넣으세요.</p>
     <textarea id="codeOut" readonly style="width:100%;height:84px;border:2px solid #d8b47c;border-radius:10px;padding:8px;font-size:12px;background:#fffdf6;user-select:text;-webkit-user-select:text">${code}</textarea>
-    <div class="acts"><button class="btn" id="mCopy">코드 복사</button></div>
+    <div class="acts">${hcode?'<button class="btn plain" id="mHCopy">🏠 집만 복사 (아주 짧아요)</button>':''}<button class="btn" id="mCopy">코드 복사</button></div>
+    <p class="sub" style="margin-top:-4px">코드 길이 ${code.length.toLocaleString()}자${hcode?' · 집만 '+hcode.length.toLocaleString()+'자 (집 꾸민 걸 보여 줄 때)':''}</p>
     <p class="sub">다른 기기에서 받은 코드 붙여 넣기 (지금 진행은 덮어써져요)</p>
-    <textarea id="codeIn" style="width:100%;height:70px;border:2px solid #d8b47c;border-radius:10px;padding:8px;font-size:12px;background:#fffdf6;user-select:text;-webkit-user-select:text" placeholder="SHB2.로 시작하는 코드"></textarea>
+    <textarea id="codeIn" style="width:100%;height:70px;border:2px solid #d8b47c;border-radius:10px;padding:8px;font-size:12px;background:#fffdf6;user-select:text;-webkit-user-select:text" placeholder="SHB3. 또는 SHB2.로 시작하는 코드"></textarea>
     <div class="acts"><button class="btn plain" id="mBack">닫기</button><button class="btn warn" id="mLoad">불러오기</button></div>`);
   lastSheet='';
   $('mCopy').onclick=()=>{const ta=$('codeOut');const done=()=>toast('복사했어요. 다른 기기에서 메뉴 → 저장 코드에 붙여 넣으세요.');
     try{navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();toast('코드를 길게 눌러 복사해 주세요.');});}catch(e){ta.select();toast('코드를 길게 눌러 복사해 주세요.');}};
+  if($('mHCopy'))$('mHCopy').onclick=()=>{try{navigator.clipboard.writeText(hcode).then(()=>toast('집 코드를 복사했어요.'),()=>toast('복사가 안 돼요.'));}catch(e){toast('복사가 안 돼요.');}};
   $('mBack').onclick=closeModal;
-  $('mLoad').onclick=()=>{const v=($('codeIn').value||'').trim();
-    try{if(!v.startsWith('SHB2.'))throw 0;const s=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));if(!s||s.v!==2||!s.char)throw 0;
+  $('mLoad').onclick=async()=>{const v=($('codeIn').value||'').trim();
+    try{if(v.startsWith('SHBH.'))throw 0;const s=await readSaveCode(v);if(!s||s.v!==2||!s.char)throw 0;
       localStorage.setItem(KEY,JSON.stringify(s));if(load()){resize();npcInit();refreshBar();closeModal();dayBanner();applyHud();toast('불러왔어요!');}else throw 0;}
     catch(e){toast('코드가 올바르지 않아요. 처음부터 끝까지 다 붙여 넣었는지 확인해 주세요.');}};
 }
@@ -7537,26 +7548,27 @@ function openVisit(){
   const gb=S.guestbook||[];
   modal(`<h2>🏡 놀러 가기</h2>
     <p class="sub">친구가 보내 준 <b>저장 코드</b>(SHB2.)를 붙여 넣으면 친구 농장과 집을 구경할 수 있어요. 내 저장은 그대로예요.</p>
-    <textarea id="vIn" style="width:100%;height:64px;border:2px solid #d8b47c;border-radius:10px;padding:8px;font-size:12px;background:#fffdf6;user-select:text;-webkit-user-select:text" placeholder="SHB2. 또는 SHBN. 으로 시작하는 코드"></textarea>
+    <textarea id="vIn" style="width:100%;height:64px;border:2px solid #d8b47c;border-radius:10px;padding:8px;font-size:12px;background:#fffdf6;user-select:text;-webkit-user-select:text" placeholder="SHB3. · SHB2. 또는 SHBN. 으로 시작하는 코드"></textarea>
     <p class="sub">친구가 남긴 <b>쪽지 코드</b>(SHBN.)도 여기에 붙여 넣으면 받아요.</p>
     <div class="acts"><button class="btn plain" id="mNo">닫기</button>${gb.length?'<button class="btn plain" id="vBook">📖 받은 쪽지 '+gb.length+'</button>':''}<button class="btn" id="vGo">넣기</button></div>`);
   lastSheet='';$('mNo').onclick=closeModal;if($('vBook'))$('vBook').onclick=openGuestbook;
-  $('vGo').onclick=()=>{const v=($('vIn').value||'').trim();
+  $('vGo').onclick=async()=>{const v=($('vIn').value||'').trim();
     if(v.startsWith('SHBN.')){try{takeNote(b64d(v.slice(5)));}catch(e){toast('쪽지 코드가 올바르지 않아요.');}return;}
-    if(v.startsWith('SHB2.')){let f;try{f=b64d(v.slice(5));if(!f||f.v!==2||!f.char)throw 0;}catch(e){toast('저장 코드가 올바르지 않아요. 처음부터 끝까지 다 붙여 넣었는지 확인해 주세요.');return;}startVisit(f);return;}
-    toast('SHB2. 나 SHBN. 으로 시작하는 코드를 붙여 넣어 주세요.');};
+    if(v.startsWith('SHB2.')||v.startsWith('SHB3.')){let f;try{f=await readSaveCode(v);if(!f||f.v!==2||!f.char)throw 0;}catch(e){toast('저장 코드가 올바르지 않아요. 처음부터 끝까지 다 붙여 넣었는지 확인해 주세요.');return;}startVisit(f);return;}
+    toast('SHB3. · SHB2. 나 SHBN. 으로 시작하는 코드를 붙여 넣어 주세요.');};
 }
 function startVisit(f){
   save();const ownRaw=localStorage.getItem(KEY),own=S;
   try{localStorage.setItem(KEY,JSON.stringify(f));if(!load())throw 0;}catch(e){localStorage.setItem(KEY,ownRaw);S=own;toast('이 코드는 불러올 수 없어요.');return;}
   localStorage.setItem(KEY,ownRaw);
-  try{own.friendHouse={name:S.name,house:JSON.parse(JSON.stringify(S.house)),day:own.day};}catch(e){}
   S.logSeen=1e9;VISIT={own,map:own.map,px:own.px,py:own.py,dir:own.dir};
   closeModal();npcInit();goMap('farm',5,8,'down');refreshBar();
   banner('🏡 '+S.name+'네 농장에 놀러 왔어요!');toast('구경만 할 수 있어요. 위쪽 표시나 메뉴를 누르면 방명록을 남기거나 집으로 돌아가요.');
 }
+// 다온이네 집에 들어가면 보이는 몽실이네 집 (형 결정 12-03 · 몽실이가 다시 꾸미면 새 코드로 바꿔 넣는다)
+const MONGSIL_HOUSE={"name":"몽실","house":{"lvl":5,"furn":[{"id":"bigrug","x":11,"y":5},{"id":"rug","x":21,"y":12},{"id":"bathmat","x":1,"y":11},{"id":"iwall","x":7,"y":2},{"id":"iwall","x":18,"y":2},{"id":"iwall","x":7,"y":3},{"id":"iwall","x":18,"y":3},{"id":"iwall","x":7,"y":4},{"id":"iwall","x":18,"y":4},{"id":"idoor","x":7,"y":5},{"id":"idoor","x":18,"y":5},{"id":"iwall","x":7,"y":6},{"id":"iwall","x":18,"y":6},{"id":"iwall","x":7,"y":7},{"id":"iwall","x":18,"y":7},{"id":"iwall","x":7,"y":8},{"id":"iwall","x":18,"y":8},{"id":"iwall","x":7,"y":9},{"id":"iwall","x":18,"y":9},{"id":"iwall","x":7,"y":10},{"id":"iwall","x":18,"y":10},{"id":"iwall","x":7,"y":11},{"id":"iwall","x":18,"y":11},{"id":"idoor","x":7,"y":12},{"id":"idoor","x":18,"y":12},{"id":"iwall","x":7,"y":13},{"id":"iwall","x":18,"y":13},{"id":"iwall","x":7,"y":14},{"id":"iwall","x":18,"y":14},{"id":"iwall","x":1,"y":9},{"id":"iwall","x":2,"y":9},{"id":"iwall","x":3,"y":9},{"id":"iwall","x":4,"y":9},{"id":"iwall","x":5,"y":9},{"id":"iwall","x":6,"y":9},{"id":"iwall","x":19,"y":8},{"id":"iwall","x":20,"y":8},{"id":"iwall","x":21,"y":8},{"id":"iwall","x":22,"y":8},{"id":"iwall","x":23,"y":8},{"id":"iwall","x":24,"y":8},{"id":"counter","x":3,"y":2},{"id":"fridge","x":5,"y":2},{"id":"storage","x":6,"y":2},{"id":"cafeset","x":2,"y":5},{"id":"plant","x":6,"y":7},{"id":"bear","x":5,"y":6},{"id":"bathtub","x":1,"y":10},{"id":"sink","x":3,"y":10},{"id":"toilet","x":4,"y":10},{"id":"shower","x":5,"y":10},{"id":"washer","x":6,"y":10},{"id":"laundry","x":6,"y":12},{"id":"bamboo","x":1,"y":14},{"id":"bear","x":3,"y":13},{"id":"bigtank","x":8,"y":2},{"id":"lamp","x":11,"y":2},{"id":"tv","x":12,"y":2},{"id":"plant","x":14,"y":2},{"id":"tank","x":15,"y":2},{"id":"plant","x":17,"y":2},{"id":"table","x":12,"y":5},{"id":"sofa","x":12,"y":7,"rot":2},{"id":"sofa","x":16,"y":5,"rot":1},{"id":"fan","x":17,"y":8},{"id":"melonbag","x":9,"y":8},{"id":"olive","x":8,"y":13},{"id":"bear","x":11,"y":5},{"id":"bear","x":11,"y":6},{"id":"bear","x":14,"y":5},{"id":"bear","x":14,"y":6},{"id":"bear","x":12,"y":13},{"id":"bear","x":14,"y":13},{"id":"shelf","x":19,"y":2},{"id":"desk","x":20,"y":2},{"id":"chair","x":20,"y":3,"rot":2},{"id":"bigshelf","x":23,"y":2},{"id":"readchair","x":19,"y":6,"rot":1},{"id":"globe","x":24,"y":4},{"id":"cactus","x":24,"y":7},{"id":"bear","x":21,"y":6},{"id":"bed","x":19,"y":10},{"id":"moodlamp","x":21,"y":9},{"id":"wardrobe","x":23,"y":9},{"id":"beanbag","x":24,"y":12},{"id":"cactus","x":24,"y":14},{"id":"bear","x":19,"y":13},{"id":"bear","x":22,"y":14},{"id":"bear","x":21,"y":11},{"id":"vase","x":12,"y":5},{"id":"candles","x":13,"y":5},{"id":"desklamp","x":21,"y":2},{"id":"bookstack","x":20,"y":2},{"id":"teaset","x":3,"y":2},{"id":"cookies","x":6,"y":2},{"id":"garland","x":1,"y":1},{"id":"wreath","x":4,"y":1},{"id":"frame","x":5,"y":1},{"id":"mirror","x":23,"y":1},{"id":"wclock","x":8,"y":1},{"id":"frame2","x":9,"y":1},{"id":"kimplaque","x":11,"y":1},{"id":"wshelf","x":14,"y":1},{"id":"garland","x":16,"y":1},{"id":"corkboard","x":19,"y":1},{"id":"hangplant","x":21,"y":1}],"wall":8,"floor":7,"walls":[0,8,7,1,4,2],"floors":[0,7,6,1,3,4],"ext":{"door":4,"roof":1,"wall":1,"box":1},"extOwn":{"door4":1,"roof1":1,"wall1":1,"box":1},"tf":{"12,10":6,"13,10":6,"11,10":6,"12,11":6,"12,9":6,"14,10":6,"13,11":6,"13,9":6,"10,10":6,"11,11":6,"11,9":6,"12,12":6,"12,8":6,"15,10":6,"14,11":6,"14,9":6,"13,12":6,"13,8":6,"9,10":6,"10,11":6,"10,9":6,"11,12":6,"11,8":6,"12,13":6,"12,7":6,"16,10":6,"15,11":6,"15,9":6,"14,12":6,"14,8":6,"13,13":6,"13,7":6,"8,10":6,"7,10":7,"9,11":6,"9,9":6,"10,12":6,"10,8":6,"11,13":6,"11,7":6,"12,14":6,"12,6":6,"17,10":6,"18,10":4,"16,11":6,"16,9":6,"15,12":6,"15,8":6,"14,13":6,"14,7":6,"13,14":6,"13,6":6,"8,11":6,"7,11":7,"8,9":6,"7,9":6,"9,12":6,"9,8":6,"10,13":6,"10,7":6,"11,14":6,"11,6":6,"12,5":6,"17,11":6,"18,11":4,"17,9":6,"18,9":4,"16,12":6,"16,8":6,"15,13":6,"15,7":6,"14,14":6,"14,6":6,"13,15":6,"13,5":6,"8,12":6,"7,12":7,"8,8":6,"7,8":1,"9,13":6,"9,7":6,"10,14":6,"10,6":6,"11,5":6,"12,4":6,"17,12":6,"18,12":4,"17,8":6,"18,8":6,"16,13":6,"16,7":6,"15,14":6,"15,6":6,"14,5":6,"13,4":6,"8,13":6,"7,13":7,"8,7":6,"7,7":1,"9,14":6,"9,6":6,"10,5":6,"11,4":6,"12,3":6,"17,13":6,"18,13":4,"17,7":6,"18,7":3,"16,14":6,"16,6":6,"15,5":6,"14,4":6,"13,3":6,"8,14":6,"7,14":7,"8,6":6,"7,6":1,"9,5":6,"10,4":6,"11,3":6,"12,2":6,"17,14":6,"18,14":4,"17,6":6,"18,6":3,"16,5":6,"15,4":6,"14,3":6,"13,2":6,"8,5":6,"7,5":1,"9,4":6,"10,3":6,"11,2":6,"17,5":6,"18,5":3,"16,4":6,"15,3":6,"14,2":6,"8,4":6,"7,4":1,"9,3":6,"10,2":6,"17,4":6,"18,4":3,"16,3":6,"15,2":6,"8,3":6,"7,3":1,"9,2":6,"17,3":6,"18,3":3,"16,2":6,"8,2":6,"7,2":1,"17,2":6,"18,2":3,"3,4":1,"4,4":1,"2,4":1,"3,5":1,"3,3":1,"5,4":1,"4,5":1,"4,3":1,"1,4":1,"2,5":1,"2,3":1,"3,6":1,"3,2":1,"6,4":1,"5,5":1,"5,3":1,"4,6":1,"4,2":1,"1,5":1,"1,3":1,"2,6":1,"2,2":1,"3,7":1,"6,5":1,"6,3":1,"5,6":1,"5,2":1,"4,7":1,"1,6":1,"1,2":1,"2,7":1,"3,8":1,"3,9":7,"6,6":1,"6,2":1,"5,7":1,"4,8":1,"4,9":7,"1,7":1,"2,8":1,"2,9":7,"6,7":1,"5,8":1,"5,9":7,"1,8":1,"1,9":7,"6,8":1,"6,9":7,"2,12":7,"3,12":7,"1,12":7,"2,13":7,"2,11":7,"4,12":7,"3,13":7,"3,11":7,"1,13":7,"1,11":7,"2,14":7,"2,10":7,"5,12":7,"4,13":7,"4,11":7,"3,14":7,"3,10":7,"1,14":7,"1,10":7,"6,12":7,"5,13":7,"5,11":7,"4,14":7,"4,10":7,"6,13":7,"6,11":7,"5,14":7,"5,10":7,"6,14":7,"6,10":7,"20,5":3,"21,5":3,"19,5":3,"20,6":3,"20,4":3,"22,5":3,"21,6":3,"21,4":3,"19,6":3,"19,4":3,"20,7":3,"20,8":4,"20,3":3,"23,5":3,"22,6":3,"22,4":3,"21,7":3,"21,8":4,"21,3":3,"19,7":3,"19,8":4,"19,3":3,"20,2":3,"24,5":3,"23,6":3,"23,4":3,"22,7":3,"22,8":4,"22,3":3,"21,2":3,"19,2":3,"24,6":3,"24,4":3,"23,7":3,"23,8":4,"23,3":3,"22,2":3,"24,7":3,"24,8":4,"24,3":3,"23,2":3,"24,2":3,"20,13":4,"21,13":4,"19,13":4,"20,14":4,"20,12":4,"22,13":4,"21,14":4,"21,12":4,"19,14":4,"19,12":4,"20,11":4,"23,13":4,"22,14":4,"22,12":4,"21,11":4,"19,11":4,"20,10":4,"24,13":4,"23,14":4,"23,12":4,"22,11":4,"21,10":4,"19,10":4,"20,9":4,"24,14":4,"24,12":4,"23,11":4,"22,10":4,"21,9":4,"19,9":4,"24,11":4,"23,10":4,"22,9":4,"24,10":4,"23,9":4,"24,9":4},"tw":{"7,10":1,"18,10":2,"7,11":1,"7,9":8,"18,11":2,"18,9":2,"7,8":7,"18,8":8,"7,13":1,"7,7":7,"18,13":2,"18,7":4,"7,14":1,"7,6":7,"12,0":8,"18,14":2,"18,6":4,"13,0":8,"11,0":8,"14,0":8,"7,4":7,"10,0":8,"18,4":4,"15,0":8,"7,3":7,"9,0":8,"18,3":4,"16,0":8,"8,0":8,"7,0":7,"7,2":7,"17,0":8,"18,0":4,"18,2":4,"3,0":7,"4,0":7,"2,0":7,"5,0":7,"1,0":7,"6,0":7,"2,9":1,"3,9":1,"1,9":1,"4,9":1,"5,9":1,"6,9":1,"20,0":4,"21,0":4,"19,0":4,"22,0":4,"23,0":4,"24,0":4,"20,8":2,"21,8":2,"19,8":2,"22,8":2,"23,8":2,"24,8":2},"rv":1}};
 function visitFriendHouse(){
-  const fh=S.friendHouse;if(!fh||VISIT)return;save();const own=S;
+  const fh=MONGSIL_HOUSE;if(!fh||VISIT)return;save();const own=S;
   let f;try{f=JSON.parse(JSON.stringify(own));f.name=fh.name;f.house=JSON.parse(JSON.stringify(fh.house));}catch(e){toast('집을 불러올 수 없어요.');return;}
   S=f;S.logSeen=1e9;VISIT={own,map:own.map,px:own.px,py:own.py,dir:own.dir,houseOnly:1};
   closeModal();const {W,H}=houseDims();goMap('house',Math.floor(W/2),H-2,'up');refreshBar();
@@ -7692,7 +7704,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261203074823';let verShown=false;
+const BUILD='20261203075750';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
