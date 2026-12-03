@@ -1793,6 +1793,11 @@ function drawPart(c,id,X,Y,f){
   const nb=(dx,dy)=>{if(!f||!M||!M.house)return false;const g=furnAt(f.x+dx,f.y+dy);return !!(g&&(g.id==='iwall'||g.id==='idoor'));};
   const l=nb(-1,0),r=nb(1,0),u=nb(0,-1),d=nb(0,1),top=Y-10;
   if(id==='iwall'){const hz=l||r||!(u||d),x0=l?X:X+4,x1=r?X+16:X+12;
+    // 세로 칸막이와 가로 칸막이가 만나는 칸: 벽지는 가로 줄 쪽 벽지로, 세로 기둥 자리는 비운다
+    if(hz&&d&&(l||r)){const W2=WALLS[hWall(f.x+(r?1:-1),f.y)]||W;const seg=(a0,a1)=>{if(a1<=a0)return;R(c,W2.a,a0,top+3,a1-a0,Y+15-top-3);R(c,base,a0,Y+12,a1-a0,3);LN(c,a0,Y+15,a1,Y+15,capD,.6);R(c,cap,a0,top,a1-a0,3);};
+      if(u)R(c,cap,X+4,top-16,8,19);R(c,cap,X+4,top,8,Y+15-top);LN(c,X+4,top,X+4,Y+15,capD,.5);LN(c,X+12,top,X+12,Y+15,capD,.5);if(l)seg(X,X+4);if(r)seg(X+12,X+16);return;}
+    // 세로 칸막이 맨 아래 끝: 어느 방 벽지도 아닌 나무 마감
+    if(!hz&&!d){if(u)R(c,cap,X+4,top-16,8,19);R(c,'#d4aa78',X+4,top,8,Y+15-top);R(c,base,X+4,Y+12,8,3);R(c,cap,X+4,top,8,3);RR(c,X+5.6,top+5,4.8,Y+9-top-5,.8,'#c49866');LN(c,X+4,top,X+4,Y+15,capD,.6);LN(c,X+12,top,X+12,Y+15,capD,.6);LN(c,X+4,Y+15,X+12,Y+15,capD,.6);return;}
     if(u){R(c,cap,X+4,top-16,8,19);}
     if(d){R(c,W.a,X+4,top+3,8,16);R(c,cap,X+4,top,8,16+3);LN(c,X+4,top,X+4,top+19,capD,.5);LN(c,X+12,top,X+12,top+19,capD,.5);}
     if(hz||!d){R(c,W.a,x0,top+3,x1-x0,Y+15-top-3);R(c,base,x0,Y+12,x1-x0,3);LN(c,x0,Y+15,x1,Y+15,capD,.6);
@@ -7169,6 +7174,7 @@ function openAch(){
 }
 /* ---- 업데이트 기록 (새 버전이면 처음 한 번 보여 준다) ---- */
 const CHANGELOG=[
+  {v:84,d:'12월 3일',t:'🧱 칸막이 모서리 고침',items:['세로 칸막이와 가로 칸막이가 만나는 모서리에 옆방 벽지가 삐져나와 보이던 것을 고쳤어요','세로 칸막이 맨 아래 끝에 한쪽 방 벽지가 붙어 보이던 것을 나무 마감으로 바꿨어요']},
   {v:83,d:'12월 3일',t:'💸 대회 오류로 날아간 돈 되돌리기',items:['낚시 대회 오류로 돈이 NaN원(또는 0원)이 된 저장은 170,000원으로 되돌려요 — 켜면 한 번만 돼요']},
   {v:82,d:'12월 3일',t:'🔍 화면 크기 · NEW 표시',items:['업데이트하거나 다시 켜면 화면이 "멀리"로 되어 있어도 가깝게 보이던 것을 고쳤어요 — 이제 켜자마자 고른 크기로 보여요','목공소 NEW 표시는 처음 본 날부터 3일이 지나면 사라져요']},
   {v:81,d:'12월 3일',t:'🪑 목공소에서 가구 팔기',items:['목공소 가구 · 소품 · 벽 장식 칸에 <b>가방에 몇 개 있는지</b>, 집에 몇 개 놓았는지 보여요','가방에 있으면 <b>팔기</b> 버튼이 생겨요 — 중고값으로 산 값의 30%를 받아요 (집에 놓은 건 가방에 넣어야 팔려요)']},
@@ -7672,7 +7678,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261203052941';let verShown=false;
+const BUILD='20261203071609';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
