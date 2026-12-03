@@ -7672,7 +7672,7 @@ function bedNag(){
 }
 setInterval(bedNag,20000);setTimeout(bedNag,3000);
 /* ---- 새 버전 알림: 배포할 때 BUILD 가 바뀐다. 폰이 옛 화면을 붙잡고 있으면 알려 준다 ---- */
-const BUILD='20261203051311';let verShown=false;
+const BUILD='20261203052941';let verShown=false;
 function checkVer(){
   if(BUILD.startsWith('__')||verShown||!location.protocol.startsWith('http'))return;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
@@ -7907,6 +7907,7 @@ const ARRIVE={farm:[[5,6],[5,7],[1,7],[30,7]]};
 const placeBlocked=(x,y)=>M.warps.some(w=>Math.abs(w.x-x)+Math.abs(w.y-y)<2)||(ARRIVE[MAPID]||[]).some(([a,b])=>a===x&&b===y);
 let moving=false,animT=0,clockAcc=0,last=0,saveAcc=0,fadeAcc=0;
 function update(dt){
+  if(S&&!VISIT){if(typeof S.money==='number'&&isFinite(S.money))S.moneyOk=S.money;else S.money=S.moneyOk||0;}// 돈 지킴이 (게임 중에도)
   for(let k=parts.length-1;k>=0;k--){const p=parts[k];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;if(p.life<=0)parts.splice(k,1);}
   for(let k=pops.length-1;k>=0;k--){const p=pops[k];p.life-=dt;p.y-=14*dt;if(p.life<=0)pops.splice(k,1);}
   if(!S||!M) return;
